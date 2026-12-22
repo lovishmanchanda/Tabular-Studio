@@ -31,7 +31,7 @@ Fourteen screens, in order. Each one unlocks when the one before it is done, and
 
 **Data in**
 - CSV files with a header line; separator, encoding and missing-value markers can be changed (Expert mode), and a wrong separator is detected and offered as a fix.
-- Two sample datasets (home prices, customers).
+- A sample dataset of home prices, set up two ways: predict the price, or predict whether a home is expensive. A customers file for grouping is listed only on the Data screen, since grouping is not built yet.
 - Projects are autosaved in the browser. "Save project file" writes the choices (no data) as JSON, so a project can be reopened with the same CSV.
 
 **Leakage protection**

@@ -51,7 +51,7 @@ The bottom bar (Back and Next) is pinned to the bottom of the main region. Next 
 
 ## Colour
 
-The interactive mockups used a blue accent. The product accent is now the logo violet; mockups are otherwise still valid for structure.
+The interactive mockups used a blue accent. The product now uses warm neutrals with ink buttons; mockups are otherwise still valid for structure.
 
 Everything uses named tokens, never raw hex, so light, dark and system modes all work. Dark mode is part of v1.
 
@@ -60,7 +60,7 @@ Everything uses named tokens, never raw hex, so light, dark and system modes all
 | `surface-0..3` | page, card, panel, popover (0 darkest, 3 lightest in both modes) |
 | `text-primary / secondary / muted` | body, supporting, hints. Never use opacity to dim text. |
 | `border`, `border-strong` | hairlines (0.5 px) and emphasis |
-| `accent` | the single primary colour, a violet taken from the Tabular Studio logo (see [brand/README.md](../../brand/README.md)): current step, primary button, focus ring, selection |
+| `accent` | the single primary colour, plain ink (see [brand/README.md](../../brand/README.md)): current step, primary button, focus ring, selection |
 | `success / warning / danger` | status only |
 | chart palette | separate, validated set (below) |
 
@@ -68,13 +68,13 @@ Everything uses named tokens, never raw hex, so light, dark and system modes all
 
 | Meaning | Colour | Also shown with |
 |---|---|---|
-| Current step, primary action | accent (violet) | arrow icon |
+| Current step, primary action | accent (ink) | arrow icon |
 | Done | success (green) | check icon |
 | Needs attention, caution | warning (amber) | alert icon |
 | Error, blocked by a hard rule | danger (red) | x icon |
 | Outdated result | warning (amber) | refresh icon |
 | Locked / not yet available | muted grey | lock icon |
-| Train partition | accent (violet) | label "Train" |
+| Train partition | accent (ink) | label "Train" |
 | Validation partition | success (green) | label "Validation" |
 | Test partition | warning (amber) | lock icon and label "Test" |
 | Suggestion origin | none (outlined marker) | see parameter markers |
@@ -223,7 +223,7 @@ Light, dark and follow-system, remembered per device. All colours come from toke
 ## Open items
 
 - Front-end framework and chart library (candidates: SVG with D3 or Observable Plot for charts, canvas for dense scatter plots). Needs a short spike for 1,000-point scatter and 64-unit networks at 30 fps in a single-threaded page while the engine worker runs.
-- Final accent shades: validate the derived text and button violet for contrast in light and dark.
+- Final accent shades: validate the derived text and button shades for contrast in light and dark.
 - Visual validation of the categorical palette for colour-blind users and in dark mode.
 - Mockups for the remaining templates, especially Review-and-decide and Compare.
 - Whether Expert mode gets a keyboard command palette.

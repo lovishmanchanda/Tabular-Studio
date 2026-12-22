@@ -125,7 +125,6 @@ describe('the weight of the page', () => {
     const size = (file: string): number => fs.statSync(path.join(web, file)).size;
     expect(size('public/favicon.png')).toBeLessThan(8_000);
     expect(size('public/favicon.svg')).toBeLessThan(2_000);
-    expect(size('src/assets/tabular-studio-mark.svg')).toBeLessThan(2_000);
   });
 
   it('does not bundle the schema compiler into the page', () => {
