@@ -426,7 +426,10 @@ export function ScatterPlot({ data }: { data: ScatterData }) {
   );
 }
 
-/** Every pair of number columns as a square: violet when they rise together, coral when one falls as the other rises. */
+/** The most of its colour a cell takes, so that the number written on it stays readable. */
+export const CELL_SHARE = 0.5;
+
+/** Every pair of number columns as a square: the main colour when they rise together, coral when one falls as the other rises. */
 export function Heatmap({ data }: { data: CorrelationData }) {
   const n = data.columns.length;
   const cell = Math.min(46, Math.floor((W - 130) / n));
@@ -477,7 +480,7 @@ export function Heatmap({ data }: { data: CorrelationData }) {
                 width={cell - 2}
                 height={cell - 2}
                 rx={3}
-                fill={`color-mix(in srgb, ${colour} ${Math.round(amount * 100)}%, var(--surface-1))`}
+                fill={`color-mix(in srgb, ${colour} ${Math.round(amount * CELL_SHARE * 100)}%, var(--surface-1))`}
                 stroke="var(--border)"
               >
                 <title>

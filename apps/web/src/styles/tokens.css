@@ -1,9 +1,8 @@
 /* Design tokens. Every colour in the app comes from here, so light and dark mode stay in step.
-   The colours carry meaning: violet is the Tabular Studio mark and what the model learns from (training
-   rows, the main button), teal is validation and anything healthy, amber is the sealed test rows
-   and anything that needs care, coral-red is a problem. Surfaces are ink-navy in dark mode and a
-   cool paper in light mode. The shades are chosen for text contrast and checked by
-   test/tokens.test.ts. */
+   Surfaces and text are warm neutrals, and the main button is plain ink. Colour is kept for
+   meaning: the training rows are ink, validation and anything healthy are green, the sealed test
+   rows and anything that needs care are amber, and a problem is red. The shades are chosen for
+   text contrast and checked by test/tokens.test.ts. */
 :root {
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
@@ -14,83 +13,89 @@
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
-  --radius: 8px;
-  --radius-lg: 12px;
+  --radius: 5px;
+  --radius-lg: 8px;
 
-  --surface-0: #f4f6fa;
+  --surface-0: #f7f6f3;
   --surface-1: #ffffff;
   --surface-2: #ffffff;
   --surface-3: #ffffff;
-  --text-primary: #12172b;
-  --text-secondary: #4a5169;
-  --text-muted: #636b82;
-  --border: #dde2ec;
-  --border-strong: #7a839d;
-  --scroll-shadow: rgb(18 23 43 / 0.18);
+  --text-primary: #1a1917;
+  --text-secondary: #4f4c46;
+  --text-muted: #69655d;
+  --border: #e3e0d8;
+  --border-strong: #827e75;
+  --scroll-shadow: rgb(26 25 23 / 0.16);
 
-  /* Colours for the groups in a chart, in a fixed order. Violet is first because it is the brand. */
-  --chart-1: #5b4fd6;
-  --chart-2: #0f8f8a;
-  --chart-3: #d98a1a;
-  --chart-4: #d4533b;
-  --chart-5: #3b82c4;
-  --chart-6: #9a5bb5;
-  --chart-7: #6b8e23;
-  --chart-8: #7a839d;
+  /* Colours for the groups in a chart, in a fixed order. */
+  --chart-1: #3d3b36;
+  --chart-2: #2f8f5b;
+  --chart-3: #d08a1c;
+  --chart-4: #c2503a;
+  --chart-5: #86827a;
+  --chart-6: #8c6d46;
+  --chart-7: #5f7d3a;
+  --chart-8: #aaa69c;
 
-  --accent-fill: #5b4fd6;
+  --accent-fill: #1a1917;
   --accent-on: #ffffff;
-  --accent-text: #5b4fd6;
-  --accent-soft: #eeebfd;
-  --accent-soft-text: #3d33a8;
-  --accent-mark: #9a8df6;
+  --accent-text: #1a1917;
+  --accent-soft: #eeece6;
+  --accent-soft-text: #1a1917;
+  --accent-mark: #1a1917;
 
-  --success-text: #0b6b68;
-  --success-soft: #dff5f3;
-  --warning-text: #8a5300;
-  --warning-soft: #fff3dc;
+  --success-text: #1f6b43;
+  --success-soft: #e4f1e8;
+  --warning-text: #855000;
+  --warning-soft: #fdf0d8;
   --danger-text: #b3261e;
-  --danger-soft: #fdecea;
+  --danger-soft: #fbeae8;
 
   --part-train: var(--accent-text);
   --part-validation: var(--success-text);
   --part-test: var(--warning-text);
 
   --focus-ring: 0 0 0 2px var(--surface-1), 0 0 0 4px var(--accent-fill);
+  --logo-train: #1a1917;
+  --logo-validation: #2f8f5b;
+  --logo-test: #e09a2b;
 }
 
 :root[data-theme='dark'] {
-  --surface-0: #0b0f1c;
-  --surface-1: #121829;
-  --surface-2: #1a2136;
-  --surface-3: #232b44;
-  --text-primary: #e8ecf8;
-  --text-secondary: #aab2c8;
-  --text-muted: #8890a8;
-  --border: #27304a;
-  --border-strong: #5d6785;
+  --surface-0: #121211;
+  --surface-1: #1a1a18;
+  --surface-2: #22211f;
+  --surface-3: #2b2a27;
+  --text-primary: #edebe4;
+  --text-secondary: #b8b4aa;
+  --text-muted: #99958c;
+  --border: #2f2e2a;
+  --border-strong: #6f6c64;
   --scroll-shadow: rgb(0 0 0 / 0.6);
 
-  --chart-1: #8e82f5;
-  --chart-2: #3fc2b8;
-  --chart-3: #f0b35a;
-  --chart-4: #ff8a80;
-  --chart-5: #6cb0f0;
-  --chart-6: #c792e0;
-  --chart-7: #a8c75a;
-  --chart-8: #9aa3bd;
+  --chart-1: #d6d3ca;
+  --chart-2: #5cbf8a;
+  --chart-3: #e0a54a;
+  --chart-4: #e27a63;
+  --chart-5: #8f8b82;
+  --chart-6: #c2a072;
+  --chart-7: #a6bf6a;
+  --chart-8: #6f6c64;
 
-  --accent-fill: #8e82f5;
-  --accent-on: #14121f;
-  --accent-text: #b2a9fa;
-  --accent-soft: #26224a;
-  --accent-soft-text: #cfc9fd;
-  --accent-mark: #9a8df6;
+  --accent-fill: #edebe4;
+  --accent-on: #171614;
+  --accent-text: #edebe4;
+  --accent-soft: #2b2a27;
+  --accent-soft-text: #edebe4;
+  --accent-mark: #edebe4;
 
-  --success-text: #5fd4cb;
-  --success-soft: #0f2f33;
-  --warning-text: #f0b35a;
-  --warning-soft: #2e2210;
-  --danger-text: #ff8a80;
-  --danger-soft: #35171a;
+  --success-text: #6cc595;
+  --success-soft: #15291e;
+  --warning-text: #e6ac55;
+  --warning-soft: #2c2110;
+  --danger-text: #ff8d80;
+  --danger-soft: #341916;
+  --logo-train: #edebe4;
+  --logo-validation: #5cbf8a;
+  --logo-test: #e6ac55;
 }

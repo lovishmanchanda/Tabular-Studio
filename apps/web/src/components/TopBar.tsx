@@ -1,6 +1,6 @@
-import markUrl from '../assets/tabular-studio-mark.svg';
 import { useDock } from '../state/dock';
 import { useUi, type Mode, type ThemeChoice } from '../state/ui';
+import { Mark } from './Mark';
 
 export function TopBar({
   projectName,
@@ -21,7 +21,7 @@ export function TopBar({
   return (
     <header className="topbar">
       <div className="brand">
-        <img src={markUrl} alt="" width={20} height={20} />
+        <Mark size={20} />
         <span className="wordmark">Tabular Studio</span>
       </div>
       <div className="project-name" title="Project name">

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { CELL_SHARE } from '../src/components/Graphs';
 
 const css = fs.readFileSync(path.resolve(import.meta.dirname, '../src/styles/tokens.css'), 'utf8');
 
@@ -67,6 +68,33 @@ for (const [name, theme] of [
     }
   });
 }
+
+// The correlation grid fills a cell with a share of a chart colour and writes the number on it.
+describe('numbers on the correlation grid', () => {
+  const mix = (a: string, b: string, share: number): string =>
+    `#${[1, 3, 5]
+      .map((i) =>
+        Math.round(
+          parseInt(a.slice(i, i + 2), 16) * share + parseInt(b.slice(i, i + 2), 16) * (1 - share),
+        )
+          .toString(16)
+          .padStart(2, '0'),
+      )
+      .join('')}`;
+  for (const [name, theme] of [
+    ['light', light],
+    ['dark', dark],
+  ] as const)
+    it(`stay readable at every strength, in the ${name} theme`, () => {
+      for (const colour of ['chart-1', 'chart-4']) {
+        const full = mix(theme[colour] as string, theme['surface-1'] as string, CELL_SHARE);
+        for (const cell of [theme['surface-1'] as string, full])
+          expect(contrast(theme['text-primary'] as string, cell), colour).toBeGreaterThanOrEqual(
+            3.5,
+          );
+      }
+    });
+});
 
 describe('tokens', () => {
   it('defines every colour in both themes', () => {
