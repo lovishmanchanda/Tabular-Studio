@@ -1,5 +1,5 @@
 import { modelName } from '../pipeline/models';
-import type { ExportFile, PredictCsvResult } from '@noesis/engine-client';
+import type { ExportFile, PredictCsvResult } from '@tabular-studio/engine-client';
 import { useRef, useState } from 'react';
 import { Notice } from '../components/ui';
 import { useCandidate } from '../finish/candidate';
@@ -24,7 +24,7 @@ const CHOICES: { kind: Kind; title: string; text: string; button: string }[] = [
   {
     kind: 'script',
     title: 'Python script',
-    text: 'Plain pandas and scikit-learn code that redoes every step on your file and gives the same scores. No NOESIS needed to run it.',
+    text: 'Plain pandas and scikit-learn code that redoes every step on your file and gives the same scores. No Tabular Studio needed to run it.',
     button: 'Download the script',
   },
   {

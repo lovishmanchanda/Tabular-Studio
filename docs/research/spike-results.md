@@ -1,4 +1,4 @@
-# NOESIS: engine spike results (run 1 Mac, run 2 Windows)
+# Tabular Studio: engine spike results (run 1 Mac, run 2 Windows)
 
 Plan: [spike-plan.md](spike-plan.md). Code and raw JSON: `experiments/engine-spike/` and `experiments/engine-spike/results/`. Reproduce with [experiments/engine-spike/README.md](../../experiments/engine-spike/README.md).
 

@@ -1,7 +1,7 @@
 import { plainLabel } from '../src/state/suggestions';
-import { CODE_TEMPLATES, nodeSpec } from '@noesis/registry';
-import type { DatasetProfile } from '@noesis/engine-client';
-import { validatePipeline } from '@noesis/schema';
+import { CODE_TEMPLATES, nodeSpec } from '@tabular-studio/registry';
+import type { DatasetProfile } from '@tabular-studio/engine-client';
+import { validatePipeline } from '@tabular-studio/schema';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { buildEarlyPipeline } from '../src/pipeline/build';
 import { projectWith, stepsOf } from '../src/pipeline/versions';

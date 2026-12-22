@@ -1,10 +1,10 @@
-# NOESIS walkthrough: how it fits together
+# Tabular Studio walkthrough: how it fits together
 
 This page explains how the project works and why it was built the way it was. It is written to be read start to finish by someone who knows a little programming and a little machine learning, and it points to the code and the design documents for detail. For what the tool does today, see [capabilities.md](capabilities.md). For the design documents in reading order, see [README.md](README.md).
 
 ## 1. The idea, and the three problems it has to solve
 
-NOESIS lets a person take a CSV file through a whole modelling project in the browser, without writing code, and without sending the data anywhere. Three problems shape almost every decision:
+Tabular Studio lets a person take a CSV file through a whole modelling project in the browser, without writing code, and without sending the data anywhere. Three problems shape almost every decision:
 
 1. **Honesty.** It is easy to get a flattering score by accident: fill missing values using the whole file, scale on all the rows, or look at the test score and then tweak the model. The tool has to make the honest path the easy one and the dishonest one hard.
 2. **Privacy and cost.** Running everything on the person's computer means no server to pay for, no upload, and no account. It also means the machine learning has to run inside a web page.
@@ -16,8 +16,8 @@ The central promise is that the score on the test rows means something. It is en
 
 - **The split comes first and divides the rows into three parts:** training, validation and test (random, class-balanced, by group, or by time).
 - **Steps that learn are marked.** In [the step registry](../packages/registry/src/node-types.ts), every step type says whether it `learns` from data: filling with an average, scaling, encoding categories, choosing columns. Steps that do not learn (removing duplicates, dropping a column) can run before the split.
-- **The checker refuses a learning step before the split.** The pipeline checker in TypeScript ([graph.ts](../packages/schema/src/graph.ts)) and the Python runner both check this. In [context.py](../packages/nodes-py/src/noesis_nodes/context.py) a learning step that runs before the split raises `LeakageError`. Learning steps are fitted on the training rows only, and the fitted result is applied to validation, test and any new rows.
-- **The test rows are never shown.** The Explore screen draws from the training rows. The "data after any step" window refuses to show the test part by design ([preview.py](../packages/nodes-py/src/noesis_nodes/preview.py)). Your own Python code runs in modes (change every part the same way, change the training rows only, or learn from the training rows then change every part) that cannot see test rows to learn from them.
+- **The checker refuses a learning step before the split.** The pipeline checker in TypeScript ([graph.ts](../packages/schema/src/graph.ts)) and the Python runner both check this. In [context.py](../packages/nodes-py/src/tabular_studio_nodes/context.py) a learning step that runs before the split raises `LeakageError`. Learning steps are fitted on the training rows only, and the fitted result is applied to validation, test and any new rows.
+- **The test rows are never shown.** The Explore screen draws from the training rows. The "data after any step" window refuses to show the test part by design ([preview.py](../packages/nodes-py/src/tabular_studio_nodes/preview.py)). Your own Python code runs in modes (change every part the same way, change the training rows only, or learn from the training rows then change every part) that cannot see test rows to learn from them.
 - **Comparing runs uses validation scores only.** The leaderboard has no test column.
 - **Opening the test rows is an event.** The Final test screen scores one chosen run once. Every opening is stored with the run (`testAccess`), shown in a log, and a second opening needs a written reason that is saved with it.
 
@@ -28,7 +28,7 @@ Tests in [test_custom.py](../packages/nodes-py/tests/test_custom.py) check that 
 The engine is ordinary Python (pandas, scikit-learn, XGBoost, LightGBM, SciPy) compiled to WebAssembly by [Pyodide](https://pyodide.org) and run in a **Web Worker**, so the page stays responsive. The code that does the work lives in [packages/nodes-py](../packages/nodes-py) and is plain Python that also runs natively. That matters in three ways:
 
 - **One implementation.** The browser and a future local program run the same steps. The [contract tests](../packages/nodes-py/contract) run the same pipelines natively and inside Pyodide and compare the results.
-- **Honest exports.** The exported script ([codegen.py](../packages/nodes-py/src/noesis_nodes/codegen.py)) rewrites every step as plain pandas and scikit-learn, and a test checks that it reproduces the app's scores.
+- **Honest exports.** The exported script ([codegen.py](../packages/nodes-py/src/tabular_studio_nodes/codegen.py)) rewrites every step as plain pandas and scikit-learn, and a test checks that it reproduces the app's scores.
 - **Stop works.** Python running in the worker cannot be interrupted from outside, so the worker shares memory (`SharedArrayBuffer`) with the page to raise an interrupt, and the training code also checks a cancel flag. Shared memory needs the page to send two security headers (`COOP` and `COEP`), which is why the site must be hosted somewhere that can set response headers ([`_headers`](../apps/web/public/_headers)).
 
 Trade-offs, measured in [the engine experiment](research/spike-results.md): tree models run about 1.2 to 1.8 times slower than native on one thread, a neural network 5 to 7 times slower, and the engine starts in about 7 seconds on the Mac and 20 on a Windows laptop. Some libraries (CatBoost, imbalanced-learn) are not available in the browser. These are the cost of "no server", and [engine-choice.md](architecture/engine-choice.md) explains why it was worth paying.
@@ -107,7 +107,7 @@ Charts are hand-written SVG components ([Graphs.tsx](../apps/web/src/components/
 ## 10. Where to start reading the code
 
 1. [packages/schema/pipeline.schema.json](../packages/schema/pipeline.schema.json), to see the shape of a pipeline.
-2. [packages/nodes-py/src/noesis_nodes/runner.py](../packages/nodes-py/src/noesis_nodes/runner.py) and [context.py](../packages/nodes-py/src/noesis_nodes/context.py), to see how a pipeline runs and where leakage is refused.
+2. [packages/nodes-py/src/tabular_studio_nodes/runner.py](../packages/nodes-py/src/tabular_studio_nodes/runner.py) and [context.py](../packages/nodes-py/src/tabular_studio_nodes/context.py), to see how a pipeline runs and where leakage is refused.
 3. [packages/rules/src/engine.ts](../packages/rules/src/engine.ts) and one file in [rules/](../packages/rules/src/rules), to see a rule.
 4. [apps/web/src/state/run.ts](../apps/web/src/state/run.ts) and [training/events.ts](../apps/web/src/training/events.ts), to follow a run through the page.
 5. [apps/web/src/screens/ModelScreen.tsx](../apps/web/src/screens/ModelScreen.tsx), for a typical screen.

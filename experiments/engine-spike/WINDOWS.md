@@ -26,7 +26,7 @@ Either clone the repository on the Windows machine and work in `experiments/engi
 zip -r engine-spike-for-windows.zip experiments/engine-spike -x "experiments/engine-spike/.env/*" "experiments/engine-spike/node_modules/*" "experiments/engine-spike/public/*" "experiments/engine-spike/data/out/*" "experiments/engine-spike/results/*" "experiments/engine-spike/*.log"
 ```
 
-Copy the zip over (USB, cloud drive, email) and unzip it somewhere with a short path, for example `C:\noesis`. Do the rest in PowerShell from inside the `experiments\engine-spike` folder.
+Copy the zip over (USB, cloud drive, email) and unzip it somewhere with a short path, for example `C:\tabular-studio`. Do the rest in PowerShell from inside the `experiments\engine-spike` folder.
 
 ## 2. One-time setup
 

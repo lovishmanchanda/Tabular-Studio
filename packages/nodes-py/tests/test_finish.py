@@ -9,7 +9,7 @@ import zipfile
 import pandas as pd
 import pytest
 from helpers import HOUSING_COLUMNS, make_pipeline
-from noesis_nodes import session
+from tabular_studio_nodes import session
 from test_run_train import hashes_of
 
 CLASSIFY = [dict(c, role="exclude" if c["name"] == "price" else "target" if c["name"] == "expensive" else c["role"]) for c in HOUSING_COLUMNS]
@@ -184,7 +184,7 @@ def test_saved_cache_entries_bring_a_fresh_session_back_without_rerunning(housin
 
 def test_the_engine_still_starts_without_scikit_learn():
     """The browser loads scikit-learn only when a pipeline needs it, so importing the session must not."""
-    code = "import sys; sys.path.insert(0, 'src'); import noesis_nodes.session; print(any(m.split('.')[0] in ('sklearn', 'xgboost') for m in sys.modules))"
+    code = "import sys; sys.path.insert(0, 'src'); import tabular_studio_nodes.session; print(any(m.split('.')[0] in ('sklearn', 'xgboost') for m in sys.modules))"
     done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=str(__import__("pathlib").Path(__file__).resolve().parents[1]))
     assert done.stdout.strip() == "False", done.stderr
 

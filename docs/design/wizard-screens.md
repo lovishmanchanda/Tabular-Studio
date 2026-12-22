@@ -1,4 +1,4 @@
-# NOESIS: wizard screens (draft 0.1)
+# Tabular Studio: wizard screens (draft 0.1)
 
 Companion to all earlier docs. This file defines the **structure** of the wizard: which screens exist, in what order, what each one reads and writes, and how they connect to the pipeline, the rule engine and the engine. It does not define visual design (layout, colours, components), which comes later.
 

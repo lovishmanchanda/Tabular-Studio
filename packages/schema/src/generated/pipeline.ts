@@ -1,4 +1,4 @@
-/* Generated from pipeline.schema.json. Do not edit by hand: run `pnpm --filter @noesis/schema generate`. */
+/* Generated from pipeline.schema.json. Do not edit by hand: run `pnpm --filter @tabular-studio/schema generate`. */
 
 export type StorageRef = string;
 export type Node = {
@@ -60,7 +60,7 @@ export type Node = {
 /**
  * Draft 0.1. Structural checks only. Graph rules (acyclic, leakage, single split, test-once) are enforced by the engine, see pipeline-schema.md.
  */
-export interface NOESISPipeline {
+export interface TabularStudioPipeline {
   schemaVersion: '0.1';
   project: {
     name: string;

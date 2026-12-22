@@ -31,10 +31,10 @@ import sys
 
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, here)
-os.environ.setdefault("NOESIS_REGISTRY", os.path.join(here, "registry.json"))
+os.environ.setdefault("TABULAR_STUDIO_REGISTRY", os.path.join(here, "registry.json"))
 
 import pandas as pd  # noqa: E402
-from noesis_nodes.apply import predictions, prepare_new, read_new_csv  # noqa: E402
+from tabular_studio_nodes.apply import predictions, prepare_new, read_new_csv  # noqa: E402
 
 if len(sys.argv) != 3:
     raise SystemExit("Usage: python predict.py new_data.csv predictions.csv")
@@ -64,7 +64,7 @@ def readme(name: str, task: str, target: str, algorithm: str, found: dict[str, s
     libs = "\n".join(f"    pip install {k}=={v}" for k, v in found.items() if k != "python")
     return f"""# {name}
 
-A {task} model that predicts {target} ({algorithm.replace('_', ' ')}), made with NOESIS.
+A {task} model that predicts {target} ({algorithm.replace('_', ' ')}), made with Tabular Studio.
 
 ## Use it
 
@@ -102,5 +102,5 @@ def build_bundle(pipeline: dict, fitted: dict[str, Any], model: Any, card: str, 
         zf.writestr("README.md", readme(name, pipeline["task"]["type"], target or "the target", model.algorithm, found))
         zf.writestr("registry.json", Path(_registry_path()).read_text(encoding="utf-8"))
         for source in sorted(package.glob("*.py")):
-            zf.writestr(f"noesis_nodes/{source.name}", source.read_text(encoding="utf-8"))
+            zf.writestr(f"tabular_studio_nodes/{source.name}", source.read_text(encoding="utf-8"))
     return buffer.getvalue()

@@ -1,6 +1,6 @@
-/** What this browser can and cannot do for NOESIS, in words a person can act on. */
+/** What this browser can and cannot do for Tabular Studio, in words a person can act on. */
 export interface Support {
-  /** Why NOESIS cannot run here at all, or null. */
+  /** Why Tabular Studio cannot run here at all, or null. */
   blocking: string | null;
   /** Things that work but with a catch. */
   warnings: string[];
@@ -33,7 +33,7 @@ export function checkSupport(env: Env): Support {
   if (env.isSecureContext === false || !env.crypto?.subtle)
     return {
       blocking:
-        'This page is not on a secure address, so the browser withholds what NOESIS needs. Open it over https, or from localhost.',
+        'This page is not on a secure address, so the browser withholds what Tabular Studio needs. Open it over https, or from localhost.',
       warnings: [],
     };
   const warnings: string[] = [];

@@ -1,4 +1,4 @@
-# NOESIS: clustering variant (draft 0.1)
+# Tabular Studio: clustering variant (draft 0.1)
 
 Companion to [wizard-screens.md](wizard-screens.md), [param-definitions.md](param-definitions.md), [rule-engine.md](rule-engine.md) and [training-events.md](training-events.md). This file lists what changes when the task is **group similar rows** (clustering) instead of predicting a target. Anything not mentioned here stays the same.
 

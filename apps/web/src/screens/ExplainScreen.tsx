@@ -1,4 +1,4 @@
-import type { Explanation } from '@noesis/engine-client';
+import type { Explanation } from '@tabular-studio/engine-client';
 import { useEffect, useState } from 'react';
 import { ExplainGraphs } from '../components/ExplainGraphs';
 import { ConfusionMatrix } from '../components/finish/ConfusionMatrix';

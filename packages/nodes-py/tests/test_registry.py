@@ -1,4 +1,4 @@
-from noesis_nodes.registry import algorithms_for, load_registry, resolve_params
+from tabular_studio_nodes.registry import algorithms_for, load_registry, resolve_params
 
 
 def node(type_, **params):

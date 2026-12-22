@@ -1,4 +1,4 @@
-import type { ColumnProfile, DatasetProfile } from '@noesis/engine-client';
+import type { ColumnProfile, DatasetProfile } from '@tabular-studio/engine-client';
 import { describe, expect, it } from 'vitest';
 import { qualityOf } from '../src/pipeline/quality';
 

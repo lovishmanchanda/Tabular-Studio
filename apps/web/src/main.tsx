@@ -13,7 +13,7 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () 
 
 createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>
-    <ErrorBoundary where="NOESIS">
+    <ErrorBoundary where="Tabular Studio">
       <App />
     </ErrorBoundary>
   </StrictMode>,

@@ -1,7 +1,7 @@
-import type { RunError, Scores, TrainOutcome, TrainingEvent } from '@noesis/engine-client';
-import { nodeSpec, paramSpecs } from '@noesis/registry';
-import type { RunSummary } from '@noesis/rules';
-import { effectiveParams, type NOESISPipeline } from '@noesis/schema';
+import type { RunError, Scores, TrainOutcome, TrainingEvent } from '@tabular-studio/engine-client';
+import { nodeSpec, paramSpecs } from '@tabular-studio/registry';
+import type { RunSummary } from '@tabular-studio/rules';
+import { effectiveParams, type TabularStudioPipeline } from '@tabular-studio/schema';
 import { DROPPABLE } from '../training/events';
 import { isBetter, metricInfo } from './metrics';
 
@@ -16,7 +16,7 @@ export interface RunRecord {
   notes: string;
   kept: boolean;
   /** The exact pipeline that ran, so the run can be explained after the live pipeline moves on. */
-  pipelineSnapshot: NOESISPipeline;
+  pipelineSnapshot: TabularStudioPipeline;
   nodeHashes: Record<string, string>;
   pipelineHash: string;
   modelNode: string;
@@ -55,7 +55,7 @@ export const newRunId = (): string =>
 
 export interface RunInputs {
   runId: string;
-  pipeline: NOESISPipeline;
+  pipeline: TabularStudioPipeline;
   nodeHashes: Record<string, string>;
   modelNode: string;
   dataset: RunRecord['dataset'];

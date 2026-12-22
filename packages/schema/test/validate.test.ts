@@ -5,7 +5,7 @@ import {
   ISSUE_CODES,
   validateGraph,
   validatePipeline,
-  type NOESISPipeline,
+  type TabularStudioPipeline,
   type PipelineNode as Node,
 } from '../src';
 
@@ -49,7 +49,7 @@ describe('coverage of issue codes', () => {
   });
 
   it('reports a learning step without fit_on at graph level (the schema normally catches it first)', () => {
-    const pipeline = load('valid/classification-full.json') as NOESISPipeline;
+    const pipeline = load('valid/classification-full.json') as TabularStudioPipeline;
     const impute = pipeline.nodes.find((n) => n.id === 'n3');
     if (impute) delete impute.fit_on;
     expect(validateGraph(pipeline).map((i) => i.code)).toEqual(['E_MISSING_FIT_ON']);
@@ -67,7 +67,7 @@ describe('leakage', () => {
   ] as const;
   for (const type of learning) {
     it(`${type} before the split is rejected`, () => {
-      const pipeline = load('valid/regression-minimal.json') as NOESISPipeline;
+      const pipeline = load('valid/regression-minimal.json') as TabularStudioPipeline;
       const [load_csv, split, model, validate] = pipeline.nodes as [Node, Node, Node, Node];
       const early: Node = { id: 'early', type, inputs: ['n1'], fit_on: 'train', params: {} };
       pipeline.nodes = [load_csv, early, { ...split, inputs: ['early'] }, model, validate];

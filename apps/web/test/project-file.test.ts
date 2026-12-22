@@ -46,6 +46,14 @@ describe('project file', () => {
     expect(restored.screen).toBe('data');
   });
 
+  it('still opens a file saved under the earlier name', () => {
+    const { tabularStudioProject, ...rest } = toProjectFile(project());
+    const parsed = parseProjectFile(
+      JSON.stringify({ noesisProject: tabularStudioProject, ...rest }),
+    );
+    expect(parsed.ok).toBe(true);
+  });
+
   it('sends a project without a goal back to the first screen', () => {
     const parsed = parseProjectFile(
       JSON.stringify(toProjectFile({ ...initialProject(), name: 'Empty' })),
@@ -61,7 +69,7 @@ describe('project file', () => {
     });
     expect(parseProjectFile('{"hello": 1}')).toMatchObject({
       ok: false,
-      reason: 'This is not a NOESIS project file.',
+      reason: 'This is not a Tabular Studio project file.',
     });
     expect(parseProjectFile('[1,2]')).toMatchObject({ ok: false });
     const wrongGoal = toProjectFile(project()) as unknown as { project: { goal: string } };
@@ -73,8 +81,8 @@ describe('project file', () => {
   });
 
   it('makes a safe file name', () => {
-    expect(downloadName('Home prices, 2026!')).toBe('home-prices-2026.noesis.json');
-    expect(downloadName('   ')).toBe('project.noesis.json');
+    expect(downloadName('Home prices, 2026!')).toBe('home-prices-2026.tabular-studio.json');
+    expect(downloadName('   ')).toBe('project.tabular-studio.json');
   });
 });
 

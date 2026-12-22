@@ -1,6 +1,6 @@
-import type { ColumnProfile } from '@noesis/engine-client';
-import { paramSpecs } from '@noesis/registry';
-import { validatePipeline } from '@noesis/schema';
+import type { ColumnProfile } from '@tabular-studio/engine-client';
+import { paramSpecs } from '@tabular-studio/registry';
+import { validatePipeline } from '@tabular-studio/schema';
 import { describe, expect, it } from 'vitest';
 import { buildTrainingPipeline } from '../src/pipeline/build';
 import { FAMILIES, MODELS, choose, modelsFor, type Preset } from '../src/pipeline/models';

@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 from helpers import HOUSING_COLUMNS, make_pipeline
-from noesis_nodes import Cancelled, run_pipeline
+from tabular_studio_nodes import Cancelled, run_pipeline
 
 CLASSIFICATION_COLUMNS = [
     {**c, "role": "exclude" if c["name"] == "price" else "target" if c["name"] == "expensive" else c["role"]}
@@ -177,9 +177,9 @@ def test_every_setting_in_the_registry_is_used_by_the_engine():
     """A setting that is shown but ignored would be worse than none: this catches one that was added to the registry only."""
     from pathlib import Path
 
-    from noesis_nodes.registry import load_registry
+    from tabular_studio_nodes.registry import load_registry
 
-    source = Path(__file__).resolve().parents[1].joinpath("src/noesis_nodes").glob("*.py")
+    source = Path(__file__).resolve().parents[1].joinpath("src/tabular_studio_nodes").glob("*.py")
     text = "\n".join(f.read_text() for f in source if f.name != "codegen.py")
     unused = [
         f"{algorithm}.{name}"

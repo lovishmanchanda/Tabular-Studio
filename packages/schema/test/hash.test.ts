@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { canonicalJson, nodeHashes, nodeStatuses, shortHash, type NOESISPipeline } from '../src';
+import {
+  canonicalJson,
+  nodeHashes,
+  nodeStatuses,
+  shortHash,
+  type TabularStudioPipeline,
+} from '../src';
 
 const P = (value: unknown, source = 'user') => ({ value, source }) as never;
 
@@ -9,7 +15,7 @@ function pipeline(
     seed?: number;
     split?: Record<string, unknown>;
   } = {},
-): NOESISPipeline {
+): TabularStudioPipeline {
   return {
     schemaVersion: '0.1',
     project: { name: 'a', seed: overrides.seed ?? 1, mode: 'guided' },
@@ -54,10 +60,10 @@ function pipeline(
         params: { method: P('standard') },
       },
     ],
-  } as unknown as NOESISPipeline;
+  } as unknown as TabularStudioPipeline;
 }
 
-const hashes = (p: NOESISPipeline, data = 'file1') => nodeHashes(p, data);
+const hashes = (p: TabularStudioPipeline, data = 'file1') => nodeHashes(p, data);
 
 describe('node hashes', () => {
   it('are 64 hex characters and stable', async () => {

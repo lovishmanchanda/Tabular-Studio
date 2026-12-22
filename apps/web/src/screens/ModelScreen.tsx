@@ -1,4 +1,4 @@
-import { isActive, paramSpecs } from '@noesis/registry';
+import { isActive, paramSpecs } from '@tabular-studio/registry';
 import { useState } from 'react';
 import { ParamEditor } from '../components/ParamEditor';
 import { SettingsSearch } from '../components/SettingsSearch';

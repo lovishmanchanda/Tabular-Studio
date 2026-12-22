@@ -1,6 +1,6 @@
-import { paramSpecs } from '@noesis/registry';
-import type { SearchConfig, SearchResult, SearchSetting } from '@noesis/engine-client';
-import { nodeHashes } from '@noesis/schema';
+import { paramSpecs } from '@tabular-studio/registry';
+import type { SearchConfig, SearchResult, SearchSetting } from '@tabular-studio/engine-client';
+import { nodeHashes } from '@tabular-studio/schema';
 import { create } from 'zustand';
 import { buildTrainingPipeline } from '../pipeline/build';
 import { restoreCache } from '../state/cache';

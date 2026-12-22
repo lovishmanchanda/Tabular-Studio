@@ -126,8 +126,8 @@ export function Shell({
           <div className="status-strip" role="status">
             {otherTab && (
               <p>
-                NOESIS is also open in another tab. Both tabs save to the same place, so the one
-                that saves last wins. Use one tab at a time.
+                Tabular Studio is also open in another tab. Both tabs save to the same place, so the
+                one that saves last wins. Use one tab at a time.
               </p>
             )}
             {full && (

@@ -1,7 +1,7 @@
 """Writes a pipeline out as plain pandas and scikit-learn code: a Python script or a notebook.
 
 The code redoes what the app did, step by step, on the same file. It learns from the training
-rows only, with the same seed, so it gives the same scores. It does not need NOESIS to run.
+rows only, with the same seed, so it gives the same scores. It does not need Tabular Studio to run.
 Each step becomes one section: a title, one sentence on what it does, and its code.
 """
 
@@ -658,7 +658,7 @@ def _intro(pipeline: dict, run: dict) -> str:
     name = pipeline["project"].get("name", "Project")
     scores = (run.get("metrics") or {}).get("validation")
     shown = ", ".join(f"{k} {v:.4g}" for k, v in (scores or {}).items() if isinstance(v, (int, float)))
-    return (f"# {name}\n\nGenerated from a NOESIS pipeline. It uses pandas and scikit-learn only. "
+    return (f"# {name}\n\nGenerated from a Tabular Studio pipeline. It uses pandas and scikit-learn only. "
             f"Seed {pipeline['project']['seed']}." + (f" Validation scores in the app: {shown}." if shown else ""))
 
 

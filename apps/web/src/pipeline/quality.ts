@@ -1,4 +1,4 @@
-import type { DatasetProfile } from '@noesis/engine-client';
+import type { DatasetProfile } from '@tabular-studio/engine-client';
 
 export interface QualityNote {
   key: string;

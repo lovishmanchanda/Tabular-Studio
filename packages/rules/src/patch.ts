@@ -1,5 +1,5 @@
-import { NODE_INFO, nodeSpec, paramSpecs } from '@noesis/registry';
-import type { NOESISPipeline, Param, PipelineNode } from '@noesis/schema';
+import { NODE_INFO, nodeSpec, paramSpecs } from '@tabular-studio/registry';
+import type { TabularStudioPipeline, Param, PipelineNode } from '@tabular-studio/schema';
 import type { PatchOp } from './types';
 
 /**
@@ -54,7 +54,7 @@ export function rankOfStep(
 
 const clone = <T>(value: T): T => structuredClone(value);
 
-function nextId(p: NOESISPipeline): string {
+function nextId(p: TabularStudioPipeline): string {
   let highest = -1;
   for (const n of p.nodes) {
     const m = /^n(\d+)$/.exec(n.id);
@@ -81,7 +81,7 @@ const sameWithoutColumns = (a: PipelineNode, b: PipelineNode): boolean => {
  * and a step that names a missing column fails. Take the columns out of those steps, and drop a
  * step that is left with none.
  */
-function forgetColumns(p: NOESISPipeline, gone: string[]): void {
+function forgetColumns(p: TabularStudioPipeline, gone: string[]): void {
   const dead = new Set(gone);
   for (const n of [...p.nodes]) {
     if (n.type === 'drop_columns') continue;
@@ -97,7 +97,7 @@ function forgetColumns(p: NOESISPipeline, gone: string[]): void {
   }
 }
 
-function addNode(p: NOESISPipeline, op: Extract<PatchOp, { op: 'addNode' }>): void {
+function addNode(p: TabularStudioPipeline, op: Extract<PatchOp, { op: 'addNode' }>): void {
   const { type, params } = op.node;
   if (type === 'drop_columns' && Array.isArray(params['columns']))
     forgetColumns(p, params['columns'].map(String));
@@ -147,7 +147,7 @@ function addNode(p: NOESISPipeline, op: Extract<PatchOp, { op: 'addNode' }>): vo
   p.nodes.splice(index, 0, node);
 }
 
-function removeNode(p: NOESISPipeline, id: string): void {
+function removeNode(p: TabularStudioPipeline, id: string): void {
   const at = p.nodes.findIndex((n) => n.id === id);
   if (at < 0) throw new Error(`There is no step "${id}" to remove`);
   const [removed] = p.nodes.splice(at, 1) as [PipelineNode];
@@ -159,7 +159,10 @@ function removeNode(p: NOESISPipeline, id: string): void {
 }
 
 /** Applies a patch to a copy of the pipeline. The original is left as it was. */
-export function applyPatch(pipeline: NOESISPipeline, patch: PatchOp[]): NOESISPipeline {
+export function applyPatch(
+  pipeline: TabularStudioPipeline,
+  patch: PatchOp[],
+): TabularStudioPipeline {
   const p = clone(pipeline);
   for (const op of patch) {
     switch (op.op) {
@@ -199,7 +202,7 @@ const describeValue = (value: unknown): string =>
   Array.isArray(value) ? value.map(String).join(', ') : String(value);
 
 /** One plain line per change, for the before/after preview. */
-export function describePatch(pipeline: NOESISPipeline, patch: PatchOp[]): string[] {
+export function describePatch(pipeline: TabularStudioPipeline, patch: PatchOp[]): string[] {
   const lines: string[] = [];
   for (const op of patch) {
     switch (op.op) {

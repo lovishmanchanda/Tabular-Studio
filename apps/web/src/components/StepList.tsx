@@ -1,6 +1,6 @@
-import { isActive, nodeSpec, paramSpecs, type ParamSpec } from '@noesis/registry';
-import { rankOfStep } from '@noesis/rules';
-import { shortHash } from '@noesis/schema';
+import { isActive, nodeSpec, paramSpecs, type ParamSpec } from '@tabular-studio/registry';
+import { rankOfStep } from '@tabular-studio/rules';
+import { shortHash } from '@tabular-studio/schema';
 import { removeStep, setStepParam } from '../pipeline/prepare';
 import { ParamEditor } from './ParamEditor';
 import { useProject, type PrepareStep } from '../state/project';

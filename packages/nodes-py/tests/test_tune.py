@@ -2,8 +2,8 @@ import json
 
 import pytest
 from helpers import make_pipeline
-from noesis_nodes import session
-from noesis_nodes.tune import candidates, default_space
+from tabular_studio_nodes import session
+from tabular_studio_nodes.tune import candidates, default_space
 from test_run_train import hashes_of
 
 PREP = [("split", {}), ("impute", {"columns": ["age"]}), ("encode", {"columns": ["city"]}), ("scale", {})]
@@ -55,7 +55,7 @@ def test_grid_search_covers_evenly_spaced_values_within_the_budget(opened):
 
 def test_the_validation_and_test_rows_are_never_used(opened, monkeypatch):
     seen = []
-    import noesis_nodes.tune as tune
+    import tabular_studio_nodes.tune as tune
 
     original = tune.compute_metrics
 
@@ -68,7 +68,7 @@ def test_the_validation_and_test_rows_are_never_used(opened, monkeypatch):
     pipeline = make_pipeline([*PREP])
     result = session.run_early(json.dumps(pipeline), "{}")
     assert result  # the split exists; now compare the rows that were scored with the training rows
-    from noesis_nodes.runner import run_pipeline
+    from tabular_studio_nodes.runner import run_pipeline
 
     parts = run_pipeline(pipeline, session._require()).outputs["n4"].parts
     held_out = set(parts["validation"]["id"]) | set(parts["test"]["id"])
@@ -112,7 +112,7 @@ def test_bayesian_search_learns_from_the_scores_and_beats_its_own_random_start(o
 
 def test_bayesian_proposals_stay_in_range_and_avoid_repeats():
     import numpy as np
-    from noesis_nodes.tune import propose
+    from tabular_studio_nodes.tune import propose
 
     space = {"alpha": {"type": "float", "range": [0.001, 100], "scale": "log"}, "depth": {"type": "int", "range": [1, 6]}}
     rng = np.random.default_rng(3)

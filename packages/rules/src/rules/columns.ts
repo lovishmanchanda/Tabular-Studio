@@ -1,4 +1,4 @@
-import type { ColumnProfile } from '@noesis/engine-client';
+import type { ColumnProfile } from '@tabular-studio/engine-client';
 import {
   bucket,
   covers,

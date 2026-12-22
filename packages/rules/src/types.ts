@@ -1,12 +1,12 @@
-import type { DatasetProfile } from '@noesis/engine-client';
-import type { NOESISPipeline, Param } from '@noesis/schema';
-import type { TaskType } from '@noesis/registry';
+import type { DatasetProfile } from '@tabular-studio/engine-client';
+import type { TabularStudioPipeline, Param } from '@tabular-studio/schema';
+import type { TaskType } from '@tabular-studio/registry';
 import type thresholds from './thresholds.json';
 
 export type Thresholds = typeof thresholds;
 export type Role = 'feature' | 'target' | 'exclude' | 'reference';
 export type ParamValue = Param['value'];
-export type NodeType = NOESISPipeline['nodes'][number]['type'];
+export type NodeType = TabularStudioPipeline['nodes'][number]['type'];
 
 /** `info` and `tip` are quiet, `warn` should be read, `alert` says a result cannot be trusted. */
 export type Severity = 'info' | 'tip' | 'warn' | 'alert';
@@ -115,7 +115,7 @@ export interface RuleContext {
    * number from the test rows reaches a suggestion.
    */
   train?: DatasetProfile;
-  pipeline: NOESISPipeline;
+  pipeline: TabularStudioPipeline;
   /** Current hash of each step (see hashing-and-runs.md), used to tell whether a run is still current. */
   hashes?: Record<string, string>;
   task: TaskType;

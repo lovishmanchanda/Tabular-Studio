@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / "packages/nodes-py/tests"))
 
 import pandas as pd  # noqa: E402
 from helpers import HOUSING_COLUMNS, make_pipeline  # noqa: E402
-from noesis_nodes import session  # noqa: E402
+from tabular_studio_nodes import session  # noqa: E402
 
 PREP = [("split", {}), ("impute", {"columns": ["age"]}), ("encode", {"columns": ["city"]}), ("scale", {})]
 CLASSIFICATION = [

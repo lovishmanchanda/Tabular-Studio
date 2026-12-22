@@ -196,16 +196,16 @@ importers:
 
   apps/web:
     dependencies:
-      '@noesis/engine-client':
+      '@tabular-studio/engine-client':
         specifier: workspace:*
         version: link:../../packages/engine-client
-      '@noesis/registry':
+      '@tabular-studio/registry':
         specifier: workspace:*
         version: link:../../packages/registry
-      '@noesis/rules':
+      '@tabular-studio/rules':
         specifier: workspace:*
         version: link:../../packages/rules
-      '@noesis/schema':
+      '@tabular-studio/schema':
         specifier: workspace:*
         version: link:../../packages/schema
       react:
@@ -243,19 +243,19 @@ importers:
 
   packages/rules:
     dependencies:
-      '@noesis/engine-client':
+      '@tabular-studio/engine-client':
         specifier: workspace:*
         version: link:../engine-client
-      '@noesis/registry':
+      '@tabular-studio/registry':
         specifier: workspace:*
         version: link:../registry
-      '@noesis/schema':
+      '@tabular-studio/schema':
         specifier: workspace:*
         version: link:../schema
 
   packages/schema:
     dependencies:
-      '@noesis/registry':
+      '@tabular-studio/registry':
         specifier: workspace:*
         version: link:../registry
       ajv:

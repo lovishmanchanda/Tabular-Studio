@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 from helpers import HOUSING_COLUMNS, make_pipeline
-from noesis_nodes import profile, session
+from tabular_studio_nodes import profile, session
 
 
 def column(result, name):

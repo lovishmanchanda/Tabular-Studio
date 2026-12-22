@@ -1,5 +1,5 @@
-import { CODE_TEMPLATES, type CodeTemplate } from '@noesis/registry';
-import type { TableView as View } from '@noesis/engine-client';
+import { CODE_TEMPLATES, type CodeTemplate } from '@tabular-studio/registry';
+import type { TableView as View } from '@tabular-studio/engine-client';
 import { useState } from 'react';
 import { stepTitle } from '../pipeline/versions';
 import { buildEarlyPipeline } from '../pipeline/build';

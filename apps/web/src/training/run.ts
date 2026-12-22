@@ -1,7 +1,7 @@
 import { modelName } from '../pipeline/models';
-import { CancelledError } from '@noesis/engine-client';
-import { paramSpecs } from '@noesis/registry';
-import { nodeHashes } from '@noesis/schema';
+import { CancelledError } from '@tabular-studio/engine-client';
+import { paramSpecs } from '@tabular-studio/registry';
+import { nodeHashes } from '@tabular-studio/schema';
 import { buildTrainingPipeline } from '../pipeline/build';
 import {
   decimateEvents,

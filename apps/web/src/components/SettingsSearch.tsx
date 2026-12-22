@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { SearchConfig, SearchSetting } from '@noesis/engine-client';
-import { paramSpecs } from '@noesis/registry';
+import type { SearchConfig, SearchSetting } from '@tabular-studio/engine-client';
+import { paramSpecs } from '@tabular-studio/registry';
 import { modelName } from '../pipeline/models';
 import { useProject } from '../state/project';
 import { useUi } from '../state/ui';

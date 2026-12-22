@@ -1,4 +1,4 @@
-import type { ChartData, ChartRequest, ColumnProfile } from '@noesis/engine-client';
+import type { ChartData, ChartRequest, ColumnProfile } from '@tabular-studio/engine-client';
 import { useEffect, useRef, useState } from 'react';
 import { fetchChart } from '../state/preview';
 import { useProject } from '../state/project';

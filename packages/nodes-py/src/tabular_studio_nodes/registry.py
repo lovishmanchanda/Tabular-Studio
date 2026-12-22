@@ -14,10 +14,10 @@ from typing import Any
 
 
 def _registry_path() -> Path:
-    override = os.environ.get("NOESIS_REGISTRY")
+    override = os.environ.get("TABULAR_STUDIO_REGISTRY")
     if override:
         return Path(override)
-    # src/noesis_nodes/registry.py -> packages/nodes-py/src/noesis_nodes -> packages/registry/data
+    # src/tabular_studio_nodes/registry.py -> packages/nodes-py/src/tabular_studio_nodes -> packages/registry/data
     return Path(__file__).resolve().parents[3] / "registry" / "data" / "registry.json"
 
 

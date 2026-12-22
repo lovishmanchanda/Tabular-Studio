@@ -1,6 +1,6 @@
-import type { EngineProgress } from '@noesis/engine-client';
+import type { EngineProgress } from '@tabular-studio/engine-client';
 
-const STEPS = ['Starting Python', 'Loading the data tools', 'Loading NOESIS', 'Ready'];
+const STEPS = ['Starting Python', 'Loading the data tools', 'Loading Tabular Studio', 'Ready'];
 
 /** Honest progress for the engine start: what is happening, and what it means for the user. */
 export function LoadingCard({

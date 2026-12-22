@@ -1,4 +1,4 @@
-# NOESIS: visual design (draft 0.1)
+# Tabular Studio: visual design (draft 0.1)
 
 Companion to [wizard-screens.md](wizard-screens.md), [training-events.md](training-events.md) and [clustering-variant.md](clustering-variant.md). This is direction and rules, not final artwork. Two mockups were reviewed during design: the wizard shell with the Split screen, and the Train screen with the live node graph. Their structure is described here.
 
@@ -60,7 +60,7 @@ Everything uses named tokens, never raw hex, so light, dark and system modes all
 | `surface-0..3` | page, card, panel, popover (0 darkest, 3 lightest in both modes) |
 | `text-primary / secondary / muted` | body, supporting, hints. Never use opacity to dim text. |
 | `border`, `border-strong` | hairlines (0.5 px) and emphasis |
-| `accent` | the single primary colour, a violet taken from the NOESIS logo (see [brand/README.md](../../brand/README.md)): current step, primary button, focus ring, selection |
+| `accent` | the single primary colour, a violet taken from the Tabular Studio logo (see [brand/README.md](../../brand/README.md)): current step, primary button, focus ring, selection |
 | `success / warning / danger` | status only |
 | chart palette | separate, validated set (below) |
 
@@ -223,7 +223,7 @@ Light, dark and follow-system, remembered per device. All colours come from toke
 ## Open items
 
 - Front-end framework and chart library (candidates: SVG with D3 or Observable Plot for charts, canvas for dense scatter plots). Needs a short spike for 1,000-point scatter and 64-unit networks at 30 fps in a single-threaded page while the engine worker runs.
-- Final accent shades: validate the derived text and button violet for contrast in light and dark, and replace the raster logo mark with a vector file.
+- Final accent shades: validate the derived text and button violet for contrast in light and dark.
 - Visual validation of the categorical palette for colour-blind users and in dark mode.
 - Mockups for the remaining templates, especially Review-and-decide and Compare.
 - Whether Expert mode gets a keyboard command palette.

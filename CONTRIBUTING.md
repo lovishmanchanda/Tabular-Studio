@@ -43,9 +43,9 @@ pnpm build:web    # the same preparation, then a production build in apps/web/di
 ```bash
 pnpm check          # links, types, lint, format and the TypeScript tests
 python -m pytest packages/nodes-py   # the Python step tests (use an environment with packages/nodes-py/requirements-dev.txt)
-pnpm contract       # the same pipelines natively and in Pyodide (set NOESIS_PYTHON to your Python)
+pnpm contract       # the same pipelines natively and in Pyodide (set TABULAR_STUDIO_PYTHON to your Python)
 pnpm fixtures       # rewrite the golden pipelines after changing fixtures/pipelines/generate.mjs
-pnpm --filter @noesis/schema generate   # regenerate types after changing the JSON Schema
+pnpm --filter @tabular-studio/schema generate   # regenerate types after changing the JSON Schema
 ```
 
 CI runs the same checks.

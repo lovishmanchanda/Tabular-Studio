@@ -8,15 +8,15 @@ const { loadPyodide } = await import(require.resolve('pyodide/pyodide.mjs'));
 const [algorithm, rowsArg, task = 'regression'] = process.argv.slice(2);
 const rows = Number(rowsArg);
 const COLS = 10;
-const src = path.join(ROOT, 'packages/nodes-py/src/noesis_nodes');
+const src = path.join(ROOT, 'packages/nodes-py/src/tabular_studio_nodes');
 
 const py = await loadPyodide({ packageCacheDir: path.join(ROOT, '.local', 'pyodide-cache') });
 await py.loadPackage(['numpy', 'pandas', 'scipy', 'scikit-learn', ...(algorithm === 'gradient_boosting' ? ['xgboost'] : [])]);
-py.FS.mkdirTree('/py/noesis_nodes');
-for (const f of fs.readdirSync(src).filter((f) => f.endsWith('.py'))) py.FS.writeFile(`/py/noesis_nodes/${f}`, fs.readFileSync(path.join(src, f), 'utf8'));
+py.FS.mkdirTree('/py/tabular_studio_nodes');
+for (const f of fs.readdirSync(src).filter((f) => f.endsWith('.py'))) py.FS.writeFile(`/py/tabular_studio_nodes/${f}`, fs.readFileSync(path.join(src, f), 'utf8'));
 py.FS.mkdirTree('/registry');
 py.FS.writeFile('/registry/registry.json', fs.readFileSync(path.join(ROOT, 'packages/registry/data/registry.json'), 'utf8'));
-py.runPython("import os, sys\nos.environ['NOESIS_REGISTRY']='/registry/registry.json'\nsys.path.insert(0,'/py')\nfrom noesis_nodes import session");
+py.runPython("import os, sys\nos.environ['TABULAR_STUDIO_REGISTRY']='/registry/registry.json'\nsys.path.insert(0,'/py')\nfrom tabular_studio_nodes import session");
 const heap = () => py._module.HEAPU8.length / 1e6;
 const h0 = heap();
 

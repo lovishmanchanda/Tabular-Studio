@@ -5,9 +5,9 @@ import numpy as np
 import pandas as pd
 import pytest
 from helpers import make_pipeline
-from noesis_nodes import run_pipeline, session
-from noesis_nodes.cache import NodeCache
-from noesis_nodes.context import Data
+from tabular_studio_nodes import run_pipeline, session
+from tabular_studio_nodes.cache import NodeCache
+from tabular_studio_nodes.context import Data
 from pandas.testing import assert_frame_equal
 
 STEPS = [("split", {}), ("impute", {"columns": ["age"]}), ("encode", {"columns": ["city"]}), ("scale", {})]
@@ -171,7 +171,7 @@ def test_opening_another_file_empties_the_cache(open_housing, housing):
 
 
 def test_the_cache_still_works_without_pyarrow_and_reads_old_entries_after(monkeypatch):
-    from noesis_nodes import cache as cache_module
+    from tabular_studio_nodes import cache as cache_module
 
     frame = pd.DataFrame({"a": [1.0, np.nan], "b": pd.Categorical(["x", "y"])}, index=[3, 7])
     store = NodeCache()

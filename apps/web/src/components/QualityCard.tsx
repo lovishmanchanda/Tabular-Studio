@@ -1,4 +1,4 @@
-import type { DatasetProfile } from '@noesis/engine-client';
+import type { DatasetProfile } from '@tabular-studio/engine-client';
 import { qualityOf } from '../pipeline/quality';
 
 const MARK = { good: '✓', note: '·', warn: '!' } as const;

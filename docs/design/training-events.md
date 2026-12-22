@@ -1,4 +1,4 @@
-# NOESIS: training events (draft 0.1)
+# Tabular Studio: training events (draft 0.1)
 
 Companion to [pipeline-schema.md](pipeline-schema.md), [param-definitions.md](param-definitions.md) and [hashing-and-runs.md](hashing-and-runs.md).
 

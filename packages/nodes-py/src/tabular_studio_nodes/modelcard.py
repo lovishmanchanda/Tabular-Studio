@@ -99,7 +99,7 @@ def model_card(pipeline: dict, run: dict, quality: dict | None = None, counts: d
     name = run.get("name") or pipeline["project"].get("name") or "Model"
     lines = [f"# Model card: {name}", "", f"A {task} model that predicts **{target}** using {algorithm}.", ""]
     if run.get("createdAt"):
-        lines += [f"Trained {run['createdAt'][:10]} with NOESIS. Seed {pipeline['project']['seed']}.", ""]
+        lines += [f"Trained {run['createdAt'][:10]} with Tabular Studio. Seed {pipeline['project']['seed']}.", ""]
 
     lines += ["## Data", ""]
     lines.append(f"- File: {dataset.get('name', 'unknown')}" + (f" ({dataset['rows']} rows)" if dataset.get("rows") else ""))

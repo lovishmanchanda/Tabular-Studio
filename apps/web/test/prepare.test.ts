@@ -1,6 +1,6 @@
-import type { ColumnProfile, DatasetProfile } from '@noesis/engine-client';
-import { applyPatch, type PatchOp } from '@noesis/rules';
-import { validatePipeline } from '@noesis/schema';
+import type { ColumnProfile, DatasetProfile } from '@tabular-studio/engine-client';
+import { applyPatch, type PatchOp } from '@tabular-studio/rules';
+import { validatePipeline } from '@tabular-studio/schema';
 import { describe, expect, it } from 'vitest';
 import { applyToProject } from '../src/pipeline/apply';
 import { buildEarlyPipeline } from '../src/pipeline/build';

@@ -19,7 +19,7 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Generated types are up to date
         run: |
-          pnpm --filter @noesis/schema generate
+          pnpm --filter @tabular-studio/schema generate
           pnpm exec prettier --write packages/schema/src/generated
           git diff --exit-code packages/schema/src/generated
       - name: Check links, types, lint, format and tests
@@ -55,7 +55,7 @@ jobs:
       - name: Run the same pipelines natively and in the browser engine's runtime (Pyodide)
         run: node packages/nodes-py/contract/run.mjs
         env:
-          NOESIS_PYTHON: python
+          TABULAR_STUDIO_PYTHON: python
 
   web:
     runs-on: ubuntu-latest

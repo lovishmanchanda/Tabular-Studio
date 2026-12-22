@@ -1,4 +1,4 @@
-import type { TrainOutcome, TrainingEvent, VizLevel } from '@noesis/engine-client';
+import type { TrainOutcome, TrainingEvent, VizLevel } from '@tabular-studio/engine-client';
 import { create } from 'zustand';
 import {
   ANIMATED,

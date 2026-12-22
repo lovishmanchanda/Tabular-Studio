@@ -1,4 +1,4 @@
-import { validatePipeline } from '@noesis/schema';
+import { validatePipeline } from '@tabular-studio/schema';
 import { describe, expect, it } from 'vitest';
 import { applyPatch, evaluateRules, type RuleContext, type Suggestion } from '../src';
 import { col, ctxOf, node, pipelineOf, profileOf, run } from './fixtures';

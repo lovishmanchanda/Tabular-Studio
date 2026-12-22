@@ -1,10 +1,10 @@
-# What NOESIS does, and what it does not do yet
+# What Tabular Studio does, and what it does not do yet
 
 A plain description of the tool as it is today: the workflow, the features, the models, and the limits. For the design behind it see [docs/README.md](README.md); for everything known to be unfinished, with when it will be dealt with, see [backlog.md](planning/backlog.md).
 
 ## In one paragraph
 
-NOESIS is a website that runs in your browser. You add a CSV file, say what you want to predict, clean and prepare the columns, train models, compare them, look at what the best one relies on, test it once on rows it never saw, and take the model and the code away. Python (pandas and scikit-learn) runs inside the page, so **your data never leaves your computer** and nothing is uploaded. Suggestions for the next step come from explicit rules that show their evidence; you can apply, preview, undo or dismiss each one.
+Tabular Studio is a website that runs in your browser. You add a CSV file, say what you want to predict, clean and prepare the columns, train models, compare them, look at what the best one relies on, test it once on rows it never saw, and take the model and the code away. Python (pandas and scikit-learn) runs inside the page, so **your data never leaves your computer** and nothing is uploaded. Suggestions for the next step come from explicit rules that show their evidence; you can apply, preview, undo or dismiss each one.
 
 ## The workflow
 
@@ -94,7 +94,7 @@ Every option shows the name of what it runs in its library (`StandardScaler`, `O
 - **Data and versions:** a window that shows the table after any step, with new and changed columns marked, refreshed as steps are added. The test rows are never shown. Every change is kept as a version: look at the data as it was, or go back to it (going back is kept too, so nothing is lost). The last 40 versions are saved with the project.
 - **Code in a project file** is shown and must be allowed before it runs.
 
-**Help and safety nets:** a Help panel (what the splits mean, why the split comes first, the scores, overfitting, where your data lives); a skip link and focus that follows you to each screen's title; a numbers table under every training chart; a line at the top when something large is downloading for the first time; a message instead of a blank page if a screen fails to draw; a warning when NOESIS is open in a second tab or the browser's storage is nearly full; and plain messages when the browser cannot run the engine at all (no WebAssembly, no workers, an insecure address) or lacks isolation (Stop then restarts the engine, about a second); a notice on a phone that a computer or laptop gives a much better experience (it can be dismissed and the app still works); and a message with a reload button if the engine's worker dies, for example when the browser runs out of memory.
+**Help and safety nets:** a Help panel (what the splits mean, why the split comes first, the scores, overfitting, where your data lives); a skip link and focus that follows you to each screen's title; a numbers table under every training chart; a line at the top when something large is downloading for the first time; a message instead of a blank page if a screen fails to draw; a warning when Tabular Studio is open in a second tab or the browser's storage is nearly full; and plain messages when the browser cannot run the engine at all (no WebAssembly, no workers, an insecure address) or lacks isolation (Stop then restarts the engine, about a second); a notice on a phone that a computer or laptop gives a much better experience (it can be dismissed and the app still works); and a message with a reload button if the engine's worker dies, for example when the browser runs out of memory.
 
 **Honesty details:** checking in several rounds is refused while your own code adds rows to the training part (oversampling would put copies of rows on both sides of a round and inflate the score), the test log lists every time the test rows were opened in the project, clipping a column that is mostly one value uses a percentile range instead of fences that would flatten it, and the settings you give a model are kept while you try others.
 
@@ -132,10 +132,10 @@ Every option shows the name of what it runs in its library (`StandardScaler`, `O
 Models are described in one shared file, so adding a scikit-learn model touches few places:
 
 1. `packages/registry/data/registry.json`: the model's name, what it can predict, and each setting with its type, default and range.
-2. `packages/nodes-py/src/noesis_nodes/steps_model.py`: one branch in `build_estimator` that creates it from the settings.
+2. `packages/nodes-py/src/tabular_studio_nodes/steps_model.py`: one branch in `build_estimator` that creates it from the settings.
 3. `apps/web/src/pipeline/models.ts`: a card (what it is good at, what you will see) and three presets.
 4. `apps/web/src/training/guard.ts`: a memory factor, and a size warning if it slows down on big files.
-5. `packages/nodes-py/src/noesis_nodes/codegen.py`: the same branch for the exported script, so the script matches the app.
+5. `packages/nodes-py/src/tabular_studio_nodes/codegen.py`: the same branch for the exported script, so the script matches the app.
 6. Tests: the list of models in `packages/nodes-py/tests/test_run_train.py` and `apps/web/test/models.test.ts` check that it trains, validates, exports and that every preset is valid.
 
 A live training picture is optional: without one the Train screen says the model trains in one step.

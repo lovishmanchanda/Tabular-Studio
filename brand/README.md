@@ -1,31 +1,35 @@
-# NOESIS brand assets
+# Tabular Studio brand assets
 
-| File | What it is |
+The mark is a **T built from table cells**. The three top cells are violet (the rows a model learns from), the middle cell is teal (validation rows) and the bottom cell is amber (the sealed test rows). The interface uses the same three colours for the same three things.
+
+| File | Use |
 |---|---|
-| `noesis-mark.png` | The logo mark (a folded ribbon in the shape of an N), cropped from the supplied logo, transparent background, 266 × 148 px |
+| `tabular-studio-mark.svg` | The master mark. Sharp at any size, on light or dark |
+| `tabular-studio-mark-mono.svg` | One colour (takes the text colour), for print or a single-ink background |
+| `tabular-studio-mark.png` | 512 × 512, transparent |
+| `lockup-light.png`, `lockup-dark.png` | Mark and name side by side, for slides and posts |
+| `avatar.png` | 512 × 512 square, for profile pictures |
+| `github-social.png` | 1280 × 640, for the repository's social preview (set by hand in the repository settings) |
+
+The icons the site itself serves are in `apps/web/public/`: `favicon.svg`, `favicon.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` and `social-card.png`.
 
 ## Colour
 
-Sampled from the mark. The values are approximate, taken from pixel statistics of a raster image.
+| Role | Value |
+|---|---|
+| Violet (training, and the brand colour) | `#8B7CF6` |
+| Teal (validation) | `#1FB5A4` |
+| Amber (sealed test) | `#F2A93B` |
+| Ink, for dark backgrounds | `#0B0F1C` |
 
-| Role | Value | Notes |
-|---|---|---|
-| Violet, main | `#9A8DF6` | Most common solid colour in the mark. Too light for text on white (below AA contrast), fine for fills, icons and large shapes. |
-| Violet, light | `#BAAEF6` | Highlight of the ribbon |
-| Violet, shadow | `#6865AA` | Fold shadow |
+Text and buttons use darker or lighter shades of these so that they stay readable; see `apps/web/src/styles/tokens.css`.
 
-For interface use the accent needs shades that pass contrast checks:
-- a darker violet for text, links and the primary button on light backgrounds,
-- a lighter violet for text and focus rings on dark backgrounds.
+## Name
 
-These shades are derived from the main violet and must be validated (WCAG AA) before release.
+Write it "Tabular Studio": two words, both capitalised. In code and addresses it is `tabular-studio`.
 
-## Wordmark
+## Rules
 
-The supplied wordmark is a very light grey on white and does not have enough contrast to use as an image. The interface sets the name "NOESIS" in text instead, in capitals with wide letter spacing, next to the mark.
-
-## Open items
-
-- A vector (SVG) version of the mark, so it stays sharp at every size.
-- A one-colour version for dark backgrounds and favicons.
-- Final accent shades after contrast validation.
+- Keep clear space around the mark of at least one cell.
+- Do not recolour single cells, rotate the mark or add effects to it.
+- Below 16 px use the favicon, which has tighter gaps.

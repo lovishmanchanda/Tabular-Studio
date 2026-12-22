@@ -1,13 +1,13 @@
-import { NODE_INFO } from '@noesis/registry';
-import { rankOfStep } from '@noesis/rules';
+import { NODE_INFO } from '@tabular-studio/registry';
+import { rankOfStep } from '@tabular-studio/rules';
 import {
   validateGraph,
   validateParams,
   type Issue,
-  type NOESISPipeline,
+  type TabularStudioPipeline,
   type Param,
   type PipelineNode,
-} from '@noesis/schema';
+} from '@tabular-studio/schema';
 import type { ProjectState } from '../state/project';
 import { METRIC_OF_GOAL, TASK_OF_GOAL } from './guess';
 
@@ -18,13 +18,13 @@ const user = (value: Param['value']): Param => ({ value, source: 'user' });
  * The app builds its own pipelines, so their shape is right by construction (the tests check it
  * against the JSON Schema). Only the rules that depend on the choices are checked while running.
  */
-const checkPipeline = (pipeline: NOESISPipeline): Issue[] => [
+const checkPipeline = (pipeline: TabularStudioPipeline): Issue[] => [
   ...validateGraph(pipeline),
   ...validateParams(pipeline),
 ];
 
 export interface Built {
-  pipeline: NOESISPipeline;
+  pipeline: TabularStudioPipeline;
   issues: Issue[];
 }
 
@@ -89,7 +89,7 @@ export function buildEarlyPipeline(project: ProjectState): Built {
     });
   }
 
-  const pipeline: NOESISPipeline = {
+  const pipeline: TabularStudioPipeline = {
     schemaVersion: '0.1',
     project: {
       name: project.name,
@@ -107,7 +107,7 @@ export function buildEarlyPipeline(project: ProjectState): Built {
       })),
     },
     task: { type: TASK_OF_GOAL[goal], primaryMetric: project.metric ?? METRIC_OF_GOAL[goal] },
-    nodes: nodes as NOESISPipeline['nodes'],
+    nodes: nodes as TabularStudioPipeline['nodes'],
   };
   return { pipeline, issues: checkPipeline(pipeline) };
 }

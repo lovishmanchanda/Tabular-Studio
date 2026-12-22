@@ -1,4 +1,4 @@
-# NOESIS: backlog, known limits and future work
+# Tabular Studio: backlog, known limits and future work
 
 Everything that is known to be unfinished, imperfect or untested, in one place, with when it should be dealt with. Companion to [roadmap.md](roadmap.md), which says what each phase builds. This file is updated at the end of every phase: items are added as they are found and removed (with a note in the phase's progress entry) when they are done.
 

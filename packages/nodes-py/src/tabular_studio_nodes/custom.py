@@ -59,7 +59,7 @@ def time_limit(seconds: float | None):
             raise TookTooLong()
 
     try:
-        monitoring.use_tool_id(_TOOL, "noesis-code-limit")
+        monitoring.use_tool_id(_TOOL, "tabular-studio-code-limit")
     except ValueError:  # the id is in use (a nested call): the outer limit already applies
         yield
         return
@@ -113,7 +113,7 @@ class CustomStep:
 
     def _load(self) -> dict[str, Any]:
         if self._functions is None:
-            namespace: dict[str, Any] = {"pd": pd, "np": np, "TARGET": self.target, "SEED": self.seed, "__name__": "noesis_custom"}
+            namespace: dict[str, Any] = {"pd": pd, "np": np, "TARGET": self.target, "SEED": self.seed, "__name__": "tabular_studio_custom"}
             try:
                 with time_limit(self.limit):
                     exec(compile(self.code, FILENAME, "exec"), namespace)

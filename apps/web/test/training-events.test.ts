@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { TrainingEvent, TrainOutcome } from '@noesis/engine-client';
+import type { TrainingEvent, TrainOutcome } from '@tabular-studio/engine-client';
 import { describe, expect, it } from 'vitest';
 import { applyEvent, emptyVisual, visualFromEvents } from '../src/training/events';
 

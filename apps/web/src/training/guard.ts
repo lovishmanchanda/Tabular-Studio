@@ -1,4 +1,4 @@
-import type { VizLevel } from '@noesis/engine-client';
+import type { VizLevel } from '@tabular-studio/engine-client';
 
 /**
  * How much the browser engine's memory grows, per byte of the prepared feature table (rows times

@@ -1,4 +1,4 @@
-"""NOESIS pipeline steps: plain pandas and scikit-learn functions, shared by the in-browser engine
+"""Tabular Studio pipeline steps: plain pandas and scikit-learn functions, shared by the in-browser engine
 and the local companion."""
 
 from .context import Cancelled, Ctx, Data, LeakageError

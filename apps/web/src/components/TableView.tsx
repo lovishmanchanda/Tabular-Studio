@@ -1,4 +1,4 @@
-import type { TableView as View } from '@noesis/engine-client';
+import type { TableView as View } from '@tabular-studio/engine-client';
 
 const show = (v: string | number | boolean | null): string => {
   if (v === null) return '·';

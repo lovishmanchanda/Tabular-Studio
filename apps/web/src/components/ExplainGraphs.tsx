@@ -1,4 +1,4 @@
-import type { Explanation, ScatterData } from '@noesis/engine-client';
+import type { Explanation, ScatterData } from '@tabular-studio/engine-client';
 import { useState } from 'react';
 import { BigHistogram, CurvePlot, LabelledBars, ScatterPlot } from './Graphs';
 

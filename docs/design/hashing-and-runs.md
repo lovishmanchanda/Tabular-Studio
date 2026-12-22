@@ -1,4 +1,4 @@
-# NOESIS: hashing and runs (draft 0.1)
+# Tabular Studio: hashing and runs (draft 0.1)
 
 Companion to [pipeline-schema.md](pipeline-schema.md). Two linked ideas:
 
@@ -229,7 +229,7 @@ Because each run keeps its own snapshot, comparison is mechanical:
 
 ## Storage layout
 
-**IndexedDB**, database `noesis`:
+**IndexedDB**, database `tabular-studio`:
 
 | Store | Key | Holds | Indexes |
 |---|---|---|---|
@@ -240,7 +240,7 @@ Because each run keeps its own snapshot, comparison is mechanical:
 | `events` | `runId` | downsampled training events | |
 | `artifacts` | `runId + name` | small artifacts (importances, prediction samples) | |
 
-**Cache Storage**, cache `noesis-v1`: large blobs only (`nodes/<hash>/...`, `models/<runId>/...`).
+**Cache Storage**, cache `tabular-studio-v1`: large blobs only (`nodes/<hash>/...`, `models/<runId>/...`).
 
 Schema migrations: IndexedDB version plus a migration function per `schemaVersion`. Old run records keep their original `schemaVersion` and are read through a compatibility layer.
 

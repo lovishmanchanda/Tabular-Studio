@@ -115,7 +115,7 @@ def _worst_classification(model: Any, frame: pd.DataFrame, truth: pd.Series, pre
 
 
 ORIGINAL_COLUMNS = 6
-ROW_MARK = "__noesis_row__"
+ROW_MARK = "__tabular_studio_row__"
 
 
 def original_rows(pipeline: dict, source: pd.DataFrame, partition: str, rows: int) -> pd.DataFrame | None:

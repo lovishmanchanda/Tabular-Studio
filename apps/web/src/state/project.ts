@@ -1,5 +1,5 @@
-import type { DatasetProfile, EarlyRunResult, LoadSettings } from '@noesis/engine-client';
-import type { Param } from '@noesis/schema';
+import type { DatasetProfile, EarlyRunResult, LoadSettings } from '@tabular-studio/engine-client';
+import type { Param } from '@tabular-studio/schema';
 import { create } from 'zustand';
 
 export type Goal = 'number' | 'category' | 'groups';

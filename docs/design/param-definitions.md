@@ -1,4 +1,4 @@
-# NOESIS: parameter definitions (draft 0.1)
+# Tabular Studio: parameter definitions (draft 0.1)
 
 Companion to [pipeline-schema.md](pipeline-schema.md). The pipeline file stores parameter *values*. This file defines the parameters themselves: what exists, the type, the default, the allowed range, and when it applies. In code these live in a registry (one definition object per node type), not in the project file.
 

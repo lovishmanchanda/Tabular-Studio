@@ -1,5 +1,5 @@
 {
-  "name": "@noesis/engine-spike",
+  "name": "@tabular-studio/engine-spike",
   "version": "0.0.0",
   "description": "Throwaway experiment that tested the in-browser engine choice",
   "scripts": {

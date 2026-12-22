@@ -1,5 +1,5 @@
 {
-  "name": "@noesis/schema",
+  "name": "@tabular-studio/schema",
   "version": "0.0.0",
   "private": true,
   "description": "The pipeline JSON Schema, generated TypeScript types and the pipeline validator",
@@ -12,7 +12,7 @@
     "generate": "node scripts/generate-types.mjs"
   },
   "dependencies": {
-    "@noesis/registry": "workspace:*",
+    "@tabular-studio/registry": "workspace:*",
     "ajv": "^8.17.1"
   },
   "sideEffects": false

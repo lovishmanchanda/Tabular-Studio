@@ -1,5 +1,5 @@
-import { nodeSpec } from '@noesis/registry';
-import type { PipelineNode } from '@noesis/schema';
+import { nodeSpec } from '@tabular-studio/registry';
+import type { PipelineNode } from '@tabular-studio/schema';
 import type { ProjectState } from '../state/project';
 import { buildEarlyPipeline } from './build';
 import type { Editable } from './apply';

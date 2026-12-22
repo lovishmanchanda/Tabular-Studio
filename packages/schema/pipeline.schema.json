@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://noesis.local/schema/pipeline-0.1.json",
-  "title": "NOESIS pipeline",
+  "$id": "https://tabular-studio.local/schema/pipeline-0.1.json",
+  "title": "Tabular Studio pipeline",
   "description": "Draft 0.1. Structural checks only. Graph rules (acyclic, leakage, single split, test-once) are enforced by the engine, see pipeline-schema.md.",
   "type": "object",
   "required": ["schemaVersion", "project", "dataset", "task", "nodes"],

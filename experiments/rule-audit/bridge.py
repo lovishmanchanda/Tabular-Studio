@@ -10,9 +10,9 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(root / "packages" / "nodes-py" / "src"))
-os.environ.setdefault("NOESIS_REGISTRY", str(root / "packages" / "registry" / "data" / "registry.json"))
+os.environ.setdefault("TABULAR_STUDIO_REGISTRY", str(root / "packages" / "registry" / "data" / "registry.json"))
 
-from noesis_nodes import session  # noqa: E402
+from tabular_studio_nodes import session  # noqa: E402
 
 mode, csv = sys.argv[1], sys.argv[2]
 extra = sys.argv[3] if len(sys.argv) > 3 else None

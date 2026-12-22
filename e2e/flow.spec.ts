@@ -16,7 +16,6 @@ async function toModelScreen(page: Page): Promise<void> {
     await expect(heading(page)).toHaveText(screen);
   }
   await page.getByRole('button', { name: 'Use the suggested fills' }).click();
-  await page.getByRole('button', { name: 'Fill with the most common value' }).click();
   await next(page).click();
   await expect(heading(page)).toHaveText('Features');
   await page.getByRole('button', { name: 'Use the suggested choices' }).click();

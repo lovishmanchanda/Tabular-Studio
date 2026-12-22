@@ -1,4 +1,4 @@
-# NOESIS: roadmap and improvements (draft 0.1)
+# Tabular Studio: roadmap and improvements (draft 0.1)
 
 Companion to [tech-stack.md](../architecture/tech-stack.md) and [backlog.md](backlog.md), which lists every known limit, untested area and future item. The design docs describe a lot. This file says what to build first, in what order, and what would make the product better than a notebook replacement.
 
@@ -74,7 +74,7 @@ Notes from Phase 5 so far: the browser app no longer runs the JSON Schema compil
 
 ## Coverage of library options
 
-NOESIS offers a deliberately narrow slice of what pandas and scikit-learn can do, so that every option has a plain explanation, a rule that knows about it, a place in the exported code and a test. Phase 6 widens it in steps, and each option shows the official name of what it runs (`StandardScaler`, `OneHotEncoder`, and so on), so it can be looked up in the library's own documentation.
+Tabular Studio offers a deliberately narrow slice of what pandas and scikit-learn can do, so that every option has a plain explanation, a rule that knows about it, a place in the exported code and a test. Phase 6 widens it in steps, and each option shows the official name of what it runs (`StandardScaler`, `OneHotEncoder`, and so on), so it can be looked up in the library's own documentation.
 
 | Step | What | State |
 |---|---|---|

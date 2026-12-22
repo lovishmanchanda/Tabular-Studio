@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: An idea to improve NOESIS
+about: An idea to improve Tabular Studio
 ---
 
 **The problem this would solve**

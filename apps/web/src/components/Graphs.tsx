@@ -1,4 +1,4 @@
-import type { ByClassData, CorrelationData, ScatterData } from '@noesis/engine-client';
+import type { ByClassData, CorrelationData, ScatterData } from '@tabular-studio/engine-client';
 import { useRef } from 'react';
 
 /** The colours of groups in a chart, in a fixed order: the same group is always the same colour. */

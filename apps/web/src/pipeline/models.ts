@@ -1,4 +1,4 @@
-import type { Param } from '@noesis/schema';
+import type { Param } from '@tabular-studio/schema';
 import type { ModelChoice, Goal } from '../state/project';
 
 export type Preset = 'fast' | 'balanced' | 'accurate';

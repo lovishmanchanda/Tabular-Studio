@@ -2,7 +2,7 @@
   // Cloudflare: serves the built site (apps/web/dist) as static files.
   // The response headers the app needs (shared memory for Stop, the content security policy)
   // come from apps/web/public/_headers, which the build copies into dist.
-  "name": "noesis",
+  "name": "tabular-studio",
   "compatibility_date": "2026-12-12",
   "assets": {
     "directory": "./apps/web/dist",

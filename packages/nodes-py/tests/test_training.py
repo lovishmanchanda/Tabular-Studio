@@ -3,8 +3,8 @@ import json
 import numpy as np
 import pytest
 from helpers import HOUSING_COLUMNS, make_pipeline
-from noesis_nodes import Cancelled, run_pipeline
-from noesis_nodes.steps_model import build_estimator
+from tabular_studio_nodes import Cancelled, run_pipeline
+from tabular_studio_nodes.steps_model import build_estimator
 
 CLASSIFICATION_COLUMNS = [
     {**c, "role": "exclude" if c["name"] == "price" else "target" if c["name"] == "expensive" else c["role"]}

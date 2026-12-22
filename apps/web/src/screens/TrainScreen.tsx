@@ -1,5 +1,5 @@
-import { nodeSpec } from '@noesis/registry';
-import type { NodeType } from '@noesis/rules';
+import { nodeSpec } from '@tabular-studio/registry';
+import type { NodeType } from '@tabular-studio/rules';
 import { useEffect, useRef, useState } from 'react';
 import { Bars } from '../components/train/Bars';
 import { CurveChart } from '../components/train/CurveChart';

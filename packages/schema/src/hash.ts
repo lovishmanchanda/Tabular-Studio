@@ -1,6 +1,6 @@
-import { isActive, paramSpecs, type NodeType, type TaskType } from '@noesis/registry';
+import { isActive, paramSpecs, type NodeType, type TaskType } from '@tabular-studio/registry';
 import registry from '../../registry/data/registry.json';
-import type { NOESISPipeline, Node as PipelineNode } from './generated/pipeline';
+import type { TabularStudioPipeline, Node as PipelineNode } from './generated/pipeline';
 
 /**
  * Node hashes (see docs/design/hashing-and-runs.md). A node's hash changes when anything that
@@ -83,7 +83,7 @@ export const datasetKey = (bytes: ArrayBuffer | Uint8Array): Promise<string> => 
  * every node that reads the file, so a changed file marks everything outdated.
  */
 export async function nodeHashes(
-  pipeline: NOESISPipeline,
+  pipeline: TabularStudioPipeline,
   dataKey: string,
 ): Promise<Record<string, string>> {
   const byId = new Map(pipeline.nodes.map((n) => [n.id, n]));

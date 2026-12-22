@@ -4,7 +4,7 @@ import {
   visibleFor,
   type Stage,
   type Suggestion,
-} from '@noesis/rules';
+} from '@tabular-studio/rules';
 import { useEffect, useState } from 'react';
 import { buildEarlyPipeline } from '../pipeline/build';
 import type { ScreenId } from '../screens';

@@ -1,5 +1,5 @@
 {
-  "name": "@noesis/rules",
+  "name": "@tabular-studio/rules",
   "version": "0.0.0",
   "private": true,
   "description": "The suggestion rule engine and rule definitions",
@@ -9,8 +9,8 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@noesis/engine-client": "workspace:*",
-    "@noesis/registry": "workspace:*",
-    "@noesis/schema": "workspace:*"
+    "@tabular-studio/engine-client": "workspace:*",
+    "@tabular-studio/registry": "workspace:*",
+    "@tabular-studio/schema": "workspace:*"
   }
 }
