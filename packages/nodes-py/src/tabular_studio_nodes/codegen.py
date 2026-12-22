@@ -1,4 +1,5 @@
-"""Writes a pipeline out as plain pandas and scikit-learn code: a Python script or a notebook.
+"""Writes a pipeline out as plain Python (pandas and scikit-learn, with XGBoost or LightGBM for those
+models): a script or a notebook.
 
 The code redoes what the app did, step by step, on the same file. It learns from the training
 rows only, with the same seed, so it gives the same scores. It does not need Tabular Studio to run.
@@ -654,17 +655,26 @@ class Writer:
         return Section("Setup", "Libraries, the file to read, the seed and small helpers. Pass the CSV path as the first argument to use another copy of the file.", code.strip("\n"))
 
 
-def _intro(pipeline: dict, run: dict) -> str:
+def _libraries(imports: set[str]) -> str:
+    """The libraries the code needs, in words. XGBoost and LightGBM are named only when imported."""
+    names = ["pandas", "scikit-learn"]
+    names += [label for module, label in (("xgboost", "XGBoost"), ("lightgbm", "LightGBM"))
+              if any(line.startswith(f"from {module} ") for line in imports)]
+    return ", ".join(names[:-1]) + " and " + names[-1]
+
+
+def _intro(pipeline: dict, run: dict, imports: set[str]) -> str:
     name = pipeline["project"].get("name", "Project")
     scores = (run.get("metrics") or {}).get("validation")
     shown = ", ".join(f"{k} {v:.4g}" for k, v in (scores or {}).items() if isinstance(v, (int, float)))
-    return (f"# {name}\n\nGenerated from a Tabular Studio pipeline. It uses pandas and scikit-learn only. "
+    return (f"# {name}\n\nGenerated from a Tabular Studio pipeline. It uses {_libraries(imports)} only. "
             f"Seed {pipeline['project']['seed']}." + (f" Validation scores in the app: {shown}." if shown else ""))
 
 
 def to_script(pipeline: dict, run: dict | None = None) -> str:
-    sections = Writer(pipeline, run).build()
-    intro = _intro(pipeline, run or {}).replace("# ", "", 1).splitlines()
+    writer = Writer(pipeline, run)
+    sections = writer.build()
+    intro = _intro(pipeline, run or {}, writer.imports).replace("# ", "", 1).splitlines()
     out = ['"""' + intro[0] + "\n\n" + "\n".join(intro[2:]) + '\n"""', ""]
     for s in sections:
         out.append(f"# --- {s.title} " + "-" * max(4, 70 - len(s.title)))
@@ -676,7 +686,8 @@ def to_script(pipeline: dict, run: dict | None = None) -> str:
 
 
 def to_notebook(pipeline: dict, run: dict | None = None) -> str:
-    sections = Writer(pipeline, run).build()
+    writer = Writer(pipeline, run)
+    sections = writer.build()
 
     def cell(kind: str, source: str) -> dict:
         lines = source.splitlines(keepends=True)
@@ -685,7 +696,7 @@ def to_notebook(pipeline: dict, run: dict | None = None) -> str:
             base.update(execution_count=None, outputs=[])
         return base
 
-    cells = [cell("markdown", _intro(pipeline, run or {}))]
+    cells = [cell("markdown", _intro(pipeline, run or {}, writer.imports))]
     for s in sections:
         cells.append(cell("markdown", f"## {s.title}\n\n{s.note}" if s.note else f"## {s.title}"))
         cells.append(cell("code", s.code))

@@ -24,7 +24,7 @@ const CHOICES: { kind: Kind; title: string; text: string; button: string }[] = [
   {
     kind: 'script',
     title: 'Python script',
-    text: 'Plain pandas and scikit-learn code that redoes every step on your file and gives the same scores. No Tabular Studio needed to run it.',
+    text: 'Plain Python code that redoes every step on your file and gives the same scores. No Tabular Studio needed to run it.',
     button: 'Download the script',
   },
   {

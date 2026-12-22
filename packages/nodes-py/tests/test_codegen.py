@@ -167,3 +167,14 @@ def test_learning_steps_before_the_split_cannot_be_written_out():
     pipeline = make_pipeline([("scale", {}), ("split", {}), ("model", {"algorithm": "ridge"})])
     with pytest.raises(ValueError):
         to_script(pipeline)
+
+
+@pytest.mark.parametrize("algorithm, libraries", [
+    ("ridge", "pandas and scikit-learn"),
+    ("gradient_boosting", "pandas, scikit-learn and XGBoost"),
+    ("lightgbm", "pandas, scikit-learn and LightGBM"),
+])
+def test_the_header_names_the_libraries_the_code_imports(algorithm, libraries):
+    pipeline = make_pipeline([("split", {})] + PREP + [("model", {"algorithm": algorithm}), ("validate", {"method": "holdout"})], "regression")
+    assert f"It uses {libraries} only." in to_script(pipeline)
+    assert f"It uses {libraries} only." in json.loads(to_notebook(pipeline))["cells"][0]["source"][2]
