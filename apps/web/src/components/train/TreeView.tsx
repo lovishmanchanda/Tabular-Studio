@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import type { TreeNodeView } from '../../training/events';
 
-const NODE_W = 72;
+// wide enough for the longest label: ten letters, "≤" and a number, at 10px
+const NODE_W = 104;
 const NODE_H = 34;
 const GAP_X = 8;
 const GAP_Y = 22;
@@ -50,6 +51,8 @@ function place(nodes: TreeNodeView[]): { placed: Placed[]; width: number; height
 
 const short = (v: number | null): string =>
   v === null ? '' : Math.abs(v) >= 100 ? v.toFixed(0) : v.toFixed(2);
+/** A column name short enough for a node, with an ellipsis so that a cut name reads as cut. */
+const fit = (name: string): string => (name.length > 10 ? `${name.slice(0, 9)}…` : name);
 const leafValue = (n: TreeNodeView): string => {
   const v = n.value;
   if (v.length === 1) return short(v[0] ?? null);
@@ -121,7 +124,7 @@ export function TreeView({
               className={n.isLeaf ? 'tree-leaf' : 'tree-node'}
             />
             <text x={NODE_W / 2} y={14} textAnchor="middle" className="tree-text">
-              {n.isLeaf ? leafValue(n) : `${(n.feature ?? '').slice(0, 9)} ≤ ${short(n.threshold)}`}
+              {n.isLeaf ? leafValue(n) : `${fit(n.feature ?? '')} ≤ ${short(n.threshold)}`}
             </text>
             <text x={NODE_W / 2} y={27} textAnchor="middle" className="tree-sub">
               {n.samples} rows
