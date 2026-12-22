@@ -173,6 +173,70 @@ def _correlation(a: pd.Series, b: pd.Series) -> float | None:
     return _clean(both.iloc[:, 0].corr(both.iloc[:, 1]))
 
 
+# A target with this many different values or fewer is treated as a set of classes.
+_MAX_CLASSES = 20
+# With fewer rows than this in a class, one column can seem to decide it by chance.
+_MIN_CLASS_ROWS = 20
+_SEPARATION_ROWS = 5_000
+_MAX_CATEGORIES = 50
+# How many ranges a number column may be cut into: enough for a cut-off or a band in the middle.
+_MAX_RANGES = 4
+
+
+def _best_ranges(gain: np.ndarray) -> float:
+    """The best total from cutting the rows of `gain` into at most _MAX_RANGES runs, one class each.
+
+    `gain` has one row per value of a column, in order, and one column per class. Scikit-learn is
+    not used, because the browser engine loads it only when a model step needs it.
+    """
+    dp = np.full((_MAX_RANGES, gain.shape[1]), -np.inf)
+    dp[0] = 0.0
+    for row in gain:
+        dp[1:] = np.maximum(dp[1:], dp[:-1].max(axis=1, keepdims=True))
+        dp += row
+    return float(dp.max())
+
+
+def _separation(values: pd.Series, classes: pd.Series) -> float | None:
+    """How well one column alone tells the classes apart: balanced accuracy from 0 to 1, or None.
+
+    A number column is cut into at most four ranges, and any other column goes by its values. An
+    empty cell counts as a value of its own, so a column that is only filled in for one class is
+    found too. The score is measured on the rows it was fitted to: it asks whether the column
+    settles the answer, not whether that would hold for new rows.
+    """
+    number = pd.api.types.is_numeric_dtype(values) and not pd.api.types.is_bool_dtype(values)
+    keys = values.astype(float) if number else values.astype(str).where(values.notna())
+    distinct = keys.nunique(dropna=False)
+    if distinct < 2:
+        return None
+    # Text with almost as many values as rows would "decide" anything by memorising it.
+    if not number and (distinct > _MAX_CATEGORIES or distinct * 10 > len(keys)):
+        return None
+    counts = pd.crosstab(keys, classes)  # sorted by value; rows with an empty cell are left out
+    totals = classes.value_counts()
+    gain = counts.to_numpy() / totals[counts.columns].to_numpy() / len(totals)
+    empty = classes[keys.isna()]
+    of_empty = (empty.value_counts() / totals).max() / len(totals) if len(empty) else 0.0
+    filled = _best_ranges(gain) if number else float(gain.max(axis=1).sum())
+    return _clean(round(filled + of_empty, 9))  # adding the shares leaves tiny float errors
+
+
+def _add_target_separation(columns: list[dict[str, Any]], frame: pd.DataFrame, target: str) -> None:
+    """Add `targetSeparation` to columns when the target is a set of classes (see rule C12)."""
+    known = frame[frame[target].notna()]
+    if len(known) > _SEPARATION_ROWS:
+        known = known.sample(_SEPARATION_ROWS, random_state=0)
+    counts = known[target].value_counts()
+    if not 2 <= len(counts) <= _MAX_CLASSES or counts.min() < _MIN_CLASS_ROWS:
+        return
+    classes = known[target].astype(str)
+    for info in columns:
+        if info["name"] == target or info["dtype"] == "datetime":
+            continue
+        info["targetSeparation"] = _separation(known[info["name"]], classes)
+
+
 def _add_target_relations(columns: list[dict[str, Any]], frame: pd.DataFrame, target: str) -> None:
     """Add `targetCorr` to number columns and `targetTrend` to date columns (see rules C12, S02)."""
     numbers = _target_as_numbers(frame[target])
@@ -203,4 +267,5 @@ def profile(frame: pd.DataFrame, target: str | None = None) -> dict[str, Any]:
     if target is not None and target in frame.columns:
         result["target"] = profile_target(frame[target])
         _add_target_relations(result["columns"], frame, target)
+        _add_target_separation(result["columns"], frame, target)
     return result

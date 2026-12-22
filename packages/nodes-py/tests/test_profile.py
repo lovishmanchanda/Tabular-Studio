@@ -135,3 +135,51 @@ def test_date_columns_report_a_trend_against_the_target():
     columns = {c["name"]: c for c in profile(frame, "y")["columns"]}
     assert columns["day"]["dtype"] == "datetime"
     assert columns["day"]["targetTrend"] > 0.99
+
+
+def _separations(frame: pd.DataFrame, target: str = "y") -> dict:
+    return {c["name"]: c.get("targetSeparation") for c in profile(frame, target)["columns"]}
+
+
+def test_a_column_that_decides_the_class_is_measured_as_such():
+    rng = np.random.default_rng(1)
+    price = rng.uniform(50, 300, 600)
+    y = (price > 170).astype(int)
+    frame = pd.DataFrame({
+        "price": price,
+        "banded": np.where(y == 1, "high", "low"),
+        "only_when_yes": np.where(y == 1, rng.uniform(0, 1, 600), np.nan),
+        "noisy": price + rng.normal(0, 60, 600),
+        "noise": rng.normal(size=600),
+        "id": np.arange(600),
+        "y": y,
+    })
+    found = _separations(frame)
+    assert found["price"] == 1.0
+    assert found["banded"] == 1.0
+    assert found["only_when_yes"] == 1.0
+    assert 0.6 < found["noisy"] < 0.95
+    assert found["noise"] < 0.65 and found["id"] < 0.65
+    assert found["y"] is None
+
+
+def test_separation_covers_bands_and_several_classes():
+    x = np.tile(np.arange(100.0), 6)
+    frame = pd.DataFrame({"x": x, "y": np.select([x < 30, x < 70], ["low", "middle"], "high")})
+    assert _separations(frame)["x"] == 1.0
+    inside = pd.DataFrame({"x": x, "y": ((x >= 40) & (x < 60)).astype(int)})
+    assert _separations(inside)["x"] == 1.0
+
+
+def test_no_separation_for_a_rare_class_or_a_number_target():
+    x = np.arange(200.0)
+    rare = pd.DataFrame({"x": x, "y": (x >= 195).astype(int)})
+    assert _separations(rare)["x"] is None
+    continuous = pd.DataFrame({"x": x, "y": x * 2 + 1})
+    assert _separations(continuous)["x"] is None
+
+
+def test_text_with_nearly_every_value_different_is_not_measured():
+    y = np.tile([0, 1], 100)
+    frame = pd.DataFrame({"name": [f"row {i}" for i in range(200)], "y": y})
+    assert _separations(frame)["name"] is None

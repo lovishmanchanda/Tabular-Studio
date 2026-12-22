@@ -375,16 +375,25 @@ export const C12: Rule = {
   uses: 'train',
   evaluate(ctx) {
     return perColumn(ctx, 'train', (c) => {
-      const r = c.targetCorr;
-      if (r === null || r === undefined || Math.abs(r) <= ctx.thresholds.C12.correlation)
-        return null;
       if (roleOf(ctx.pipeline, c.name) !== 'feature' || isDropped(ctx.pipeline, c.name))
         return null;
+      const r = c.targetCorr;
+      const tracks = typeof r === 'number' && Math.abs(r) > ctx.thresholds.C12.correlation;
+      // Correlation only sees straight lines. A column that decides a class by a cut-off (a price
+      // behind an "expensive" flag) is found by how well it separates the classes on its own.
+      const alone = c.targetSeparation;
+      const decides = typeof alone === 'number' && alone >= ctx.thresholds.C12.separation;
+      if (!tracks && !decides) return null;
+      const evidence: Record<string, number> = tracks
+        ? { correlation: r }
+        : { separation: alone as number };
       return suggest(C12, {
         target: { kind: 'column', name: c.name },
-        message: `"${c.name}" and the target move almost together (correlation ${r.toFixed(2)}).`,
-        why: 'A column that tracks the answer this closely is often something that is only known after the answer is. If it will not be available when you predict a new row, the model will look excellent here and fail in use.',
-        evidence: { correlation: r },
+        message: tracks
+          ? `"${c.name}" and the target move almost together (correlation ${r.toFixed(2)}).`
+          : `"${c.name}" almost decides the target on its own.`,
+        why: 'A column that tracks the answer this closely is often something that is only known after the answer is, or the answer written another way. If it will not be available when you predict a new row, the model will look excellent here and fail in use.',
+        evidence,
         actions: [
           {
             label: 'Leave it out',

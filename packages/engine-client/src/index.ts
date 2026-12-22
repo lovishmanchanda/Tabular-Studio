@@ -28,6 +28,11 @@ export interface ColumnProfile {
   outliers?: number;
   /** Correlation with the target (number columns), when the target is a number or has two classes. */
   targetCorr?: number | null;
+  /**
+   * How well this column alone tells the target's classes apart, as balanced accuracy from 0 to 1
+   * (targets with 20 different values or fewer).
+   */
+  targetSeparation?: number | null;
   /** Correlation of a date column with the target: does the target drift over time? */
   targetTrend?: number | null;
   histogram?: { counts: number[]; min: number | null; max: number | null };

@@ -37,7 +37,8 @@
     "skew": 2
   },
   "C12": {
-    "correlation": 0.98
+    "correlation": 0.98,
+    "separation": 0.99
   },
   "S02": {
     "trend": 0.3

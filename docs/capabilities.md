@@ -37,6 +37,7 @@ Fourteen screens, in order. Each one unlocks when the one before it is done, and
 **Leakage protection**
 - Anything that learns from data (fill values, categories, scaling, bin edges, column selection) learns from the training rows only. The pipeline checker refuses a step that learns before the split.
 - The test rows are opened once. A repeat, or testing a second model, needs a written reason, which is saved with the run.
+- A warning when one column all but gives the answer away: it moves in step with a number target, or on its own separates the classes (a price behind an "expensive" flag). It cannot see a leak that needs two columns together, or a class with fewer than 20 rows.
 
 **Preparation**
 Every option shows the name of what it runs in its library (`StandardScaler`, `OneHotEncoder`, `SimpleImputer`, and so on), on the screens, in the Expert settings and in the exported code. The full list of names is in the registry file ([registry.json](../packages/registry/data/registry.json), the `optionNames` of each setting).

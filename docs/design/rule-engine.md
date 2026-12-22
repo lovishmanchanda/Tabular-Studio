@@ -27,7 +27,7 @@ Computed once per dataset version, in a Web Worker, on a sample if the file is l
 |---|---|
 | Dataset | rows, columns, duplicate-row count, estimated memory, delimiter-check result |
 | Column | inferred dtype, null count and %, unique count and %, top values and their share, min, max, mean, median, std, skew, quantiles, IQR outlier count and %, parse-as-number % (for string columns), date range (datetime) |
-| Relationships | pairwise correlation for numeric columns (sampled), each numeric feature's correlation with the target |
+| Relationships | pairwise correlation for numeric columns (sampled), each numeric feature's correlation with the target; for a target with 20 values or fewer, how well each column alone separates the classes (sampled to 5,000 rows, at least 20 rows per class) |
 | Target | class counts and balance (classification), skew and range (regression) |
 
 Profile of data *as it arrives at a node* (after earlier cleaning) is computed lazily and cached by the node's hash, so a rule on the encode screen sees the cleaned data, not the raw upload. v1 can start with the raw profile only for rules that fire before the Split screen (duplicates, ID-like and constant columns, target nulls, file size), because those state facts about the file and learn nothing from it. **Rules that fire after the split must read a profile of the train partition only** (missing share, skew, outliers, correlations, class balance used for later steps). Otherwise a suggestion such as "fill with the median" would be chosen from numbers that include the test rows, which is the leakage the pipeline rules are meant to prevent. So the train-partition profile is required in v1, not optional, and the raw profile is a separate cheaper one used only by the early stages.
@@ -173,7 +173,7 @@ Thresholds shown are defaults in the config file.
 | C09 | category with unique count > 30 | Warn: one-hot would add many columns. Suggest `encode` `frequency`, or set `maxCategories`. |
 | C10 | numeric feature with at least 1% of training rows beyond the IQR fence, and the furthest value 8 standard deviations from the median | Tip: `handle_outliers` with `clip`. The fence alone flagged columns where most rows share one value. |
 | C11 | numeric feature, all values > 0, skew > 2 | Tip: `derive_feature` `log`, as a new column (the original stays so earlier steps on it keep working). |
-| C12 | feature \|correlation\| with target > 0.98 | Warn: possible target leakage. Check the column is available at prediction time. |
+| C12 | feature \|correlation\| with target > 0.98, or (classes) one feature alone reaching 0.99 balanced accuracy | Warn: possible target leakage. Check the column is available at prediction time. |
 | C13 | two features with \|correlation\| > 0.95 | Tip: redundant. `select_features` `correlation`, or drop one. |
 
 ### Split

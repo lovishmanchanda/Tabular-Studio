@@ -38,6 +38,11 @@ const EVIDENCE: Record<string, (v: number | string | boolean | null) => string |
   minorityShare: (v) =>
     typeof v === 'number' ? `rarest class ${Math.round(v * 1000) / 10}%` : null,
   correlation: (v) => (typeof v === 'number' ? `correlation ${v.toFixed(3)}` : null),
+  // rounded down, so that "100%" is only ever shown when no row is missed
+  separation: (v) =>
+    typeof v === 'number'
+      ? `this column alone: ${Math.floor(v * 1000) / 10}% balanced accuracy`
+      : null,
   trend: (v) => (typeof v === 'number' ? `trend ${v.toFixed(2)}` : null),
   skew: (v) => (typeof v === 'number' ? `skew ${v.toFixed(2)}` : null),
   minRows: () => null,

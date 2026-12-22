@@ -363,6 +363,24 @@ const CASES: Case[] = [
     ctx: regression([num('a', { targetCorr: 0.98 })]),
     count: 0,
   },
+  {
+    rule: 'C12',
+    label: 'one column decides the class, with only a middling correlation',
+    ctx: classification([num('a', { targetCorr: 0.79, targetSeparation: 1 })]),
+    count: 1,
+  },
+  {
+    rule: 'C12',
+    label: 'a text column that decides the class',
+    ctx: classification([col('a', 'string', { targetSeparation: 0.995 })]),
+    count: 1,
+  },
+  {
+    rule: 'C12',
+    label: 'a strong column that does not decide the class',
+    ctx: classification([num('a', { targetCorr: 0.74, targetSeparation: 0.89 })]),
+    count: 0,
+  },
   // S01 and S02: the split
   { rule: 'S01', label: 'random split, classes', ctx: classification([num('a')]), count: 1 },
   {
