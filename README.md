@@ -7,7 +7,9 @@
 
 **Train and check machine learning models from a CSV file, step by step, in your browser. Your data never leaves your computer.**
 
-Run it on a computer in Chrome or Edge, pick the *Home prices* sample, and you can go from a file to a tested model in a few minutes. Nothing is uploaded: the Python engine runs inside your browser tab.
+### [Try it live: tabular-studio.lovishmanchanda.dev](https://tabular-studio.lovishmanchanda.dev)
+
+Open it on a computer in Chrome or Edge, pick the *Home prices* sample, and you can go from a file to a tested model in a few minutes. Nothing is uploaded: the Python engine runs inside your browser tab.
 
 Tabular Studio does what people usually do in a notebook: load a CSV, clean it, prepare the columns, train models, compare them, look at what the best one relies on, test it once on rows it has never seen, and take the model and the code away. It is a website with no account and no server behind it. Python (pandas and scikit-learn) runs inside the page, so nothing is uploaded.
 
