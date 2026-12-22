@@ -3,7 +3,7 @@ import io
 import pandas as pd
 import pytest
 from helpers import make_pipeline
-from noesis_nodes import Cancelled, run_pipeline
+from tabular_studio_nodes import Cancelled, run_pipeline
 from pandas.testing import assert_frame_equal
 
 STEPS = [("split", {}), ("impute", {"columns": ["age"]}), ("encode", {"columns": ["city"]}), ("scale", {})]

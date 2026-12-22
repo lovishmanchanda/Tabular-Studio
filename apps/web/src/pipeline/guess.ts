@@ -1,4 +1,4 @@
-import type { ColumnProfile, DatasetProfile } from '@noesis/engine-client';
+import type { ColumnProfile, DatasetProfile } from '@tabular-studio/engine-client';
 import type { Goal, Role } from '../state/project';
 
 export const TASK_OF_GOAL = {

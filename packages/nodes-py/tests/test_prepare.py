@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 from helpers import LEARNING_STEPS, make_pipeline
-from noesis_nodes import LeakageError, run_pipeline
+from tabular_studio_nodes import LeakageError, run_pipeline
 
 SPLIT = ("split", {})
 
@@ -320,7 +320,7 @@ def test_drop_filter_and_dedupe(housing):
 
 def test_a_column_that_is_mostly_one_value_is_not_squashed_by_its_own_fences():
     """A money column that is zero for 9 rows in 10 has equal quartiles; clipping to them made every value zero."""
-    from noesis_nodes.steps_prepare import OutlierBounds
+    from tabular_studio_nodes.steps_prepare import OutlierBounds
 
     rng = np.random.default_rng(0)
     gain = np.where(rng.random(1000) < 0.9, 0, rng.integers(1000, 20000, 1000)).astype(float)

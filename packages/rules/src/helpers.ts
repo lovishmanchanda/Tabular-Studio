@@ -1,5 +1,5 @@
-import type { ColumnProfile, DatasetProfile } from '@noesis/engine-client';
-import type { NOESISPipeline, PipelineNode } from '@noesis/schema';
+import type { ColumnProfile, DatasetProfile } from '@tabular-studio/engine-client';
+import type { TabularStudioPipeline, PipelineNode } from '@tabular-studio/schema';
 import type {
   Evidence,
   Role,
@@ -71,7 +71,7 @@ export const isNumeric = (c: ColumnProfile): boolean => c.dtype === 'int' || c.d
 export const isTextual = (c: ColumnProfile): boolean =>
   c.dtype === 'category' || c.dtype === 'string' || c.dtype === 'bool';
 
-export function nodesOfType(p: NOESISPipeline, type: PipelineNode['type']): PipelineNode[] {
+export function nodesOfType(p: TabularStudioPipeline, type: PipelineNode['type']): PipelineNode[] {
   return p.nodes.filter((n) => n.type === type);
 }
 
@@ -85,41 +85,45 @@ export function listedColumns(node: PipelineNode): string[] | null {
   return Array.isArray(value) ? (value as string[]) : null;
 }
 
-export function roleOf(p: NOESISPipeline, column: string): Role | undefined {
+export function roleOf(p: TabularStudioPipeline, column: string): Role | undefined {
   return p.dataset.columns.find((c) => c.name === column)?.role;
 }
 
-export function isDropped(p: NOESISPipeline, column: string): boolean {
+export function isDropped(p: TabularStudioPipeline, column: string): boolean {
   return nodesOfType(p, 'drop_columns').some((n) => listedColumns(n)?.includes(column));
 }
 
 /** True when a step of this type already names the column. */
-export function covers(p: NOESISPipeline, type: PipelineNode['type'], column: string): boolean {
+export function covers(
+  p: TabularStudioPipeline,
+  type: PipelineNode['type'],
+  column: string,
+): boolean {
   return nodesOfType(p, type).some((n) => listedColumns(n)?.includes(column));
 }
 
-export function targetName(p: NOESISPipeline): string | undefined {
+export function targetName(p: TabularStudioPipeline): string | undefined {
   return p.dataset.columns.find((c) => c.role === 'target')?.name;
 }
 
 /** Columns that will reach a model: not the target, not left out, not removed by a step. */
-export function featureColumns(profile: DatasetProfile, p: NOESISPipeline): ColumnProfile[] {
+export function featureColumns(profile: DatasetProfile, p: TabularStudioPipeline): ColumnProfile[] {
   return profile.columns.filter(
     (c) => (roleOf(p, c.name) ?? 'feature') === 'feature' && !isDropped(p, c.name),
   );
 }
 
-export function splitNode(p: NOESISPipeline): PipelineNode | undefined {
+export function splitNode(p: TabularStudioPipeline): PipelineNode | undefined {
   return nodesOfType(p, 'split')[0];
 }
 
-export function splitStrategy(p: NOESISPipeline): string {
+export function splitStrategy(p: TabularStudioPipeline): string {
   const node = splitNode(p);
   const value = node ? paramValue(node, 'strategy') : undefined;
   return typeof value === 'string' ? value : 'random';
 }
 
-export function modelNodes(p: NOESISPipeline): PipelineNode[] {
+export function modelNodes(p: TabularStudioPipeline): PipelineNode[] {
   return nodesOfType(p, 'model');
 }
 
@@ -129,7 +133,7 @@ export function algorithmOf(node: PipelineNode): string | undefined {
 }
 
 /** Nodes on the way from the source to this node, this node excluded. */
-export function upstream(p: NOESISPipeline, nodeId: string): PipelineNode[] {
+export function upstream(p: TabularStudioPipeline, nodeId: string): PipelineNode[] {
   const byId = new Map(p.nodes.map((n) => [n.id, n]));
   const seen = new Set<string>();
   const stack = [...(byId.get(nodeId)?.inputs ?? [])];

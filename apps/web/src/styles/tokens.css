@@ -1,5 +1,5 @@
 /* Design tokens. Every colour in the app comes from here, so light and dark mode stay in step.
-   The colours carry meaning: violet is the NOESIS mark and what the model learns from (training
+   The colours carry meaning: violet is the Tabular Studio mark and what the model learns from (training
    rows, the main button), teal is validation and anything healthy, amber is the sealed test rows
    and anything that needs care, coral-red is a problem. Surfaces are ink-navy in dark mode and a
    cool paper in light mode. The shades are chosen for text contrast and checked by

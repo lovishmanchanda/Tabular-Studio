@@ -1,37 +1,44 @@
 // Contract test: runs the same pipelines natively and inside Pyodide (the in-browser engine's
 // runtime) and checks that the results agree.
-//   Usage: NOESIS_PYTHON=/path/to/python node packages/nodes-py/contract/run.mjs
+//   Usage: TABULAR_STUDIO_PYTHON=/path/to/python node packages/nodes-py/contract/run.mjs
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadPyodide } from 'pyodide';
 
 const root = path.resolve(import.meta.dirname, '../../..');
-const src = path.join(root, 'packages/nodes-py/src/noesis_nodes');
+const src = path.join(root, 'packages/nodes-py/src/tabular_studio_nodes');
 const registry = path.join(root, 'packages/registry/data/registry.json');
 const contract = path.join(root, 'fixtures/contract');
-const python = process.env.NOESIS_PYTHON ?? 'python';
+const python = process.env.TABULAR_STUDIO_PYTHON ?? 'python';
 const cases = JSON.parse(fs.readFileSync(path.join(contract, 'cases.json'), 'utf8'));
 
 function native(pipelineFile, dataFile) {
-  const out = execFileSync(python, ['-m', 'noesis_nodes.contract', pipelineFile, dataFile], {
-    env: { ...process.env, PYTHONPATH: path.join(root, 'packages/nodes-py/src') },
-    maxBuffer: 64 * 1024 * 1024,
-  });
+  const out = execFileSync(
+    python,
+    ['-m', 'tabular_studio_nodes.contract', pipelineFile, dataFile],
+    {
+      env: { ...process.env, PYTHONPATH: path.join(root, 'packages/nodes-py/src') },
+      maxBuffer: 64 * 1024 * 1024,
+    },
+  );
   return JSON.parse(out.toString());
 }
 
 console.log('Starting Pyodide and loading packages (first run downloads them)...');
 const py = await loadPyodide({ packageCacheDir: path.join(root, '.local', 'pyodide-cache') });
 await py.loadPackage(['numpy', 'pandas', 'scipy', 'scikit-learn', 'xgboost']);
-py.FS.mkdirTree('/py/noesis_nodes');
+py.FS.mkdirTree('/py/tabular_studio_nodes');
 for (const file of fs.readdirSync(src).filter((f) => f.endsWith('.py'))) {
-  py.FS.writeFile(`/py/noesis_nodes/${file}`, fs.readFileSync(path.join(src, file), 'utf8'));
+  py.FS.writeFile(
+    `/py/tabular_studio_nodes/${file}`,
+    fs.readFileSync(path.join(src, file), 'utf8'),
+  );
 }
 py.FS.mkdirTree('/registry/data');
 py.FS.writeFile('/registry/data/registry.json', fs.readFileSync(registry, 'utf8'));
 py.runPython(
-  "import os, sys, json\nos.environ['NOESIS_REGISTRY'] = '/registry/data/registry.json'\nsys.path.insert(0, '/py')\nfrom noesis_nodes.contract import summarize",
+  "import os, sys, json\nos.environ['TABULAR_STUDIO_REGISTRY'] = '/registry/data/registry.json'\nsys.path.insert(0, '/py')\nfrom tabular_studio_nodes.contract import summarize",
 );
 
 function browser(pipelineFile, dataFile) {

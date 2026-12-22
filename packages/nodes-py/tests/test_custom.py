@@ -5,8 +5,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 from helpers import HOUSING_COLUMNS, make_pipeline
-from noesis_nodes import run_pipeline
-from noesis_nodes.apply import prepare_new
+from tabular_studio_nodes import run_pipeline
+from tabular_studio_nodes.apply import prepare_new
 
 TEMPLATES = json.loads((Path(__file__).resolve().parents[3] / "packages/registry/data/code-templates.json").read_text())
 CLASSIFY = [dict(c, role="exclude" if c["name"] == "price" else "target" if c["name"] == "expensive" else c["role"]) for c in HOUSING_COLUMNS]
@@ -68,7 +68,7 @@ def test_learn_mode_fits_on_the_training_rows_only(housing):
 
 
 def test_the_code_cannot_run_before_the_split(housing):
-    from noesis_nodes import LeakageError
+    from tabular_studio_nodes import LeakageError
 
     with pytest.raises(LeakageError):
         run_pipeline(make_pipeline([code_step("def transform(df):\n    return df\n")], task="classification", columns=CLASSIFY), housing)
@@ -141,7 +141,7 @@ def test_rows_added_in_train_mode_are_not_added_to_new_rows(housing):
 
 # --- the table preview ------------------------------------------------------------------------
 def look(housing, steps, node, part="train", classification=True):
-    from noesis_nodes import session
+    from tabular_studio_nodes import session
 
     pipeline = make_pipeline(list(steps), task="classification" if classification else "regression", columns=CLASSIFY if classification else None)
     session.reset()

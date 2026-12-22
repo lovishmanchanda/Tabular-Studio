@@ -1,4 +1,4 @@
-import type { ColumnProfile, TrainOutcome } from '@noesis/engine-client';
+import type { ColumnProfile, TrainOutcome } from '@tabular-studio/engine-client';
 import { describe, expect, it } from 'vitest';
 import { friendlyError } from '../src/engine/errors';
 import { fileBytes, fileStem } from '../src/finish/files';

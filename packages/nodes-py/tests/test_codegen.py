@@ -6,8 +6,8 @@ import sys
 
 import pytest
 from helpers import HOUSING_COLUMNS, make_pipeline
-from noesis_nodes import session
-from noesis_nodes.codegen import to_notebook, to_script
+from tabular_studio_nodes import session
+from tabular_studio_nodes.codegen import to_notebook, to_script
 from test_run_train import hashes_of
 
 CLASSIFY = [dict(c, role="exclude" if c["name"] == "price" else "target" if c["name"] == "expensive" else c["role"]) for c in HOUSING_COLUMNS]

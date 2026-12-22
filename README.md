@@ -1,20 +1,18 @@
-<p align="center"><img src="brand/noesis-mark.png" alt="NOESIS" width="120"></p>
+<p align="center"><img src="brand/tabular-studio-mark.svg" alt="" width="88"></p>
 
-# NOESIS
+# Tabular Studio
 
-[![CI](https://github.com/lovishmanchanda/noesis/actions/workflows/ci.yml/badge.svg)](https://github.com/lovishmanchanda/noesis/actions/workflows/ci.yml)
+[![CI](https://github.com/lovishmanchanda/tabular-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/lovishmanchanda/tabular-studio/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
 **Train and check machine learning models from a CSV file, step by step, in your browser. Your data never leaves your computer.**
 
-### [Try it live: noesis.lovishmanchanda2006.workers.dev](https://noesis.lovishmanchanda2006.workers.dev)
+Run it on a computer in Chrome or Edge, pick the *Home prices* sample, and you can go from a file to a tested model in a few minutes. Nothing is uploaded: the Python engine runs inside your browser tab.
 
-Open it on a computer in Chrome or Edge, pick the *Home prices* sample, and you can go from a file to a tested model in a few minutes. Nothing is uploaded: the Python engine runs inside your browser tab.
-
-NOESIS does what people usually do in a notebook: load a CSV, clean it, prepare the columns, train models, compare them, look at what the best one relies on, test it once on rows it has never seen, and take the model and the code away. It is a website with no account and no server behind it. Python (pandas and scikit-learn) runs inside the page, so nothing is uploaded.
+Tabular Studio does what people usually do in a notebook: load a CSV, clean it, prepare the columns, train models, compare them, look at what the best one relies on, test it once on rows it has never seen, and take the model and the code away. It is a website with no account and no server behind it. Python (pandas and scikit-learn) runs inside the page, so nothing is uploaded.
 
 <p align="center">
-  <img src="docs/images/start-dark.jpg" alt="The NOESIS start screen in the dark theme" width="48%">
+  <img src="docs/images/start-dark.jpg" alt="The Tabular Studio start screen in the dark theme" width="48%">
   <img src="docs/images/split-light.jpg" alt="The Split screen in the light theme, with the validation and test parts kept apart" width="48%">
 </p>
 
@@ -79,8 +77,8 @@ The screens never touch the data. They edit a **pipeline** (a graph of steps che
 You need Node 20.11 or newer. The Python engine for the browser is downloaded for you the first time.
 
 ```bash
-git clone https://github.com/lovishmanchanda/noesis.git
-cd noesis
+git clone https://github.com/lovishmanchanda/tabular-studio.git
+cd tabular-studio
 npm install -g pnpm@12.18.0     # or see CONTRIBUTING.md to keep pnpm inside the folder
 pnpm install
 pnpm dev                        # opens the app at http://localhost:5173
@@ -107,7 +105,7 @@ TypeScript, React and Vite for the screens; Zustand for state; plain SVG for eve
 
 ## Status and honest limits
 
-NOESIS is a working tool, not a finished product. It has been built and tested on one Mac, with a shorter run on a Windows laptop.
+Tabular Studio is a working tool, not a finished product. It has been built and tested on one Mac, with a shorter run on a Windows laptop.
 
 - It predicts a number or a category. Grouping rows (clustering), time series, and images or text are planned but not built.
 - Very large files are limited by the browser's memory; a guard warns before a run that is likely to fail. An optional local companion for speed, GPU and large files is designed ([docs/design/companion.md](docs/design/companion.md)) but not built.

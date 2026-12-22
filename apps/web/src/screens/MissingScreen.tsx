@@ -1,5 +1,5 @@
-import { optionName } from '@noesis/registry';
-import type { ColumnProfile } from '@noesis/engine-client';
+import { optionName } from '@tabular-studio/registry';
+import type { ColumnProfile } from '@tabular-studio/engine-client';
 import { StepList } from '../components/StepList';
 import { Bar, count, percent } from '../components/ui';
 import { TYPE_LABEL } from '../components/ColumnTable';

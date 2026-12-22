@@ -1,4 +1,4 @@
-# NOESIS: design docs
+# Tabular Studio: design docs
 
 A browser-based, no-code way to do what people usually do in Jupyter notebooks: load a CSV, clean it, train a model, check it, and export it. The data stays on the user's computer. Suggestions come from explicit, readable rules that show their evidence. Status: a working tool through all fourteen screens (phases 0 to 7 are done); it has been tested on one Mac, with shorter runs on a Windows laptop. New here? Read the [walkthrough](walkthrough.md) first.
 

@@ -1,4 +1,4 @@
-import { optionName } from '@noesis/registry';
+import { optionName } from '@tabular-studio/registry';
 import { useProject } from '../state/project';
 import { StepList } from '../components/StepList';
 import { count } from '../components/ui';

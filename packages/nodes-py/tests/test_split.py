@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 from helpers import make_pipeline
-from noesis_nodes import run_pipeline
+from tabular_studio_nodes import run_pipeline
 
 
 def split_parts(housing, **params):

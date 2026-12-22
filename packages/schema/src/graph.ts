@@ -1,5 +1,5 @@
-import { NON_NUMERIC_DTYPES, learnsFromData } from '@noesis/registry';
-import type { NOESISPipeline, Node as PipelineNode } from './generated/pipeline';
+import { NON_NUMERIC_DTYPES, learnsFromData } from '@tabular-studio/registry';
+import type { TabularStudioPipeline, Node as PipelineNode } from './generated/pipeline';
 import type { Issue, IssueCode } from './issues';
 
 const SUPERVISED = new Set(['regression', 'classification', 'forecasting']);
@@ -45,7 +45,7 @@ function topologicalOrder(nodes: PipelineNode[]): string[] | null {
  * before the split, the test set used once and never fed back, and only numbers reaching a model.
  * Expects a pipeline that already passed the structural check.
  */
-export function validateGraph(pipeline: NOESISPipeline): Issue[] {
+export function validateGraph(pipeline: TabularStudioPipeline): Issue[] {
   const issues: Issue[] = [];
   const add = (code: IssueCode, message: string, hint: string, node?: PipelineNode): void => {
     issues.push(node ? { code, message, hint, node: node.id } : { code, message, hint });

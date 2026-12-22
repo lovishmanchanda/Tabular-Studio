@@ -14,7 +14,7 @@ test.describe('the site as served', () => {
 
   test('has a title, a description, a 404 page and robots.txt', async ({ page, request }) => {
     await page.goto('/');
-    await expect(page).toHaveTitle(/NOESIS/);
+    await expect(page).toHaveTitle(/Tabular Studio/);
     const description = await page.locator('meta[name="description"]').getAttribute('content');
     expect(description?.length).toBeGreaterThan(50);
     expect((await request.get('/404.html')).status()).toBe(200);

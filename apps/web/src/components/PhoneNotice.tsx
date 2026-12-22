@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { onAPhone } from '../state/support';
 
-const KEY = 'noesis.phone.ok';
+const KEY = 'tabular-studio.phone.ok';
 const read = (): boolean => {
   try {
     return sessionStorage.getItem(KEY) === '1';
@@ -27,9 +27,10 @@ export function PhoneNotice() {
   return (
     <div className="phone-notice" role="note">
       <p>
-        <strong>For a much better experience, open NOESIS on a computer or laptop.</strong> On a
-        phone the tables and charts are cramped, training is slower, and the browser can run out of
-        memory with a large file. You can carry on here, and your work is saved on this device.
+        <strong>For a much better experience, open Tabular Studio on a computer or laptop.</strong>{' '}
+        On a phone the tables and charts are cramped, training is slower, and the browser can run
+        out of memory with a large file. You can carry on here, and your work is saved on this
+        device.
       </p>
       <button
         type="button"

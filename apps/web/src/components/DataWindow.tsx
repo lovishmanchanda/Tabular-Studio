@@ -1,4 +1,4 @@
-import type { TableView as View } from '@noesis/engine-client';
+import type { TableView as View } from '@tabular-studio/engine-client';
 import { useEffect, useRef, useState } from 'react';
 import { projectWith, stepsOf } from '../pipeline/versions';
 import { useDock } from '../state/dock';

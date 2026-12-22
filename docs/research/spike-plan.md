@@ -1,4 +1,4 @@
-# NOESIS: engine spike plan (draft 0.1)
+# Tabular Studio: engine spike plan (draft 0.1)
 
 Companion to [engine-choice.md](../architecture/engine-choice.md). The recommendation there (Pyodide in one Web Worker, same Python node code in an optional native companion) rests on several facts nobody has measured yet. This plan defines a short, throwaway experiment that confirms or kills each of them **before** any product code is written.
 

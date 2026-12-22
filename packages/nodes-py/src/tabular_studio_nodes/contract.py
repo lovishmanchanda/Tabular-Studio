@@ -3,7 +3,7 @@
 Used by the contract test: the same pipeline runs natively and in the browser engine (Pyodide),
 and the two summaries are compared. Also usable as a command:
 
-    python -m noesis_nodes.contract pipeline.json data.csv
+    python -m tabular_studio_nodes.contract pipeline.json data.csv
 """
 
 from __future__ import annotations

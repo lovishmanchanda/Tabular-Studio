@@ -1,4 +1,4 @@
-import type { Engine, EnginePhase, EngineProgress } from '@noesis/engine-client';
+import type { Engine, EnginePhase, EngineProgress } from '@tabular-studio/engine-client';
 import { create } from 'zustand';
 import { BrowserEngine } from '../engine/client';
 

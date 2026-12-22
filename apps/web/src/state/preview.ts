@@ -1,5 +1,5 @@
-import type { ChartData, ChartRequest, TableView } from '@noesis/engine-client';
-import { nodeHashes } from '@noesis/schema';
+import type { ChartData, ChartRequest, TableView } from '@tabular-studio/engine-client';
+import { nodeHashes } from '@tabular-studio/schema';
 import { buildEarlyPipeline } from '../pipeline/build';
 import { restoreCache } from './cache';
 import { getEngine } from './engine';

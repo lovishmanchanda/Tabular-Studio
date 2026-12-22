@@ -1,4 +1,4 @@
-import { isActive, nodeSpec, paramSpecs } from '@noesis/registry';
+import { isActive, nodeSpec, paramSpecs } from '@tabular-studio/registry';
 import { useState } from 'react';
 import { applyPatchAs } from '../state/suggestions';
 import { ParamEditor } from './ParamEditor';

@@ -1,4 +1,4 @@
-# NOESIS: tech stack (decision record, draft 0.1)
+# Tabular Studio: tech stack (decision record, draft 0.1)
 
 Status per row: **tested** (checked in the engine spike), **chosen** (decided here, not yet tried), **open**.
 
@@ -31,7 +31,7 @@ Status per row: **tested** (checked in the engine spike), **chosen** (decided he
 ## Repository layout
 
 ```
-noesis/
+tabular-studio/
   README.md  LICENSE  CONTRIBUTING.md  SECURITY.md
   .github/             CI workflow, pull request and issue templates
   apps/

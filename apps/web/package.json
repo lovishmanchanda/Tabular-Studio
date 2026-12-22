@@ -1,17 +1,17 @@
 {
-  "name": "@noesis/web",
+  "name": "@tabular-studio/web",
   "version": "0.0.0",
   "private": true,
-  "description": "The NOESIS web application",
+  "description": "The Tabular Studio web application",
   "license": "MIT",
   "dependencies": {
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zustand": "^5.1.0",
-    "@noesis/engine-client": "workspace:*",
-    "@noesis/schema": "workspace:*",
-    "@noesis/registry": "workspace:*",
-    "@noesis/rules": "workspace:*"
+    "@tabular-studio/engine-client": "workspace:*",
+    "@tabular-studio/schema": "workspace:*",
+    "@tabular-studio/registry": "workspace:*",
+    "@tabular-studio/rules": "workspace:*"
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.3",

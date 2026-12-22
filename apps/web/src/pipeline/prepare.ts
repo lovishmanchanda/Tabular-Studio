@@ -1,4 +1,4 @@
-import type { Param } from '@noesis/schema';
+import type { Param } from '@tabular-studio/schema';
 import type { PrepareStep, PrepareType } from '../state/project';
 
 type Values = Record<string, unknown>;

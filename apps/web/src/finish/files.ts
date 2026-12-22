@@ -1,4 +1,4 @@
-import type { ExportFile } from '@noesis/engine-client';
+import type { ExportFile } from '@tabular-studio/engine-client';
 
 /** Turns a file made by the engine into bytes. */
 export function fileBytes(file: ExportFile): Uint8Array {

@@ -1,4 +1,4 @@
-import type { LoadSettings } from '@noesis/engine-client';
+import type { LoadSettings } from '@tabular-studio/engine-client';
 import { defaultRoles } from '../pipeline/guess';
 import { getEngine } from './engine';
 import { requestRun, setFileSource } from './run';

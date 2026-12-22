@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { ColumnProfile, TrainOutcome, TrainingEvent } from '@noesis/engine-client';
+import type { ColumnProfile, TrainOutcome, TrainingEvent } from '@tabular-studio/engine-client';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { buildTrainingPipeline } from '../src/pipeline/build';
 import { setColumnStep } from '../src/pipeline/prepare';

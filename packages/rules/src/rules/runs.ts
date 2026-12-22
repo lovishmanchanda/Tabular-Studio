@@ -1,5 +1,5 @@
-import { paramSpecs } from '@noesis/registry';
-import type { NOESISPipeline, PipelineNode } from '@noesis/schema';
+import { paramSpecs } from '@tabular-studio/registry';
+import type { TabularStudioPipeline, PipelineNode } from '@tabular-studio/schema';
 import { TREE_MODELS, algorithmName, algorithmOf, paramValue, suggest } from '../helpers';
 import type { PatchOp, Rule, RuleContext, RunSummary, SuggestionAction } from '../types';
 
@@ -8,7 +8,7 @@ const eps = 1e-9;
 /** True while the model step still has the settings the run was trained with. */
 export function runIsCurrent(
   run: RunSummary,
-  pipeline: NOESISPipeline,
+  pipeline: TabularStudioPipeline,
   hashes?: Record<string, string>,
 ): PipelineNode | null {
   const node = pipeline.nodes.find((n) => n.id === run.modelNode && n.type === 'model');

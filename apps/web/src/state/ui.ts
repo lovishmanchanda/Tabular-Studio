@@ -43,17 +43,17 @@ interface UiState {
 }
 
 export const useUi = create<UiState>((set, get) => ({
-  theme: read('noesis.theme', 'system') as ThemeChoice,
-  mode: read('noesis.mode', 'guided') as Mode,
+  theme: read('tabular-studio.theme', 'system') as ThemeChoice,
+  mode: read('tabular-studio.mode', 'guided') as Mode,
   screen: 'project',
   completed: [],
   setTheme: (theme) => {
-    write('noesis.theme', theme);
+    write('tabular-studio.theme', theme);
     applyTheme(theme);
     set({ theme });
   },
   setMode: (mode) => {
-    write('noesis.mode', mode);
+    write('tabular-studio.mode', mode);
     set({ mode });
   },
   goTo: (screen) => {

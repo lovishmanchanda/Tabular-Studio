@@ -1,4 +1,4 @@
-import type { ColumnProfile, DatasetProfile } from '@noesis/engine-client';
+import type { ColumnProfile, DatasetProfile } from '@tabular-studio/engine-client';
 import { stepFor } from '../pipeline/prepare';
 import type { ProjectState } from '../state/project';
 

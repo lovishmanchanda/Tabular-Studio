@@ -1,5 +1,5 @@
 {
-  "name": "noesis",
+  "name": "tabular-studio",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -24,8 +24,8 @@
     "clean:yes": "node scripts/clean.mjs --yes",
     "clean:deep": "node scripts/clean.mjs --deep",
     "prepare:engine": "node scripts/prepare-engine.mjs",
-    "dev": "node scripts/prepare-engine.mjs && pnpm --filter @noesis/web dev",
-    "build:web": "node scripts/prepare-engine.mjs && pnpm --filter @noesis/web build",
+    "dev": "node scripts/prepare-engine.mjs && pnpm --filter @tabular-studio/web dev",
+    "build:web": "node scripts/prepare-engine.mjs && pnpm --filter @tabular-studio/web build",
     "e2e": "PLAYWRIGHT_BROWSERS_PATH=./.local/browsers playwright test"
   },
   "devDependencies": {

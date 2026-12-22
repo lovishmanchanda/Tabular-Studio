@@ -1,4 +1,4 @@
-import type { ParamSpec } from '@noesis/registry';
+import type { ParamSpec } from '@tabular-studio/registry';
 
 /** One input for one setting, chosen by the setting's type. Used wherever settings can be edited. */
 export function ParamEditor({

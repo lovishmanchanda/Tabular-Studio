@@ -1,4 +1,4 @@
-# NOESIS: pipeline schema (draft 0.1)
+# Tabular Studio: pipeline schema (draft 0.1)
 
 Status: planning. This is the central format. The wizard, the engine, the rule engine, code export, undo/history and saved projects all read or write it.
 

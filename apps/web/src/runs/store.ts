@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { getKv } from '../state/persist';
 import type { RunRecord } from './records';
-import type { TrainingEvent } from '@noesis/engine-client';
+import type { TrainingEvent } from '@tabular-studio/engine-client';
 
 const INDEX = 'runs:index';
 const recordKey = (id: string): string => `run:${id}`;

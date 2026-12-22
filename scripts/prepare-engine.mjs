@@ -3,7 +3,7 @@
 //   node scripts/prepare-engine.mjs
 //
 // apps/web/public/pyodide   the Python runtime and the packages (numpy, pandas, scikit-learn, ...)
-// apps/web/public/engine    the NOESIS Python package, the shared registry, and a file list
+// apps/web/public/engine    the Tabular Studio Python package, the shared registry, and a file list
 // apps/web/public/samples   small example datasets
 import fs from 'node:fs';
 import path from 'node:path';
@@ -46,20 +46,25 @@ for (const name of needed) {
   downloaded++;
 }
 
-// 2. The NOESIS Python package and the registry
+// 2. The Tabular Studio Python package and the registry
 const engine = path.join(web, 'engine');
 fs.rmSync(engine, { recursive: true, force: true });
-fs.mkdirSync(path.join(engine, 'noesis_nodes'), { recursive: true });
-const pkg = path.join(root, 'packages/nodes-py/src/noesis_nodes');
+fs.mkdirSync(path.join(engine, 'tabular_studio_nodes'), { recursive: true });
+const pkg = path.join(root, 'packages/nodes-py/src/tabular_studio_nodes');
 const files = fs.readdirSync(pkg).filter((f) => f.endsWith('.py'));
-for (const f of files) fs.copyFileSync(path.join(pkg, f), path.join(engine, 'noesis_nodes', f));
+for (const f of files)
+  fs.copyFileSync(path.join(pkg, f), path.join(engine, 'tabular_studio_nodes', f));
 fs.copyFileSync(
   path.join(root, 'packages/registry/data/registry.json'),
   path.join(engine, 'registry.json'),
 );
 fs.writeFileSync(
   path.join(engine, 'manifest.json'),
-  JSON.stringify({ pyodide: version, python: files.map((f) => `noesis_nodes/${f}`) }, null, 2),
+  JSON.stringify(
+    { pyodide: version, python: files.map((f) => `tabular_studio_nodes/${f}`) },
+    null,
+    2,
+  ),
 );
 
 // 3. Sample datasets

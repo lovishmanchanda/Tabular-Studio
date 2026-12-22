@@ -3,7 +3,7 @@ import json
 
 import pytest
 from helpers import make_pipeline
-from noesis_nodes import session
+from tabular_studio_nodes import session
 
 STEPS = [
     ("split", {}),

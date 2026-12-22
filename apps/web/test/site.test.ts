@@ -73,23 +73,37 @@ describe('the page', () => {
     }
   });
 
-  it('tells search engines and link previews the same address, and the picture exists', () => {
-    const site = /<link rel="canonical" href="([^"]+)"/.exec(html)?.[1] ?? '';
-    expect(site).toMatch(/^https:\/\/.+\/$/);
-    expect(html).toMatch(new RegExp(`property="og:url"\\s+content="${site}"`));
-    expect(read('public/sitemap.xml')).toContain(`<loc>${site}</loc>`);
-    expect(read('public/robots.txt')).toContain(`Sitemap: ${site}sitemap.xml`);
-    const image = /property="og:image"\s+content="([^"]+)"/.exec(html)?.[1] ?? '';
-    expect(image.startsWith(site)).toBe(true);
-    const png = fs.readFileSync(path.join(web, 'public', image.slice(site.length)));
-    expect(png.readUInt32BE(16)).toBe(1200); // width, from the PNG header
-    expect(png.readUInt32BE(20)).toBe(630);
+  // The site has no fixed address yet. Once a canonical link is added, everything that names an
+  // address has to agree with it; until then nothing may name one.
+  it('names one address everywhere, or none at all', () => {
+    const site = /<link rel="canonical" href="([^"]+)"/.exec(html)?.[1];
+    const robots = read('public/robots.txt');
+    const sitemap = path.join(web, 'public/sitemap.xml');
     const data = JSON.parse(/ld\+json">([\s\S]*?)<\/script>/.exec(html)?.[1] ?? '{}') as Record<
       string,
       unknown
     >;
     expect(data['@type']).toBe('SoftwareApplication');
+    if (site === undefined) {
+      expect(html).not.toMatch(/og:url|og:image|twitter:image/);
+      expect(data['url']).toBeUndefined();
+      expect(robots).not.toMatch(/Sitemap:/);
+      expect(fs.existsSync(sitemap)).toBe(false);
+      return;
+    }
+    expect(site).toMatch(/^https:\/\/.+\/$/);
+    expect(html).toMatch(new RegExp(`property="og:url"\\s+content="${site}"`));
+    expect(fs.readFileSync(sitemap, 'utf8')).toContain(`<loc>${site}</loc>`);
+    expect(robots).toContain(`Sitemap: ${site}sitemap.xml`);
+    const image = /property="og:image"\s+content="([^"]+)"/.exec(html)?.[1] ?? '';
+    expect(image).toBe(`${site}social-card.png`);
     expect(data['url']).toBe(site);
+  });
+
+  it('has a social preview picture of the size the sites ask for', () => {
+    const png = fs.readFileSync(path.join(web, 'public/social-card.png'));
+    expect(png.readUInt32BE(16)).toBe(1200); // width, from the PNG header
+    expect(png.readUInt32BE(20)).toBe(630);
   });
 
   it('points only at files that exist', () => {
@@ -110,7 +124,8 @@ describe('the weight of the page', () => {
   it('keeps the images to the size they are shown at', () => {
     const size = (file: string): number => fs.statSync(path.join(web, file)).size;
     expect(size('public/favicon.png')).toBeLessThan(8_000);
-    expect(size('src/assets/noesis-mark.png')).toBeLessThan(15_000);
+    expect(size('public/favicon.svg')).toBeLessThan(2_000);
+    expect(size('src/assets/tabular-studio-mark.svg')).toBeLessThan(2_000);
   });
 
   it('does not bundle the schema compiler into the page', () => {

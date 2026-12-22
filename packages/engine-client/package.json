@@ -1,5 +1,5 @@
 {
-  "name": "@noesis/engine-client",
+  "name": "@tabular-studio/engine-client",
   "version": "0.0.0",
   "private": true,
   "description": "The Engine interface implemented by the browser worker and the local companion",

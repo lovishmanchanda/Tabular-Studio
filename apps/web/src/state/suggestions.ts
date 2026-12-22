@@ -5,7 +5,7 @@ import {
   type RuleContext,
   type Suggestion,
   type SuggestionAction,
-} from '@noesis/rules';
+} from '@tabular-studio/rules';
 import { useMemo } from 'react';
 import { create } from 'zustand';
 import { applyToProject, editableOf, type Editable } from '../pipeline/apply';

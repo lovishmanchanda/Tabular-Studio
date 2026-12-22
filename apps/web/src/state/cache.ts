@@ -1,4 +1,4 @@
-import type { Engine } from '@noesis/engine-client';
+import type { Engine } from '@tabular-studio/engine-client';
 import { getEngine } from './engine';
 import { getKv } from './persist';
 

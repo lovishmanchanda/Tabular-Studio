@@ -19,7 +19,7 @@ import {
   type TrainOutcome,
   type TrainRequest,
   type TrainingEvent,
-} from '@noesis/engine-client';
+} from '@tabular-studio/engine-client';
 import { friendlyError } from './errors';
 import type { CallName, WorkerMessage, WorkerRequest, WorkerResult } from './protocol';
 

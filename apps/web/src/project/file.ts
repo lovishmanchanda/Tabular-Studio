@@ -12,7 +12,7 @@ import {
  * again, and the choices are back. It is plain JSON, so it can be shared or kept in version control.
  */
 export interface ProjectFile {
-  noesisProject: 1;
+  tabularStudioProject: 1;
   savedAt: string;
   project: Pick<
     ProjectState,
@@ -48,7 +48,7 @@ export function toProjectFile(state: ProjectState, now = new Date()): ProjectFil
     validation,
   } = state;
   return {
-    noesisProject: 1,
+    tabularStudioProject: 1,
     savedAt: now.toISOString(),
     project: {
       name,
@@ -130,15 +130,20 @@ function problemWith(p: Record<string, unknown>): string | null {
 
 export function parseProjectFile(text: string): ParsedProjectFile {
   if (text.length > MAX_PROJECT_FILE_CHARS)
-    return { ok: false, reason: 'This file is too big to be a NOESIS project file.' };
+    return { ok: false, reason: 'This file is too big to be a Tabular Studio project file.' };
   let raw: unknown;
   try {
     raw = JSON.parse(text);
   } catch {
-    return { ok: false, reason: 'This is not a NOESIS project file (it is not valid JSON).' };
+    return {
+      ok: false,
+      reason: 'This is not a Tabular Studio project file (it is not valid JSON).',
+    };
   }
-  if (!isObject(raw) || raw['noesisProject'] !== 1 || !isObject(raw['project'])) {
-    return { ok: false, reason: 'This is not a NOESIS project file.' };
+  // `noesisProject` marks files saved before the app was renamed.
+  const marked = isObject(raw) && (raw['tabularStudioProject'] === 1 || raw['noesisProject'] === 1);
+  if (!isObject(raw) || !marked || !isObject(raw['project'])) {
+    return { ok: false, reason: 'This is not a Tabular Studio project file.' };
   }
   const problem = problemWith(raw['project']);
   if (problem) return { ok: false, reason: problem };
@@ -180,5 +185,5 @@ export function downloadName(name: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
-  return `${slug || 'project'}.noesis.json`;
+  return `${slug || 'project'}.tabular-studio.json`;
 }

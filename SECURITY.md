@@ -1,6 +1,6 @@
 # Security policy
 
-NOESIS is designed so that user data never leaves the user's computer. Please report anything that could break that promise, or any other security problem, privately.
+Tabular Studio is designed so that user data never leaves the user's computer. Please report anything that could break that promise, or any other security problem, privately.
 
 To report a problem, use the repository's private vulnerability reporting (Security tab, "Report a vulnerability"). Please do not open a public issue for security problems.
 

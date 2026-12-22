@@ -9,7 +9,7 @@ import {
   suggest,
   upstream,
 } from '../helpers';
-import type { PipelineNode } from '@noesis/schema';
+import type { PipelineNode } from '@tabular-studio/schema';
 import type { Rule } from '../types';
 
 const has = (list: readonly string[], value: string | undefined): boolean =>

@@ -1,4 +1,4 @@
-# NOESIS: engine choice (draft 0.1)
+# Tabular Studio: engine choice (draft 0.1)
 
 Companion to all earlier docs. The "engine" is whatever actually loads the CSV, profiles it, runs each node and trains the model, then emits the events in [training-events.md](../design/training-events.md).
 
@@ -66,7 +66,7 @@ Different backends can sit behind one interface, so the later CNN and transforme
 ### Python node implementations
 
 - One package of plain functions, one per node type, using only pandas and scikit-learn (or XGBoost). Shared by Pyodide and the companion.
-- Code export copies those function sources plus a short generated main script. The exported file has no dependency on NOESIS.
+- Code export copies those function sources plus a short generated main script. The exported file has no dependency on Tabular Studio.
 - Each function takes `(frames, params, ctx)` and returns outputs. Events are emitted through a small `ctx.emit(...)` hook, so node code stays readable.
 
 ### Worker layout

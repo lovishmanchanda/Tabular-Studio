@@ -1,4 +1,4 @@
-import { datasetKey, nodeHashes, nodeStatuses, type NodeStatus } from '@noesis/schema';
+import { datasetKey, nodeHashes, nodeStatuses, type NodeStatus } from '@tabular-studio/schema';
 import { create } from 'zustand';
 import { buildEarlyPipeline, buildTrainingPipeline } from '../pipeline/build';
 import { saveCache, restoreCache } from './cache';

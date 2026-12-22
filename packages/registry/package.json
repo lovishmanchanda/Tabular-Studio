@@ -1,5 +1,5 @@
 {
-  "name": "@noesis/registry",
+  "name": "@tabular-studio/registry",
   "version": "0.0.0",
   "private": true,
   "description": "Node types, parameters, defaults and rule metadata as data",

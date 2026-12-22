@@ -5,7 +5,7 @@ import type {
   TrainOutcome,
   TrainingEvent,
   VizLevel,
-} from '@noesis/engine-client';
+} from '@tabular-studio/engine-client';
 
 /** Messages between the page and the engine worker. */
 export type WorkerRequest =

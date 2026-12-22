@@ -1,4 +1,4 @@
-# NOESIS: local companion (draft 0.1)
+# Tabular Studio: local companion (draft 0.1)
 
 Companion to [engine-choice.md](../architecture/engine-choice.md) and [spike-results.md](../research/spike-results.md). The companion is an optional program the user installs. The website then sends heavy work to it, and it runs the same Python node code natively: all CPU cores, optional GPU, and files larger than a browser tab can hold.
 
@@ -26,8 +26,8 @@ It is not required. Everything works without it, and the app says plainly when i
 
 | Step | Detail |
 |---|---|
-| Install | `pip install noesis-companion` (or `pipx`, or a conda package). A single-file download for people without Python is a later option. |
-| Start | `noesis-companion` in a terminal. v1 is a foreground program, not a hidden background service. A start-at-login option comes later. |
+| Install | `pip install tabular-studio-companion` (or `pipx`, or a conda package). A single-file download for people without Python is a later option. |
+| Start | `tabular-studio-companion` in a terminal. v1 is a foreground program, not a hidden background service. A start-at-login option comes later. |
 | First run | Prints a pairing code and the local address. Creates a config file in the user's app-data folder. |
 | Update | The page shows "companion update available" when versions differ (see Versioning). Updating is the same pip command. |
 | Uninstall | `pip uninstall`, delete the config and cache folders. Nothing else is touched. |
@@ -41,7 +41,7 @@ page (https://app) ──WebSocket──► ws://127.0.0.1:<port>   (companion)
 1. The companion picks a default port (and the next free one if taken) and writes it to its config. The page tries the default first, then a short list.
 2. The page opens a WebSocket and sends `hello` with the app version and its origin.
 3. **Origin check:** the companion accepts a connection only if the `Origin` header is on its allow-list (the real app origin, plus `http://localhost` origins when run in development mode). Everything else is closed immediately.
-4. **Pairing:** the first time, the companion shows a short code in the terminal. The user types it into the page. The page receives a long random token, stores it (IndexedDB), and sends it on every later connection. The user can revoke by deleting the token from the config or running `noesis-companion --reset-pairing`.
+4. **Pairing:** the first time, the companion shows a short code in the terminal. The user types it into the page. The page receives a long random token, stores it (IndexedDB), and sends it on every later connection. The user can revoke by deleting the token from the config or running `tabular-studio-companion --reset-pairing`.
 5. **Handshake reply:** `capabilities` (see below) plus the protocol version.
 
 Browser behaviour to verify in the spike, because it differs by browser and changes often:

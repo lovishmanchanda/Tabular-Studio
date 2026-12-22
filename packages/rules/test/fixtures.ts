@@ -1,9 +1,9 @@
-import type { ColumnProfile, DatasetProfile } from '@noesis/engine-client';
-import type { NOESISPipeline, PipelineNode } from '@noesis/schema';
+import type { ColumnProfile, DatasetProfile } from '@tabular-studio/engine-client';
+import type { TabularStudioPipeline, PipelineNode } from '@tabular-studio/schema';
 import { DEFAULT_THRESHOLDS, type RuleContext, type RunSummary } from '../src';
 
 type Dtype = ColumnProfile['dtype'];
-type Role = NOESISPipeline['dataset']['columns'][number]['role'];
+type Role = TabularStudioPipeline['dataset']['columns'][number]['role'];
 
 /** A column profile with calm defaults; override what the test is about. */
 export function col(name: string, dtype: Dtype, extra: Partial<ColumnProfile> = {}): ColumnProfile {
@@ -39,7 +39,7 @@ export function pipelineOf(
     extra?: PipelineNode[];
     load?: Record<string, unknown>;
   } = {},
-): NOESISPipeline {
+): TabularStudioPipeline {
   const task = options.task ?? 'regression';
   const nodes: PipelineNode[] = [
     {
@@ -90,7 +90,7 @@ export function pipelineOf(
       primaryMetric: (options.metric ?? (task === 'classification' ? 'f1' : 'rmse')) as never,
     },
     nodes,
-  } as unknown as NOESISPipeline;
+  } as unknown as TabularStudioPipeline;
 }
 
 export const node = (
@@ -107,7 +107,7 @@ export const node = (
 });
 
 export function ctxOf(
-  pipeline: NOESISPipeline,
+  pipeline: TabularStudioPipeline,
   raw: DatasetProfile,
   extra: Partial<RuleContext> = {},
 ): RuleContext {

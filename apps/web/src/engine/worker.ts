@@ -1,7 +1,7 @@
 /// <reference lib="webworker" />
 // The in-browser engine: Python (Pyodide) running in a worker, so the page stays responsive.
-// It loads the Python runtime and the NOESIS package from this site, never from another host.
-import type { TrainingEvent } from '@noesis/engine-client';
+// It loads the Python runtime and the Tabular Studio package from this site, never from another host.
+import type { TrainingEvent } from '@tabular-studio/engine-client';
 import type { WorkerMessage, WorkerRequest, WorkerResult } from './protocol';
 
 declare const self: DedicatedWorkerGlobalScope;
@@ -113,11 +113,11 @@ async function init(
   progress(2, 'Loading the data tools');
   await pyodide.loadPackage(['numpy', 'pandas']);
 
-  progress(3, 'Loading NOESIS');
+  progress(3, 'Loading Tabular Studio');
   const manifest = (await (await fetch(`${BASE}/engine/manifest.json`)).json()) as {
     python: string[];
   };
-  pyodide.FS.mkdirTree('/py/noesis_nodes');
+  pyodide.FS.mkdirTree('/py/tabular_studio_nodes');
   pyodide.FS.mkdirTree('/registry');
   for (const file of manifest.python) {
     pyodide.FS.writeFile(`/py/${file}`, await (await fetch(`${BASE}/engine/${file}`)).text());
@@ -127,7 +127,7 @@ async function init(
     await (await fetch(`${BASE}/engine/registry.json`)).text(),
   );
   py(
-    "import os, sys\nos.environ['NOESIS_REGISTRY'] = '/registry/registry.json'\nsys.path.insert(0, '/py')\nfrom noesis_nodes import session\n_out = 'ok'",
+    "import os, sys\nos.environ['TABULAR_STUDIO_REGISTRY'] = '/registry/registry.json'\nsys.path.insert(0, '/py')\nfrom tabular_studio_nodes import session\n_out = 'ok'",
   );
   if (interrupt) pyodide.setInterruptBuffer(new Int32Array(interrupt));
   if (cancel) {

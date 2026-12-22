@@ -1,4 +1,4 @@
-import { optionName } from '@noesis/registry';
+import { optionName } from '@tabular-studio/registry';
 import type { PrepareStep } from '../state/project';
 import { useProject } from '../state/project';
 import { requestRun } from '../state/run';

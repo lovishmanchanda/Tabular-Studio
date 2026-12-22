@@ -1,4 +1,4 @@
-import type { RunError, TrainingEvent } from '@noesis/engine-client';
+import type { RunError, TrainingEvent } from '@tabular-studio/engine-client';
 
 /** The picture of a run built from its events: everything the Train screen draws. */
 

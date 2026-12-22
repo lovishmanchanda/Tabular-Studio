@@ -1,5 +1,5 @@
-import { checkValue, isActive, paramSpecs, type ParamSpec } from '@noesis/registry';
-import type { NOESISPipeline, Node as PipelineNode } from './generated/pipeline';
+import { checkValue, isActive, paramSpecs, type ParamSpec } from '@tabular-studio/registry';
+import type { TabularStudioPipeline, Node as PipelineNode } from './generated/pipeline';
 import type { Issue, IssueCode } from './issues';
 
 const label = (node: PipelineNode): string => `"${node.id}" (${node.type})`;
@@ -13,7 +13,7 @@ function isColumnType(spec: ParamSpec): boolean {
  * types and ranges, and that named columns exist. Settings that do not apply (their `when`
  * condition is false) are ignored, and `null` means "not in use".
  */
-export function validateParams(pipeline: NOESISPipeline): Issue[] {
+export function validateParams(pipeline: TabularStudioPipeline): Issue[] {
   const issues: Issue[] = [];
   const add = (code: IssueCode, node: PipelineNode, message: string, hint: string): void => {
     issues.push({ code, message: `Step ${label(node)}: ${message}`, hint, node: node.id });

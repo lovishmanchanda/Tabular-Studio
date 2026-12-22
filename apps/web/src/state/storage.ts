@@ -5,7 +5,7 @@ export interface Kv {
   del(key: string): Promise<void>;
 }
 
-const DB = 'noesis';
+const DB = 'tabular-studio';
 const STORE = 'kv';
 
 function open(): Promise<IDBDatabase> {

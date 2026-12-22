@@ -1,6 +1,6 @@
-import type { LoadSettings } from '@noesis/engine-client';
-import { applyPatch, type PatchOp } from '@noesis/rules';
-import type { NOESISPipeline, PipelineNode } from '@noesis/schema';
+import type { LoadSettings } from '@tabular-studio/engine-client';
+import { applyPatch, type PatchOp } from '@tabular-studio/rules';
+import type { TabularStudioPipeline, PipelineNode } from '@tabular-studio/schema';
 import {
   PREPARE_TYPES,
   type ModelChoice,
@@ -41,7 +41,7 @@ const value = (node: PipelineNode, name: string): unknown => node.params[name]?.
  * is applied to the pipeline, and the project's own choices are then rebuilt from the result, so
  * the screens and the pipeline can never disagree.
  */
-export function choicesFromPipeline(project: ProjectState, next: NOESISPipeline): Editable {
+export function choicesFromPipeline(project: ProjectState, next: TabularStudioPipeline): Editable {
   const target = next.dataset.columns.find((c) => c.role === 'target')?.name;
   const nodes = next.nodes;
 
@@ -120,7 +120,7 @@ export interface Applied {
   changes: Editable;
   /** True when the file has to be read again because its load settings changed. */
   reload: boolean;
-  pipeline: NOESISPipeline;
+  pipeline: TabularStudioPipeline;
 }
 
 /** Applies a suggestion's patch to the project's pipeline and works out the new choices. */

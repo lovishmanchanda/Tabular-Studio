@@ -1,4 +1,4 @@
-# NOESIS: rule engine (draft 0.1)
+# Tabular Studio: rule engine (draft 0.1)
 
 Companion to [pipeline-schema.md](pipeline-schema.md) and [param-definitions.md](param-definitions.md).
 

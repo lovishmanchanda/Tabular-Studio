@@ -11,7 +11,7 @@ import {
   bucket,
 } from '../helpers';
 import type { PatchOp, Rule } from '../types';
-import { paramSpecs } from '@noesis/registry';
+import { paramSpecs } from '@tabular-studio/registry';
 
 const SUPERVISED = ['regression', 'classification'] as const;
 const RARE_CLASS_METRICS = ['f1', 'pr_auc', 'recall', 'balanced_accuracy'];

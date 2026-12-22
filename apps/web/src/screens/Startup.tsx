@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import markUrl from '../assets/noesis-mark.png';
+import markUrl from '../assets/tabular-studio-mark.svg';
 import { LoadingCard } from '../components/Loading';
 import { PhoneNotice } from '../components/PhoneNotice';
 import { Notice } from '../components/ui';
@@ -53,8 +53,8 @@ export function Startup({
     <div className="startup">
       <main className="startup-inner">
         <header className="startup-brand">
-          <img src={markUrl} alt="" width={56} height={32} />
-          <h1 className="wordmark big">NOESIS</h1>
+          <img src={markUrl} alt="" width={40} height={40} />
+          <h1 className="wordmark big">Tabular Studio</h1>
         </header>
         <p className="lead">
           Train and check machine learning models from a CSV file, step by step. Everything runs on
@@ -155,13 +155,13 @@ export function Startup({
             <p className="muted small">The buttons turn on when the engine is ready.</p>
           )}
         </section>
-        <section className="startup-about" aria-labelledby="about-noesis">
-          <h2 id="about-noesis">What you can do with NOESIS</h2>
+        <section className="startup-about" aria-labelledby="about-tabular-studio">
+          <h2 id="about-tabular-studio">What you can do with Tabular Studio</h2>
           <p>
-            NOESIS is a free, no-code tool for machine learning on tables. Add a CSV file, say what
-            you want to predict (a number or a category), clean and prepare the columns, train and
-            compare more than fifteen models, look at what the best one relies on, test it once on
-            rows it has never seen, and take the trained model and the Python code away.
+            Tabular Studio is a free, no-code tool for machine learning on tables. Add a CSV file,
+            say what you want to predict (a number or a category), clean and prepare the columns,
+            train and compare more than fifteen models, look at what the best one relies on, test it
+            once on rows it has never seen, and take the trained model and the Python code away.
           </p>
           <ul>
             <li>
@@ -184,8 +184,8 @@ export function Startup({
           </ul>
           <p className="muted small">
             It works best in a recent Chrome or Edge on a computer. The source code is open:{' '}
-            <a href="https://github.com/lovishmanchanda/noesis" rel="noopener">
-              github.com/lovishmanchanda/noesis
+            <a href="https://github.com/lovishmanchanda/tabular-studio" rel="noopener">
+              github.com/lovishmanchanda/tabular-studio
             </a>
             .
           </p>
