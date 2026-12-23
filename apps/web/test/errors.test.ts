@@ -20,6 +20,10 @@ describe('friendlyError', () => {
     );
     expect(friendlyError('Error', 'Cannot enlarge memory arrays')).toMatch(/too big/);
   });
+  it('says what to try when a spreadsheet cannot be opened', () => {
+    for (const name of ['CalamineError', 'PasswordError'])
+      expect(friendlyError(name, 'Cannot detect file format')).toMatch(/save a copy without one/);
+  });
   it('shows a missing column plainly and strips technical prefixes from anything else', () => {
     expect(friendlyError('KeyError', "KeyError: 'drop_columns: no such column age'")).toBe(
       "'drop_columns: no such column age'",

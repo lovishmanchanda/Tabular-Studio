@@ -1,6 +1,5 @@
 import {
   CancelledError,
-  type DatasetProfile,
   type Engine,
   type EarlyRunResult,
   type EngineProgress,
@@ -9,7 +8,8 @@ import {
   type Explanation,
   type FinalTestResult,
   type LoadSettings,
-  type PredictCsvResult,
+  type OpenedFile,
+  type PredictFileResult,
   type PredictRowResult,
   type SearchConfig,
   type ChartData,
@@ -115,17 +115,14 @@ export class BrowserEngine implements Engine {
     await this.send({ type: 'init', ...this.buffers });
   }
 
-  async openCsv(
+  async openFile(
     file: { name: string; bytes: ArrayBuffer },
     settings: LoadSettings = {},
-  ): Promise<DatasetProfile> {
-    this.lastOpen = { file: { name: file.name, bytes: file.bytes.slice(0) }, settings };
-    return (await this.send({
-      type: 'openCsv',
-      name: file.name,
-      bytes: file.bytes,
-      settings,
-    })) as DatasetProfile;
+  ): Promise<OpenedFile> {
+    const { name, bytes } = file;
+    const opened = (await this.send({ type: 'openFile', name, bytes, settings })) as OpenedFile;
+    this.lastOpen = { file: { name, bytes }, settings: opened.settings };
+    return opened;
   }
 
   async runEarly(pipeline: string, hashes: Record<string, string> = {}): Promise<EarlyRunResult> {
@@ -216,8 +213,11 @@ export class BrowserEngine implements Engine {
     return this.call<FinalTestResult>('test_run', [runId, JSON.stringify(metrics), unlockReason]);
   }
 
-  predictCsv(runId: string, file: { name: string; bytes: ArrayBuffer }): Promise<PredictCsvResult> {
-    return this.call<PredictCsvResult>('predict_csv', [runId, file.name], { file });
+  predictFile(
+    runId: string,
+    file: { name: string; bytes: ArrayBuffer },
+  ): Promise<PredictFileResult> {
+    return this.call<PredictFileResult>('predict_file', [runId, file.name], { file });
   }
 
   predictRow(runId: string, values: Record<string, unknown>): Promise<PredictRowResult> {
@@ -275,7 +275,7 @@ export class BrowserEngine implements Engine {
     for (const w of waiting) w.reject(new CancelledError());
     this.spawn();
     await this.init(this.onProgress);
-    if (this.lastOpen) await this.openCsv(this.lastOpen.file, this.lastOpen.settings);
+    if (this.lastOpen) await this.openFile(this.lastOpen.file, this.lastOpen.settings);
   }
 
   dispose(): void {

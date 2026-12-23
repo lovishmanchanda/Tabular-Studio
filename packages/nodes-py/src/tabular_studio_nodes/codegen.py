@@ -121,14 +121,24 @@ class Writer:
 
     # --- steps -----------------------------------------------------------------------------
     def load_csv(self, node: dict, p: dict) -> None:
-        self.add(
-            "Read the file", "Reads the CSV with the same settings as in the app.",
-            fill(
-                'df = pd.read_csv(\n    DATA_FILE,\n    sep=@sep@,\n    header=@header@,\n    encoding=@encoding@,\n    na_values=@na@,\n    keep_default_na=False,\n    nrows=@rows@,\n    parse_dates=@dates@,\n)\nprint(f"Read {len(df)} rows and {df.shape[1]} columns")',
-                sep=lit(p["delimiter"]), header=0 if p["header"] else None, encoding=lit(p["encoding"]), na=p["missingMarkers"],
-                rows=p["sampleRows"], dates=p["dateColumns"] or False,
-            ),
-        )
+        note, before, source = "Reads the file with the same settings as in the app.", "", "DATA_FILE"
+        how: dict[str, Any] = {}
+        if p["sheet"] is None:
+            how = {"sep": p["delimiter"], "encoding": p["encoding"], **({"skiprows": p["skipRows"]} if p["skipRows"] else {})}
+        else:
+            self.imports.add("import io")
+            note = "Turns the sheet into CSV text, as the app does, and reads that. Needs python-calamine to open the spreadsheet."
+            before = fill(
+                'cells = pd.read_excel(\n    DATA_FILE,\n    sheet_name=@sheet@,\n    skiprows=@skip@,\n    header=None,\n    dtype=object,\n    na_values=[""],\n    keep_default_na=False,\n    engine="calamine",\n)\n'
+                'cells = cells.dropna(how="all").dropna(axis=1, how="all")  # completely blank rows and columns',
+                sheet=lit(p["sheet"]), skip=p["skipRows"],
+            )
+            source = "io.StringIO(cells.to_csv(index=False, header=False))"
+        how |= {"header": 0 if p["header"] else None, "na_values": p["missingMarkers"], "keep_default_na": False,
+                "nrows": p["sampleRows"], "parse_dates": p["dateColumns"] or False}
+        settings = "".join(f"    {name}={lit(value)},\n" for name, value in how.items())
+        read = f'df = pd.read_csv(\n    {source},\n{settings})\nprint(f"Read {{len(df)}} rows and {{df.shape[1]}} columns")'
+        self.add("Read the file", note, "\n".join(filter(None, [before, read])))
 
     def drop_columns(self, node: dict, p: dict) -> None:
         fn = f"drop_{_safe(node['id'])}"
@@ -655,7 +665,7 @@ class Writer:
             f"SEED = {self.seed}\nTARGET = {lit(self.target)}\nSPECIAL = set({lit(special)})  # the target and columns that are not features\n{HELPERS}"
             + (SPLIT_HELPERS if any(n["type"] == "split" for n in self.pipeline["nodes"]) else "")
         )
-        return Section("Setup", "Libraries, the file to read, the seed and small helpers. Pass the CSV path as the first argument to use another copy of the file.", code.strip("\n"))
+        return Section("Setup", "Libraries, the file to read, the seed and small helpers. Pass a path as the first argument to use another copy of the file.", code.strip("\n"))
 
 
 def _libraries(imports: set[str]) -> str:

@@ -184,7 +184,7 @@ describe('screen gates', () => {
     expect(blockedReason('project', project())).toBeUndefined();
   });
   it('needs a usable file', () => {
-    expect(blockedReason('data', initialProject())).toMatch(/Add a CSV/);
+    expect(blockedReason('data', initialProject())).toMatch(/Add a file/);
     expect(
       blockedReason(
         'data',

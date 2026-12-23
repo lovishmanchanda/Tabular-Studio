@@ -79,6 +79,19 @@ export interface LoadSettings {
   encoding?: string;
   missingMarkers?: string[];
   sampleRows?: number | null;
+  /** The sheet of a spreadsheet. Left out, the first one that is not empty. */
+  sheet?: string | null;
+  /** Rows above the column names. Left out, worked out for a spreadsheet and none for a CSV. */
+  skipRows?: number | null;
+}
+
+/** A file the engine has read. */
+export interface OpenedFile {
+  profile: DatasetProfile;
+  /** What it was read with, including anything the engine worked out itself. */
+  settings: LoadSettings;
+  /** The sheets of a spreadsheet, none for a CSV. */
+  sheets: string[];
 }
 
 /** How much detail a training run reports. `full` sends everything, `off` only the basics. */
@@ -286,7 +299,7 @@ export interface FinalTestResult {
   metric: string;
 }
 
-export interface PredictCsvResult {
+export interface PredictFileResult {
   rows: number;
   columns: string[];
   csv: string;
@@ -327,11 +340,11 @@ export interface EngineProgress {
 export interface Engine {
   /** Starts the engine. Resolves when it is ready to work. */
   init(onProgress: (progress: EngineProgress) => void): Promise<void>;
-  /** Reads a CSV file the user chose. The bytes stay on this computer. */
-  openCsv(
+  /** Reads a CSV or spreadsheet the user chose. The bytes stay on this computer. */
+  openFile(
     file: { name: string; bytes: ArrayBuffer },
     settings?: LoadSettings,
-  ): Promise<DatasetProfile>;
+  ): Promise<OpenedFile>;
   /**
    * Runs a pipeline of data and preparation steps on the open file. `pipeline` is the pipeline
    * JSON. `hashes` maps each step id to its hash; steps whose result is cached under that hash
@@ -373,8 +386,11 @@ export interface Engine {
    * The page keeps the log; the engine only refuses a repeat without a reason.
    */
   finalTest(runId: string, metrics: string[], unlockReason?: string): Promise<FinalTestResult>;
-  /** Predicts for every row of a new CSV. */
-  predictCsv(runId: string, file: { name: string; bytes: ArrayBuffer }): Promise<PredictCsvResult>;
+  /** Predicts for every row of a new CSV or spreadsheet. */
+  predictFile(
+    runId: string,
+    file: { name: string; bytes: ArrayBuffer },
+  ): Promise<PredictFileResult>;
   /** Predicts for one row of values typed into a form. */
   predictRow(runId: string, values: Record<string, unknown>): Promise<PredictRowResult>;
   /** The script, notebook and model card for a pipeline. No trained model is needed. */

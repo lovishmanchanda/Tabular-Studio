@@ -3,6 +3,9 @@ import { expect, test, type Page } from '@playwright/test';
 const next = (page: Page) => page.getByRole('button', { name: 'Next', exact: true });
 const heading = (page: Page) => page.getByRole('heading', { level: 1 });
 
+/** Two tables with a title above each, behind an empty cover sheet. */
+const WORKBOOK = 'fixtures/data/samples.xlsx';
+
 const t0 = Date.now();
 const mark = (label: string): void =>
   console.log(`${Math.round((Date.now() - t0) / 1000)} s  ${label}`);
@@ -69,6 +72,30 @@ test('from a sample to a tested, exported model', async ({ page }) => {
     await page.getByRole('button', { name: button }).click();
     expect((await download).suggestedFilename()).toMatch(file);
   }
+
+  // new rows can come from a spreadsheet, though the model learned from a CSV
+  await page.getByLabel('New data file').setInputFiles(WORKBOOK);
+  await expect(page.getByText(/Predicted 600 rows from samples\.xlsx/)).toBeVisible();
+});
+
+test('a spreadsheet opens on its first table, and another sheet can be chosen', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'New project' }).click();
+  await page.getByText('A number').click();
+  await next(page).click();
+  await expect(heading(page)).toHaveText('Data');
+  await page.locator('input[type=file]').setInputFiles(WORKBOOK);
+  await expect(page.getByText(/600 rows · 9 columns/)).toBeVisible();
+  await expect(
+    page.getByText(/sheet “Homes” · 2 rows above the column names skipped/),
+  ).toBeVisible();
+  await page.getByLabel('Sheet').selectOption('Customers');
+  await expect(page.getByText(/400 rows · 5 columns/)).toBeVisible();
+  await page.getByLabel('Sheet').selectOption('About');
+  await expect(page.getByText("The sheet 'About' is empty")).toBeVisible();
+  await expect(page.getByText(/400 rows · 5 columns/)).toBeVisible();
 });
 
 test('several models train in one go and are ranked', async ({ page }) => {

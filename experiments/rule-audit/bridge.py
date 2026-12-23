@@ -18,9 +18,9 @@ mode, csv = sys.argv[1], sys.argv[2]
 extra = sys.argv[3] if len(sys.argv) > 3 else None
 settings_at = {"open": 3, "early": 4, "train": 4}[mode]
 settings = Path(sys.argv[settings_at]).read_text() if len(sys.argv) > settings_at else "{}"
-profile = session.open_csv(csv, settings)
+opened = json.loads(session.open_file(csv, settings))
 if mode == "open":
-    print(profile)
+    print(json.dumps(opened["profile"]))
 elif mode == "early":
     print(session.run_early(Path(extra).read_text(), "{}"))
 else:

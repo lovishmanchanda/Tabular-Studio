@@ -12,7 +12,7 @@ import {
 import { SCREENS, screenIndex } from './screens';
 import { preloadScreens, renderScreen } from './screens/index';
 import { Startup, type SampleInfo } from './screens/Startup';
-import { openFile, runSplit } from './state/actions';
+import { expectSettings, openFile, runSplit } from './state/actions';
 import { useEngine } from './state/engine';
 import { blockedReason } from './state/gates';
 import {
@@ -140,6 +140,7 @@ export function App() {
   const openRestored = (restored: ReturnType<typeof projectFromFile>): void => {
     void clearRuns();
     useProject.setState(restored.project);
+    expectSettings(restored.settings);
     useUi.setState({ completed: restored.completed, screen: restored.screen });
     setStartupMessage(null);
     setStarted(true);

@@ -54,6 +54,8 @@ export function buildEarlyPipeline(project: ProjectState): Built {
   if (s.header === false) load['header'] = user(false);
   if (s.encoding !== undefined && s.encoding !== 'utf-8') load['encoding'] = user(s.encoding);
   if (s.missingMarkers !== undefined) load['missingMarkers'] = user(s.missingMarkers);
+  if (s.sheet) load['sheet'] = user(s.sheet);
+  if (s.skipRows) load['skipRows'] = user(s.skipRows);
   add('load_csv', load);
 
   if (tidy.dropMissingTarget && target)

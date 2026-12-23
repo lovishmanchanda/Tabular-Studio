@@ -2,7 +2,7 @@
   "version": "0.1",
   "nodes": {
     "load_csv": {
-      "label": "Load CSV",
+      "label": "Load the file",
       "params": {
         "delimiter": {
           "type": "enum",
@@ -10,7 +10,8 @@
           "default": ",",
           "level": "basic",
           "label": "Separator",
-          "help": "The character that separates values in each row."
+          "help": "The character that separates values in each row.",
+          "when": { "param": "sheet", "equals": null }
         },
         "header": {
           "type": "bool",
@@ -25,7 +26,23 @@
           "default": "utf-8",
           "level": "advanced",
           "label": "Text encoding",
-          "help": "How characters are stored in the file. Change it if accents look wrong."
+          "help": "How characters are stored in the file. Change it if accents look wrong.",
+          "when": { "param": "sheet", "equals": null }
+        },
+        "sheet": {
+          "type": "string",
+          "default": null,
+          "level": "basic",
+          "label": "Sheet",
+          "help": "The sheet of a spreadsheet to read. Not used for a CSV."
+        },
+        "skipRows": {
+          "type": "int",
+          "default": null,
+          "min": 0,
+          "level": "advanced",
+          "label": "Rows to skip at the top",
+          "help": "Rows above the column names, such as a title or a note."
         },
         "missingMarkers": {
           "type": "strings",

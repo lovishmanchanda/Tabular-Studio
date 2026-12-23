@@ -27,7 +27,7 @@ def hashes_of(pipeline):
 @pytest.fixture
 def opened(housing):
     session.reset()
-    session.open_csv(housing.to_csv(index=False).encode())
+    session.open_file(housing.to_csv(index=False).encode())
     yield
     session.set_cancel_flag(None)
     session.reset()
@@ -144,7 +144,7 @@ def test_every_model_in_the_catalogue_trains_validates_and_scores(housing, algor
 
     columns = [dict(c, role="exclude" if c["name"] == "price" else "target" if c["name"] == "expensive" else c["role"]) for c in HOUSING_COLUMNS] if task == "classification" else None
     session.reset()
-    session.open_csv(housing.to_csv(index=False).encode())
+    session.open_file(housing.to_csv(index=False).encode())
     extra = {"epochs": 8, "hidden_layers": [4]} if algorithm == "mlp" else {"n_estimators": 10} if algorithm in ("random_forest", "gradient_boosting") else {}
     steps = [*STEPS[:4], ("model", {"algorithm": algorithm, **extra}), ("validate", {"method": "holdout"})]
     pipeline = make_pipeline(steps, task=task, columns=columns)

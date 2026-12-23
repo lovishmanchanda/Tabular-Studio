@@ -34,7 +34,7 @@ del X, df
 import gc; gc.collect()
 `);
 const t0 = performance.now();
-py.runPython("session.open_csv('/data.csv', '{}')");
+py.runPython("session.open_file('/data.csv', '{}')");
 const openMs = performance.now() - t0;
 const h1 = heap();
 

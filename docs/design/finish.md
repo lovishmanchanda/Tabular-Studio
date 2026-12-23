@@ -48,7 +48,7 @@ Not built: ONNX export and an HTML or PDF report (after v1), and code export for
 
 ## Predicting for new rows
 
-A new CSV is read with the same reading settings as the training file, checked for the required columns (a missing one is named), and passed through the learned steps in order. Steps that only make sense for training data (removing duplicates, filtering rows, the split) are skipped, because new rows are predicted as they come, and outlier removal only applies to training rows. The result is the rows with a prediction added, plus a probability per class for classifiers. A value of a category the model never saw becomes one extra group (or an error, if the encoder was set to refuse unseen values).
+A new CSV or spreadsheet is read with the reading settings of the training file, where they fit, checked for the required columns (a missing one is named), and passed through the learned steps in order. Steps that only make sense for training data (removing duplicates, filtering rows, the split) are skipped, because new rows are predicted as they come, and outlier removal only applies to training rows. The result is the rows with a prediction added, plus a probability per class for classifiers. A value of a category the model never saw becomes one extra group (or an error, if the encoder was set to refuse unseen values).
 
 ## Security note
 

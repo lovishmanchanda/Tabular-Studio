@@ -13,8 +13,9 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from .steps_data import load_csv
+from .steps_data import load_csv, load_params
 from .registry import resolve_params
+from .spreadsheet import settle
 
 #: Steps that clean or reshape the training data and must not touch rows to be predicted.
 TRAINING_ONLY = {"load_csv", "drop_duplicates", "filter_rows", "split"}
@@ -59,12 +60,14 @@ def prepare_new(pipeline: dict, fitted: dict[str, Any], frame: pd.DataFrame) -> 
     return frame
 
 
-def read_new_csv(pipeline: dict, source: Any) -> pd.DataFrame:
-    """Reads a new file with the same reading settings as the one the model was built from."""
+def read_new_file(pipeline: dict, source: Any) -> pd.DataFrame:
+    """Reads a new file with the reading settings of the one the model was built from, where they fit.
+
+    A model built from a spreadsheet can be given a CSV, and the other way round."""
     loader = next((n for n in pipeline["nodes"] if n["type"] == "load_csv"), {"type": "load_csv", "params": {}})
-    params = resolve_params(loader)
-    params["sampleRows"] = None
-    return load_csv(source, params)
+    given = {name: p["value"] for name, p in loader["params"].items() if name != "sampleRows"}
+    settings, _ = settle(source, given)
+    return load_csv(source, load_params(settings))
 
 
 def row_frame(pipeline: dict, values: dict[str, Any]) -> pd.DataFrame:

@@ -5,13 +5,13 @@
 [![CI](https://github.com/lovishmanchanda/tabular-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/lovishmanchanda/tabular-studio/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
-**Train and check machine learning models from a CSV file, step by step, in your browser. Your data never leaves your computer.**
+**Train and check machine learning models from a CSV or Excel file, step by step, in your browser. Your data never leaves your computer.**
 
 ### [Try it live: tabular-studio.lovishmanchanda.dev](https://tabular-studio.lovishmanchanda.dev)
 
 Open it on a computer in Chrome or Edge, pick the *Home prices* sample, and you can go from a file to a tested model in a few minutes. Nothing is uploaded: the Python engine runs inside your browser tab.
 
-Tabular Studio does what people usually do in a notebook: load a CSV, clean it, prepare the columns, train models, compare them, look at what the best one relies on, test it once on rows it has never seen, and take the model and the code away. It is a website with no account and no server behind it. Python (pandas and scikit-learn) runs inside the page, so nothing is uploaded.
+Tabular Studio does what people usually do in a notebook: load a CSV or Excel file, clean it, prepare the columns, train models, compare them, look at what the best one relies on, test it once on rows it has never seen, and take the model and the code away. It is a website with no account and no server behind it. Python (pandas and scikit-learn) runs inside the page, so nothing is uploaded.
 
 <p align="center">
   <img src="docs/images/start-dark.jpg" alt="The Tabular Studio start screen in the dark theme" width="48%">
@@ -53,6 +53,7 @@ What it does and cannot do today, with the full model list, is in **[docs/capabi
 ## What is in it
 
 - **19 models** for predicting a number or a category, from linear and logistic regression through forests, boosting (including XGBoost and LightGBM) and a neural network, to combined models (voting, stacking, bagging). Settings use the same names as the libraries.
+- **CSV and spreadsheets** (`.xlsx`, `.xlsb`, `.xls`, `.ods`): pick the sheet, and titles above the table are skipped for you.
 - **Try several models in one click**, ranked on validation rows, with a constant guess as the bar to beat.
 - **Searching for good settings:** grid, random and Bayesian search, scored by cross-validation on the training rows only.
 - **Your own Python** for the table (to oversample a rare class, say) in three modes that cannot leak test rows, with the data shown after every step and a version history you can go back to.

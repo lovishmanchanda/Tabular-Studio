@@ -57,8 +57,8 @@ def test_stand_ins_for_missing_values_are_reported():
 def test_reading_the_stand_in_as_empty_turns_the_column_into_numbers(tmp_path):
     path = tmp_path / "t.csv"
     path.write_text("charges,y\n1.5,a\n ,b\n3,c\n4,d\n")
-    before = json.loads(session.open_csv(str(path), "{}"))
-    after = json.loads(session.open_csv(str(path), json.dumps({"missingMarkers": ["", "NA", "N/A", "NaN", "null", " "]})))
+    before = json.loads(session.open_file(str(path), "{}"))["profile"]
+    after = json.loads(session.open_file(str(path), json.dumps({"missingMarkers": ["", "NA", "N/A", "NaN", "null", " "]})))["profile"]
     assert column(before, "charges")["dtype"] in ("string", "category")
     assert column(after, "charges")["dtype"] == "float" and column(after, "charges")["missing"] == 1
 
@@ -93,7 +93,7 @@ def test_empty_and_all_missing_columns_do_not_break_it():
 
 def test_session_opens_a_file_and_runs_to_the_split(housing):
     text = housing.to_csv(index=False).encode()
-    opened = json.loads(session.open_csv(text, json.dumps({"delimiter": ","})))
+    opened = json.loads(session.open_file(text, json.dumps({"delimiter": ","})))["profile"]
     assert opened["rows"] == 600
     pipeline = make_pipeline([("split", {"strategy": "stratified", "stratifyColumn": "expensive"})])
     out = json.loads(session.run_early(json.dumps(pipeline)))

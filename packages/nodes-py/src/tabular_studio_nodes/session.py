@@ -16,7 +16,7 @@ import pandas as pd
 import base64
 
 from . import steps_data
-from .apply import predictions, prepare_new, read_new_csv, row_frame
+from .apply import predictions, prepare_new, read_new_file, row_frame
 from .bundle import build_bundle, versions
 from .cache import NodeCache
 from .codegen import to_notebook, to_script
@@ -24,8 +24,8 @@ from .context import Cancelled, Ctx, Data
 from .explain import class_recall, explain, interval
 from .modelcard import data_quality, model_card
 from .profile import profile
-from .registry import resolve_params
 from .runner import run_pipeline
+from .spreadsheet import is_spreadsheet, settle  # noqa: F401 - the worker asks is_spreadsheet before it opens a file
 
 _frame: pd.DataFrame | None = None
 _cache = NodeCache()
@@ -35,16 +35,22 @@ def _dump(value: Any) -> str:
     return json.dumps(value, allow_nan=False)
 
 
-def open_csv(source: Any, settings_json: str = "{}") -> str:
-    """Read a CSV (path, text or bytes) with the given load settings and return its profile."""
+def _as_file(source: Any) -> Any:
+    return io.BytesIO(source) if isinstance(source, (bytes, bytearray)) else source
+
+
+def open_file(source: Any, settings_json: str = "{}") -> str:
+    """Read a data file (path or bytes) with the given load settings.
+
+    Returns its profile, the settings it was read with (for a spreadsheet, the sheet and the row its
+    names are on are worked out when they are not given) and the sheets it has.
+    """
     global _frame
     _cache.clear()
-    node = {"type": "load_csv", "params": {k: {"value": v} for k, v in json.loads(settings_json).items()}}
-    params = resolve_params(node)
-    if isinstance(source, (bytes, bytearray)):
-        source = io.BytesIO(source)
-    _frame = steps_data.load_csv(source, params)
-    return _dump(profile(_frame))
+    source = _as_file(source)
+    settings, sheets = settle(source, json.loads(settings_json))
+    _frame = steps_data.load_csv(source, steps_data.load_params(settings))
+    return _dump({"profile": profile(_frame), "settings": settings, "sheets": sheets})
 
 
 def profile_current(target: str | None = None) -> str:
@@ -284,12 +290,10 @@ def test_run(run_id: str, metrics_json: str = "[]", unlock_reason: str = "") -> 
     return _dump({"test": compute_metrics(held["model"], frame, names, ctx), "rows": len(frame), "interval": interval(held["model"], frame, ctx, primary), "metric": primary})
 
 
-def predict_csv(run_id: str, source: Any) -> str:
-    """Predicts for every row of a new CSV. Returns the CSV text of the rows with the answers added."""
+def predict_file(run_id: str, source: Any) -> str:
+    """Predicts for every row of a new file. Returns the rows as CSV text with the answers added."""
     held = _run(run_id)
-    if isinstance(source, (bytes, bytearray)):
-        source = io.BytesIO(source)
-    raw = read_new_csv(held["pipeline"], source)
+    raw = read_new_file(held["pipeline"], _as_file(source))
     prepared = prepare_new(held["pipeline"], held["fitted"], raw)
     answers = predictions(held["model"], prepared)
     result = pd.concat([raw.reset_index(drop=True), answers.reset_index(drop=True)], axis=1)

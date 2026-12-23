@@ -1,3 +1,4 @@
+import type { LoadSettings } from '@tabular-studio/engine-client';
 import { MODELS } from '../pipeline/models';
 import { SCREENS, type ScreenId } from '../screens';
 import {
@@ -8,7 +9,7 @@ import {
 } from '../state/project';
 
 /**
- * The project file: the choices made so far, without the data. Open it, add the same CSV file
+ * The project file: the choices made so far, without the data. Open it, add the same data file
  * again, and the choices are back. It is plain JSON, so it can be shared or kept in version control.
  */
 export interface ProjectFile {
@@ -28,7 +29,7 @@ export interface ProjectFile {
     | 'model'
     | 'validation'
   > & {
-    dataset: { name: string; settings: NonNullable<ProjectState['dataset']>['settings'] } | null;
+    dataset: { name: string; settings: LoadSettings } | null;
   };
 }
 
@@ -150,11 +151,12 @@ export function parseProjectFile(text: string): ParsedProjectFile {
   return { ok: true, file: raw as unknown as ProjectFile };
 }
 
-/** The state a project file describes: choices restored, data not yet added. */
+/** What a project file describes: choices restored, data not yet added, and how to read it. */
 export function projectFromFile(file: ProjectFile): {
   project: ProjectState;
   completed: ScreenId[];
   screen: ScreenId;
+  settings: LoadSettings;
 } {
   const base = initialProject();
   const p = file.project;
@@ -176,7 +178,8 @@ export function projectFromFile(file: ProjectFile): {
   // The project screen is done when a goal was chosen; the data must be added again.
   const completed: ScreenId[] = p.goal ? ['project'] : [];
   const screen = SCREENS.find((s) => s.id === (p.goal ? 'data' : 'project'))?.id ?? 'project';
-  return { project, completed, screen };
+  const settings = isObject(p.dataset?.settings) ? p.dataset.settings : {};
+  return { project, completed, screen, settings };
 }
 
 export function downloadName(name: string): string {

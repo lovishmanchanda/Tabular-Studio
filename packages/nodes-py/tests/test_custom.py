@@ -145,7 +145,7 @@ def look(housing, steps, node, part="train", classification=True):
 
     pipeline = make_pipeline(list(steps), task="classification" if classification else "regression", columns=CLASSIFY if classification else None)
     session.reset()
-    session.open_csv(housing.to_csv(index=False).encode())
+    session.open_file(housing.to_csv(index=False).encode())
     try:
         return json.loads(session.table_after(json.dumps(pipeline), "{}", node, part, 5))
     finally:

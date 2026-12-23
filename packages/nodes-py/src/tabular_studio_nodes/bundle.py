@@ -1,5 +1,5 @@
 """The model bundle: a zip with the trained model, the preparation it needs, and a command that
-predicts for a new CSV. It runs anywhere Python with the listed libraries runs. Nothing is uploaded."""
+predicts for a new file. It runs anywhere Python with the listed libraries runs. Nothing is uploaded."""
 
 from __future__ import annotations
 
@@ -14,14 +14,14 @@ from typing import Any
 from .apply import prepared_nodes, required_columns
 from .registry import _registry_path
 
-LIBRARIES = ("numpy", "pandas", "scikit-learn", "scipy", "xgboost", "lightgbm", "pyarrow")
+LIBRARIES = ("numpy", "pandas", "scikit-learn", "scipy", "xgboost", "lightgbm", "pyarrow", "python-calamine")
 
 PREDICT = '''"""Predicts with the model in this folder.
 
     python predict.py new_data.csv predictions.csv
 
-The new file needs the same columns as the training file (see columns.txt). The predictions file
-holds your rows with the prediction added. The model is stored as a Python pickle: only open
+The new file, a CSV or a spreadsheet, needs the same columns as the training file (see
+columns.txt). The predictions file holds your rows with the prediction added. The model is stored as a Python pickle: only open
 bundles from people you trust.
 """
 
@@ -34,7 +34,7 @@ sys.path.insert(0, here)
 os.environ.setdefault("TABULAR_STUDIO_REGISTRY", os.path.join(here, "registry.json"))
 
 import pandas as pd  # noqa: E402
-from tabular_studio_nodes.apply import predictions, prepare_new, read_new_csv  # noqa: E402
+from tabular_studio_nodes.apply import predictions, prepare_new, read_new_file  # noqa: E402
 
 if len(sys.argv) != 3:
     raise SystemExit("Usage: python predict.py new_data.csv predictions.csv")
@@ -42,7 +42,7 @@ if len(sys.argv) != 3:
 with open(os.path.join(here, "model.pkl"), "rb") as handle:
     bundle = pickle.load(handle)
 
-raw = read_new_csv(bundle["pipeline"], sys.argv[1])
+raw = read_new_file(bundle["pipeline"], sys.argv[1])
 prepared = prepare_new(bundle["pipeline"], bundle["fitted"], raw)
 result = pd.concat([raw.reset_index(drop=True), predictions(bundle["model"], prepared).reset_index(drop=True)], axis=1)
 result.to_csv(sys.argv[2], index=False)
@@ -76,8 +76,8 @@ Then predict for a new file:
 
     python predict.py new_data.csv predictions.csv
 
-`columns.txt` lists the columns the new file must have. `MODEL_CARD.md` says what the model learned
-from and where to be careful. `model.pkl` is a Python pickle: only open bundles from people you trust.
+The new file can also be a spreadsheet (`pip install python-calamine`). `columns.txt` lists the
+columns it must have. `MODEL_CARD.md` says what the model learned from and where to be careful. `model.pkl` is a Python pickle: only open bundles from people you trust.
 
 Made with Python {found.get('python', '')}.
 """

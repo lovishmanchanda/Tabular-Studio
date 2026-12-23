@@ -42,7 +42,7 @@ def hashes_of(pipeline):
 def record(name, task, model):
     session.reset()
     frame = pd.read_csv(ROOT / "fixtures/data/housing_small.csv")
-    session.open_csv(frame.to_csv(index=False).encode())
+    session.open_file(frame.to_csv(index=False).encode())
     steps = [("split", {"strategy": "stratified"}) if task == "classification" else PREP[0], *PREP[1:], ("model", model), ("validate", {"method": "holdout"})]
     pipeline = make_pipeline(steps, task=task, columns=CLASSIFICATION if task == "classification" else None)
     events: list[dict] = []

@@ -4,7 +4,7 @@ A plain description of the tool as it is today: the workflow, the features, the 
 
 ## In one paragraph
 
-Tabular Studio is a website that runs in your browser. You add a CSV file, say what you want to predict, clean and prepare the columns, train models, compare them, look at what the best one relies on, test it once on rows it never saw, and take the model and the code away. Python (pandas and scikit-learn) runs inside the page, so **your data never leaves your computer** and nothing is uploaded. Suggestions for the next step come from explicit rules that show their evidence; you can apply, preview, undo or dismiss each one.
+Tabular Studio is a website that runs in your browser. You add a CSV or Excel file, say what you want to predict, clean and prepare the columns, train models, compare them, look at what the best one relies on, test it once on rows it never saw, and take the model and the code away. Python (pandas and scikit-learn) runs inside the page, so **your data never leaves your computer** and nothing is uploaded. Suggestions for the next step come from explicit rules that show their evidence; you can apply, preview, undo or dismiss each one.
 
 ## The workflow
 
@@ -13,7 +13,7 @@ Fourteen screens, in order. Each one unlocks when the one before it is done, and
 | # | Screen | What you do | What it gives you |
 |---|---|---|---|
 | 1 | Project | Name the project, say whether you want to predict a number, predict a category, or find groups | the kind of problem, which sets the default score and the models offered |
-| 2 | Data | Drop in a CSV, or open a sample | a profile of every column: type, empty cells, distinct values, extremes |
+| 2 | Data | Drop in a CSV or Excel file, or open a sample | a profile of every column: type, empty cells, distinct values, extremes |
 | 3 | Target | Choose the column to predict, and which columns to leave out | roles for every column; id-like columns are left out for you |
 | 4 | Tidy | Remove duplicate rows, rows with no target, unwanted columns | a cleaner table, before anything is learned from it |
 | 5 | Split | Divide the rows into training, validation and test | three parts, kept apart; random, class-balanced, by group or by time |
@@ -30,9 +30,10 @@ Fourteen screens, in order. Each one unlocks when the one before it is done, and
 ## Features
 
 **Data in**
+- Spreadsheets: Excel (`.xlsx`, `.xlsm`, `.xlsb`, `.xls`) and OpenDocument (`.ods`). The first sheet that is not empty is opened, and another can be chosen. A title or note above the column names is found and skipped (the number of rows can be changed in Expert mode), and completely blank rows and columns are dropped. A sheet is read as the CSV it would make, so everything after it works the same: formulas give their saved results, cells with an error count as empty, and a code such as `007` is read as the number 7. A file with a password cannot be opened.
 - CSV files with a header line; separator, encoding and missing-value markers can be changed (Expert mode), and a wrong separator is detected and offered as a fix.
 - A sample dataset of home prices, set up two ways: predict the price, or predict whether a home is expensive. A customers file for grouping is listed only on the Data screen, since grouping is not built yet.
-- Projects are autosaved in the browser. "Save project file" writes the choices (no data) as JSON, so a project can be reopened with the same CSV.
+- Projects are autosaved in the browser. "Save project file" writes the choices (no data) as JSON, so a project can be reopened with the same data. The sheet, the separator and the other reading settings come back with it.
 
 **Leakage protection**
 - Anything that learns from data (fill values, categories, scaling, bin edges, column selection) learns from the training rows only. The pipeline checker refuses a step that learns before the split.
@@ -90,7 +91,7 @@ There is also a **constant guess** (`DummyClassifier`, `DummyRegressor`), which 
 **Explain, test and export**
 - Explain: permutation importance, confusion matrix with per-class precision and recall (categories), predicted against actual with error sizes (numbers), the ten worst rows, a what-if form.
 - Final test: scores with a 95% range from resampling the test rows, next to validation scores, with a plain sentence on the gap.
-- Export: a model bundle (zip with the model, the preparation, a predict command, the model card, pinned library versions), a plain pandas and scikit-learn Python script that redoes every step and gives the same scores, a Jupyter notebook of the same code, and a model card. Predict for a new CSV or one typed row, on your computer.
+- Export: a model bundle (zip with the model, the preparation, a predict command, the model card, pinned library versions), a plain pandas and scikit-learn Python script that redoes every step and gives the same scores, a Jupyter notebook of the same code, and a model card. Predict for a new CSV or spreadsheet, or one typed row, on your computer.
 - Expert mode: copy the pipeline JSON, and check that the run reproduces (the model is trained again and the scores compared).
 
 **Your own code, and the data window**
@@ -115,7 +116,7 @@ There is also a **constant guess** (`DummyClassifier`, `DummyRegressor`), which 
 | **Images, text, audio, convolutional or transformer networks** | would need a second engine; the pipeline format allows it |
 | **Models not in the list**: for example CatBoost (not available in the browser engine), Gaussian processes, discriminant analysis, ordinal and multi-label models | none is built in. They are small additions (see below), but each needs a Model card, presets, a guard and tests |
 | **More than one target column**, joining several tables | one table, one target |
-| **Other file types** (Excel, Parquet, JSON, a database) | CSV only |
+| **Other file types** (Parquet, JSON, a database) | CSV and spreadsheets only |
 | **A built-in SMOTE step** | the imbalanced-learn library is not in the browser engine. A SMOTE-style template for your own code is included, and class weights are suggested where a model has them |
 | **Very large files**: loading and profiling 1 million rows by 50 columns worked, but nothing larger was tried, and training time and memory are estimated, not measured on big files | an optional local companion (speed, GPU, big files) is designed, not built |
 | **GPU** | only through the companion |

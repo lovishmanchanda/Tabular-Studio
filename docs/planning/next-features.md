@@ -1,13 +1,13 @@
 # Tabular Studio: the next ten features
 
-The plan for what is built after the first release of the site. Companion to [roadmap.md](roadmap.md) (what has been built) and [backlog.md](backlog.md) (every known limit). Status: **started, feature 1 is built**.
+The plan for what is built after the first release of the site. Companion to [roadmap.md](roadmap.md) (what has been built) and [backlog.md](backlog.md) (every known limit). Status: **started, features 1 and 2 are built**.
 
 ## The order
 
 | # | Feature | Size | Needs |
 |---|---|---|---|
 | 1 | Train several models in one click (**built**) | medium | nothing |
-| 2 | Excel files | small | nothing |
+| 2 | Excel files (**built**) | small | nothing |
 | 3 | A guided first project, with more samples | medium | nothing |
 | 4 | Why this prediction? | medium | nothing |
 | 5 | An adjustable cut-off for yes/no models | medium | nothing |
@@ -48,14 +48,17 @@ Each feature gets its own branch and pull request (6 and 9 get more than one if 
 
 ## 2. Excel files
 
-**What the user sees.** The Data screen and "Predict for new rows" accept `.xlsx`, `.xls` and `.ods`. A file with several sheets asks which one to use.
+**Built.** The Data screen and "Predict for new rows" take `.xlsx`, `.xlsm`, `.xlsb`, `.xls` and `.ods` files. The first sheet that is not empty is opened, and a file with several sheets lets the person choose.
 
-**How.**
-- The browser engine's package list includes `python-calamine`, which pandas can use to read these files. It is loaded only when a spreadsheet is opened, so the first load stays the same size.
-- The loading step gains a file type and a sheet name. The exported script, the bundle and the saved project use them too.
-- Common spreadsheet problems get a plain message: a title above the header, merged cells, an empty sheet, a password.
+- A sheet is turned into the text its CSV copy would hold, and the existing loader reads that (`spreadsheet.py`). So a sheet and its CSV give the same table, and no later step had to change. Tests compare the profile, the scores, the predictions and the exported script.
+- The kind of file is told from its content, not its name.
+- The column names are found under a title or a note, and blank rows and columns are dropped.
+- The reader (`python-calamine`, under 1 MB) is downloaded only when a spreadsheet is opened.
+- A model built from a CSV can predict for a spreadsheet, and the other way round.
 
-**Watch for.** Dates and numbers stored as text. JSON and Parquet are left for later.
+**Found on the way, and fixed.** Opening a project file and adding its data again reset the column roles, the tidying and the split. They are now kept when the columns are the same, and the file is read with the saved settings.
+
+**Known limits.** Merged cells keep their value in the first cell only. Text that looks like a number is read as one, as in a CSV. JSON and Parquet are left for later.
 
 ## 3. A guided first project, with more samples
 
