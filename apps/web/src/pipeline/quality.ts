@@ -74,7 +74,7 @@ export function qualityOf(
     notes.push({
       key: 'constant',
       level: 'note',
-      text: `${list(constant)} never change${constant.length === 1 ? 's' : ''}, so tell the model nothing.`,
+      text: `${list(constant)} never change${constant.length === 1 ? 's, so it tells' : ', so they tell'} the model nothing.`,
     });
   const asText = profile.columns.filter((c) => c.numberLike).map((c) => c.name);
   if (asText.length > 0)
@@ -88,7 +88,7 @@ export function qualityOf(
     notes.push({
       key: 'stand-ins',
       level: 'warn',
-      text: `${list(standIns)} hold a sign such as ? or - that probably means “missing”.`,
+      text: `${list(standIns)} hold${standIns.length === 1 ? 's' : ''} a sign such as ? or - that probably means “missing”.`,
     });
   if (profile.rows < 500)
     notes.push({

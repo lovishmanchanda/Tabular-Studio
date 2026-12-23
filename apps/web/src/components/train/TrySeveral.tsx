@@ -1,20 +1,23 @@
-import { SCALE_COLUMNS, needsScaling } from '@tabular-studio/rules';
+import { SCALE_COLUMNS } from '@tabular-studio/rules';
 import { useMemo, useState } from 'react';
-import { FIRST_TRIES, modelFor, modelsFor, type ModelInfo } from '../../pipeline/models';
+import {
+  FIRST_TRIES,
+  lacksScaling,
+  modelFor,
+  modelsFor,
+  type ModelInfo,
+} from '../../pipeline/models';
 import { names } from '../../screens/shared';
 import { useProject } from '../../state/project';
 import { applyPatchAs } from '../../state/suggestions';
 import { useUi } from '../../state/ui';
 import { duration, guardFor, type Guard } from '../../training/guard';
-import { trainSeveral, useSeveral } from '../../training/several';
-import { useTraining } from '../../training/store';
+import { trainSeveral, useTrainingBusy } from '../../training/several';
 import { Notice } from '../ui';
 
 interface Option {
   info: ModelInfo;
   guard: Guard;
-  /** It leans on the columns with the biggest numbers, and nothing scales them yet. */
-  unscaled: boolean;
 }
 
 /** Below this many seconds a model's own time is not worth a line. */
@@ -26,25 +29,19 @@ const OVERHEAD_SECONDS = 1;
 export function TrySeveral() {
   const project = useProject();
   const { goTo, markDone } = useUi();
-  const busy = useTraining((t) => t.running) || useSeveral((s) => s.running);
+  const busy = useTrainingBusy();
   const [ticked, setTicked] = useState(FIRST_TRIES);
   const options = useMemo(
     () =>
-      modelsFor(project.goal).map((info): Option => {
-        const model = modelFor(project, info.id);
-        return {
-          info,
-          guard: guardFor({ ...project, model }),
-          unscaled:
-            !project.prepare.some((s) => s.type === 'scale') &&
-            needsScaling(info.id, (n) => model.params[n]?.value, project.goal === 'category'),
-        };
-      }),
+      modelsFor(project.goal).map((info): Option => ({
+        info,
+        guard: guardFor({ ...project, model: modelFor(project, info.id) }),
+      })),
     [project],
   );
   const chosen = options.filter((o) => ticked.includes(o.info.id) && !o.guard.blocking);
   const seconds = chosen.reduce((sum, o) => sum + o.guard.seconds + OVERHEAD_SECONDS, 0);
-  const unscaled = chosen.filter((o) => o.unscaled).map((o) => o.info);
+  const unscaled = chosen.map((o) => o.info).filter((info) => lacksScaling(project, info.id));
 
   const start = (): void => {
     void trainSeveral(chosen.map((o) => o.info.id));
@@ -96,6 +93,7 @@ export function TrySeveral() {
           much. This makes the score unfairly low for: {names(unscaled)}.{' '}
           <button
             type="button"
+            data-guide-for="scale"
             onClick={() => void applyPatchAs(SCALE_COLUMNS.label, SCALE_COLUMNS.patch)}
           >
             {SCALE_COLUMNS.label}
@@ -106,6 +104,7 @@ export function TrySeveral() {
         <button
           type="button"
           className="primary"
+          data-guide-for="several"
           disabled={busy || chosen.length === 0}
           onClick={start}
         >

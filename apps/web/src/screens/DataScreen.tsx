@@ -59,7 +59,12 @@ export function DataScreen({
           onDrop={onDrop}
         >
           <p>Drop a CSV or Excel file here</p>
-          <button type="button" disabled={!ready || busy} onClick={() => input.current?.click()}>
+          <button
+            type="button"
+            data-guide-for="file"
+            disabled={!ready || busy}
+            onClick={() => input.current?.click()}
+          >
             Choose a file
           </button>
           <input

@@ -1,5 +1,6 @@
 import type { Param } from '@tabular-studio/schema';
 import type { ModelChoice, Goal, ProjectState } from '../state/project';
+import { needsScaling } from '@tabular-studio/rules';
 import { TASK_OF_GOAL } from './guess';
 
 export type Preset = 'fast' | 'balanced' | 'accurate';
@@ -393,3 +394,12 @@ export function choose(algorithm: string, preset: Preset | null = 'balanced'): M
 /** This model as the project would train it: with the person's own settings if it is the one they chose. */
 export const modelFor = (project: ProjectState, algorithm: string): ModelChoice =>
   project.model?.algorithm === algorithm ? project.model : choose(algorithm);
+
+/** Whether this model leans on the columns with the biggest numbers, and nothing scales them yet. */
+export const lacksScaling = (project: ProjectState, algorithm: string): boolean =>
+  !project.prepare.some((s) => s.type === 'scale') &&
+  needsScaling(
+    algorithm,
+    (name) => modelFor(project, algorithm).params[name]?.value,
+    project.goal === 'category',
+  );

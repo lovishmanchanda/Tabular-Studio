@@ -419,6 +419,49 @@ input[type='number'] {
   font-size: 13px;
   margin-bottom: var(--space-4);
 }
+.guide {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-4);
+  background: var(--surface-1);
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--chart-3);
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.guide p:not(:first-child) {
+  grid-column: 1 / -1;
+}
+.guide button {
+  grid-column: 2;
+  grid-row: 1;
+  min-height: 0;
+  padding: 0;
+}
+@media (max-width: 700px) {
+  .guide {
+    position: static;
+  }
+}
+/* The one control the guide points at. The names are the marks in state/guide.ts. */
+.shell[data-guide='next'] [data-guide-for='next'],
+.shell[data-guide='file'] [data-guide-for='file'],
+.shell[data-guide='suggestion'] [data-guide-for='suggestion'],
+.shell[data-guide='tidy'] [data-guide-for='tidy'],
+.shell[data-guide='fills'] [data-guide-for='fills'],
+.shell[data-guide='encode'] [data-guide-for='encode'],
+.shell[data-guide='scale'] [data-guide-for='scale'],
+.shell[data-guide='several'] [data-guide-for='several'],
+.shell[data-guide='train'] [data-guide-for='train'],
+.shell[data-guide='choose'] [data-guide-for='choose'],
+.shell[data-guide='test'] [data-guide-for='test'] {
+  outline: 3px solid var(--chart-3);
+  outline-offset: 3px;
+}
 .main-head {
   display: flex;
   align-items: center;

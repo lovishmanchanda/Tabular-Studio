@@ -212,8 +212,7 @@ export function ExportScreen() {
         )}
         {preparing === run.runId && (
           <p className="muted" role="status">
-            Training the model again from its saved settings (it was cleared when the page was
-            reloaded)…
+            Training the model again from its saved settings (only the newest few stay in memory)…
           </p>
         )}
       </section>

@@ -143,6 +143,7 @@ export function FeaturesScreen() {
         {open.length > 0 && (
           <button
             type="button"
+            data-guide-for="encode"
             disabled={running}
             onClick={() => void applyAllFirst('Use the suggested choices', open)}
           >

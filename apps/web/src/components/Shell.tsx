@@ -2,11 +2,13 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { SCREENS, screenDef } from '../screens';
 import { useEngine } from '../state/engine';
 import { nearlyFull, useStorageUse } from '../state/meter';
+import { useGuide } from '../state/guide';
 import { useTabs } from '../state/tabs';
 import { useUi } from '../state/ui';
 import { DOCK_MIN, useDock } from '../state/dock';
 import { CodeWindow } from './CodeWindow';
 import { DataWindow } from './DataWindow';
+import { Guide } from './Guide';
 import { Help } from './Help';
 import { PhoneNotice } from './PhoneNotice';
 import { Stepper } from './Stepper';
@@ -69,6 +71,7 @@ export function Shell({
   const [panelOpen, setPanelOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const def = screenDef(screen);
+  const guide = useGuide();
   const notice = useEngine((s) => s.notice);
   const enginePhase = useEngine((s) => s.phase);
   const engineError = useEngine((s) => s.error);
@@ -87,6 +90,7 @@ export function Shell({
   return (
     <div
       className={`shell${showDock ? ' dock-open' : ''}`}
+      data-guide={guide?.mark}
       style={showDock ? ({ '--dock-height': `${dockHeight}px` } as React.CSSProperties) : undefined}
     >
       <a className="skip-link" href="#main">
@@ -138,9 +142,13 @@ export function Shell({
             )}
           </div>
         )}
-        <div className="banner" role="note">
-          {nextStep}
-        </div>
+        {guide ? (
+          <Guide {...guide} />
+        ) : (
+          <div className="banner" role="note">
+            {nextStep}
+          </div>
+        )}
         <div className="main-head">
           <h1 ref={heading} tabIndex={-1}>
             {def.title}
@@ -175,6 +183,7 @@ export function Shell({
               <button
                 type="button"
                 className="primary"
+                data-guide-for="next"
                 onClick={onNext}
                 aria-disabled={Boolean(blocked) || Boolean(busy)}
               >

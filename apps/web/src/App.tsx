@@ -57,7 +57,7 @@ export function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [startupMessage, setStartupMessage] = useState<string | null>(null);
-  const { screen, markDone, next, goTo } = useUi();
+  const { screen, markDone, next, goTo, setGuide } = useUi();
   const project = useProject();
   const enginePhase = useEngine((s) => s.phase);
   const saveStatus = useSave((s) => s.status);
@@ -115,13 +115,15 @@ export function App() {
       ...(jump ? { name: sample.name } : {}),
     });
     if (jump) {
-      markDone('project');
-      markDone('data');
-      goTo('target');
+      const screen = sample.opensOn ?? 'target';
+      SCREENS.slice(0, screenIndex(screen)).forEach((s) => markDone(s.id));
+      goTo(screen);
     }
   };
 
-  const startFresh = (): void => {
+  const startFresh = (guide = false): void => {
+    setStartupMessage(null);
+    setGuide(guide);
     void clearRuns();
     useProject.setState(initialProject());
     useUi.setState({ completed: [], screen: 'project' });
@@ -183,12 +185,8 @@ export function App() {
             setSaved(null);
             startFresh();
           }}
-          onSample={(s) => {
-            setStartupMessage(null);
-            void clearRuns();
-            useProject.setState(initialProject());
-            useUi.setState({ completed: [], screen: 'project' });
-            setStarted(true);
+          onSample={(s, guide) => {
+            startFresh(guide);
             void loadSample(s, true).catch((e: unknown) =>
               setError(e instanceof Error ? e.message : 'The sample could not be opened.'),
             );
