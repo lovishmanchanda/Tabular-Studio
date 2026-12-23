@@ -1041,6 +1041,12 @@
     }
   },
   "algorithms": {
+    "dummy": {
+      "label": "Constant guess",
+      "tasks": ["regression", "classification"],
+      "params": {},
+      "official": "sklearn.dummy.DummyClassifier / DummyRegressor"
+    },
     "linear_regression": {
       "label": "Linear regression",
       "tasks": ["regression"],

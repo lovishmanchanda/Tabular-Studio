@@ -1,6 +1,6 @@
 import type { RunError, Scores, TrainOutcome, TrainingEvent } from '@tabular-studio/engine-client';
 import { nodeSpec, paramSpecs } from '@tabular-studio/registry';
-import type { RunSummary } from '@tabular-studio/rules';
+import { BASELINES, type RunSummary } from '@tabular-studio/rules';
 import { effectiveParams, type TabularStudioPipeline } from '@tabular-studio/schema';
 import { DROPPABLE } from '../training/events';
 import { isBetter, metricInfo } from './metrics';
@@ -123,6 +123,15 @@ export function finishedRecord(
   };
 }
 
+/** The hash of the prepared data the model step receives: equal hashes mean the same rows and columns. */
+export function inputHash(
+  pipeline: TabularStudioPipeline,
+  hashes: Record<string, string>,
+): string | undefined {
+  const model = pipeline.nodes.find((n) => n.type === 'model');
+  return hashes[model?.inputs?.[0] ?? ''];
+}
+
 export const validationScore = (r: RunRecord): number | null =>
   r.metrics.validation?.[r.primaryMetric] ?? null;
 export const trainScore = (r: RunRecord): number | null =>
@@ -144,7 +153,7 @@ export function rankRuns(runs: readonly RunRecord[], metric: string): RunRecord[
 }
 
 /** What the rules need to know about a run. */
-export function summaryOf(r: RunRecord, baselineAlgorithms: readonly string[]): RunSummary {
+export function summaryOf(r: RunRecord): RunSummary {
   const fit = r.fit ?? {};
   const train = (fit['trainLoss'] as number[] | undefined) ?? undefined;
   const val = (fit['valLoss'] as number[] | undefined) ?? undefined;
@@ -157,7 +166,7 @@ export function summaryOf(r: RunRecord, baselineAlgorithms: readonly string[]): 
     trainScore: trainScore(r),
     validationScore: validationScore(r),
     settings: {},
-    baseline: baselineAlgorithms.includes(r.algorithm),
+    baseline: BASELINES.includes(r.algorithm),
     status: r.status === 'failed' ? 'failed' : 'succeeded',
     ...(r.error ? { errorCode: r.error.code } : {}),
     ...(typeof fit['stopped'] === 'string' ? { stopped: fit['stopped'] } : {}),

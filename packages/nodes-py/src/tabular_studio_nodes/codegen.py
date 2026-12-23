@@ -63,6 +63,7 @@ def take_parts(frame, order, ratios):
 '''
 
 MODEL_IMPORTS = {
+    "dummy": "from sklearn.dummy import DummyClassifier, DummyRegressor",
     "linear_regression": "from sklearn.linear_model import LinearRegression",
     "ridge": "from sklearn.linear_model import Ridge",
     "lasso": "from sklearn.linear_model import Lasso",
@@ -461,6 +462,8 @@ class Writer:
             self.imports.add("from sklearn.linear_model import LogisticRegression, Ridge")
             final = "LogisticRegression(max_iter=1000)" if clf else "Ridge()"
             return f"{pick('StackingClassifier', 'StackingRegressor')}(estimators={listed}, final_estimator={final}, cv={lit(p['cv'])}, passthrough={lit(p['passthrough'])}, n_jobs=1)"
+        if algorithm == "dummy":
+            return call(pick("DummyClassifier", "DummyRegressor"))
         if algorithm == "linear_regression":
             return call("LinearRegression", fit_intercept=p["fit_intercept"], positive=p["positive"])
         if algorithm == "ridge":

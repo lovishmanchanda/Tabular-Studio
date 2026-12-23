@@ -2,16 +2,9 @@ import { isActive, paramSpecs } from '@tabular-studio/registry';
 import { useState } from 'react';
 import { ParamEditor } from '../components/ParamEditor';
 import { SettingsSearch } from '../components/SettingsSearch';
+import { TrySeveral } from '../components/train/TrySeveral';
 import { Notice } from '../components/ui';
-import {
-  FAMILIES,
-  MODELS,
-  asParams,
-  choose,
-  modelInfo,
-  modelsFor,
-  type Preset,
-} from '../pipeline/models';
+import { FAMILIES, asParams, choose, modelInfo, modelsFor, type Preset } from '../pipeline/models';
 import { useProject, type ModelChoice } from '../state/project';
 import { recordEdit } from '../state/suggestions';
 import { useUi } from '../state/ui';
@@ -109,9 +102,7 @@ export function ModelScreen() {
           )}
         </div>
         {shown.length === 0 ? (
-          <p className="muted">
-            This model has no settings to choose. It fits the best straight line it can.
-          </p>
+          <p className="muted">This model has no settings to choose.</p>
         ) : (
           <div className="param-grid">
             {shown.map(([name, spec]) => {
@@ -165,6 +156,7 @@ export function ModelScreen() {
         Start with a simple model: it sets the bar the others have to beat. You can train as many as
         you like and compare them on the next screens.
       </p>
+      <TrySeveral />
       <div role="radiogroup" aria-label="Model" className="stack">
         {FAMILIES.map((family) => {
           const members = options.filter((m) => family.ids.includes(m.id));
@@ -207,7 +199,9 @@ export function ModelScreen() {
                         Library: <code>{m.official}</code>
                       </span>
                       <span className="muted small">Suits: {m.suits}</span>
-                      <span className="muted small">You will see: {m.watch}</span>
+                      <span className="muted small">
+                        You will see: {m.watch ?? 'the scores at the end. It trains in one step.'}
+                      </span>
                     </button>
                   );
                 })}
@@ -241,8 +235,7 @@ export function ModelScreen() {
         />
       )}
       <p className="muted small">
-        {MODELS.length} models are available. Grouping rows (clustering) and time series arrive in a
-        later version.
+        Grouping rows (clustering) and time series arrive in a later version.
       </p>
     </div>
   );

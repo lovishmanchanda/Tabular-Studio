@@ -24,12 +24,12 @@ export function runIsCurrent(
 
 /** The newest run of each model step that is still current. */
 function currentRuns(ctx: RuleContext): { run: RunSummary; node: PipelineNode }[] {
-  const latest = new Map<string, RunSummary>();
-  for (const run of ctx.runs) latest.set(run.modelNode, run);
-  return [...latest.values()].flatMap((run) => {
+  const newest = new Map<string, { run: RunSummary; node: PipelineNode }>();
+  for (const run of ctx.runs) {
     const node = runIsCurrent(run, ctx.pipeline, ctx.hashes);
-    return node ? [{ run, node }] : [];
-  });
+    if (node) newest.set(run.modelNode, { run, node });
+  }
+  return [...newest.values()];
 }
 
 /** The value of a model setting now: the one the user set, or the registry default. */

@@ -7,7 +7,7 @@ import { restoreCache } from '../state/cache';
 import { getEngine } from '../state/engine';
 import { useProject } from '../state/project';
 import { getDataKey } from '../state/run';
-import { estimateSeconds, type GuardSettings } from './guard';
+import { estimateSeconds, guardSettings, type GuardSettings } from './guard';
 
 /** The ranges the registry suggests for a model's settings (those marked for tuning). */
 export function defaultSpace(
@@ -40,17 +40,7 @@ export function settingsFromSpace(
     const [lo, hi] = s.range as [number, number];
     return s.scale === 'log' && lo > 0 ? Math.sqrt(lo * hi) : (lo + hi) / 2;
   };
-  const out: GuardSettings = {};
-  const rounds = middle('n_estimators') ?? middle('max_iter');
-  if (rounds !== undefined) {
-    if (algorithm === 'random_forest' || algorithm === 'extra_trees') out.trees = rounds;
-    else out.rounds = rounds;
-  }
-  const epochs = middle('epochs') ?? middle('max_iter');
-  if (epochs !== undefined && algorithm === 'mlp') out.epochs = epochs;
-  const depth = middle('max_depth');
-  if (depth !== undefined) out.depth = depth;
-  return out;
+  return guardSettings(algorithm, middle);
 }
 
 /**

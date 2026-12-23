@@ -1,21 +1,10 @@
-import type { ColumnProfile } from '@tabular-studio/engine-client';
 import { paramSpecs } from '@tabular-studio/registry';
 import { validatePipeline } from '@tabular-studio/schema';
 import { describe, expect, it } from 'vitest';
 import { buildTrainingPipeline } from '../src/pipeline/build';
 import { FAMILIES, MODELS, choose, modelsFor, type Preset } from '../src/pipeline/models';
 import { initialProject, type ProjectState } from '../src/state/project';
-
-const col = (name: string): ColumnProfile => ({
-  name,
-  dtype: 'float',
-  missing: 0,
-  missingPct: 0,
-  unique: 100,
-  uniquePct: 0.1,
-  constant: false,
-  idLike: false,
-});
+import { col } from './helpers';
 
 function project(goal: 'number' | 'category', model: ProjectState['model']): ProjectState {
   return {

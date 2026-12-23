@@ -1,5 +1,6 @@
 import type { Param } from '@tabular-studio/schema';
-import type { ModelChoice, Goal } from '../state/project';
+import type { ModelChoice, Goal, ProjectState } from '../state/project';
+import { TASK_OF_GOAL } from './guess';
 
 export type Preset = 'fast' | 'balanced' | 'accurate';
 
@@ -12,8 +13,8 @@ export interface ModelInfo {
   strength: string;
   /** One line on the data size and shape it suits. */
   suits: string;
-  /** What the Train screen can show while it learns. */
-  watch: string;
+  /** What the Train screen shows while it learns, or null when it trains in one step. */
+  watch: string | null;
   /** A simple first model to measure the others against. */
   baseline: boolean;
   tasks: readonly ('regression' | 'classification')[];
@@ -28,6 +29,17 @@ const same = (v: Record<string, Param['value']>): ModelInfo['presets'] => ({
 
 /** The models in the first release. Each preset fills in a handful of settings. */
 export const MODELS: ModelInfo[] = [
+  {
+    id: 'dummy',
+    official: 'DummyClassifier / DummyRegressor',
+    name: 'Constant guess',
+    strength: 'Gives every row the same answer: the average, or the most common class.',
+    suits: 'Any size. Not a real model: it shows the score that takes no learning at all.',
+    watch: null,
+    baseline: false,
+    tasks: ['regression', 'classification'],
+    presets: same({}),
+  },
   {
     id: 'linear_regression',
     official: 'LinearRegression',
@@ -113,7 +125,7 @@ export const MODELS: ModelInfo[] = [
     strength:
       'Predicts from the most similar rows it has seen. Nothing to learn, so nothing to tune much.',
     suits: 'Up to tens of thousands of rows, on scaled columns. Slow to predict on big files.',
-    watch: 'Nothing live: it only stores the rows. The scores come at the end.',
+    watch: null,
     baseline: false,
     tasks: ['regression', 'classification'],
     presets: {
@@ -128,7 +140,7 @@ export const MODELS: ModelInfo[] = [
     name: 'Support vector machine',
     strength: 'Finds the boundary with the widest margin. The rbf kernel can curve it.',
     suits: 'Up to about 50,000 rows, on scaled columns. Time grows with the square of the rows.',
-    watch: 'Nothing live: it trains in one step. The scores come at the end.',
+    watch: null,
     baseline: false,
     tasks: ['regression', 'classification'],
     presets: {
@@ -143,7 +155,7 @@ export const MODELS: ModelInfo[] = [
     name: 'Naive Bayes',
     strength: 'Treats each column as independent and combines simple probabilities. Very fast.',
     suits: 'Any size. A quick check for predicting a category, even on small files.',
-    watch: 'Nothing live: it trains in one step. The scores come at the end.',
+    watch: null,
     baseline: false,
     tasks: ['classification'],
     presets: same({}),
@@ -202,7 +214,7 @@ export const MODELS: ModelInfo[] = [
     strength:
       'Many very small trees, each paying more attention to the rows the last ones got wrong.',
     suits: 'Small and medium tables. Sensitive to noisy rows.',
-    watch: 'Nothing live: it trains in one step. The scores come at the end.',
+    watch: null,
     baseline: false,
     tasks: ['regression', 'classification'],
     presets: {
@@ -218,7 +230,7 @@ export const MODELS: ModelInfo[] = [
     strength:
       'scikit-learn’s own fast boosted trees. Handles empty cells itself and is quick on big tables.',
     suits: 'Thousands to millions of rows.',
-    watch: 'Nothing live: it trains in one step. The scores come at the end.',
+    watch: null,
     baseline: false,
     tasks: ['regression', 'classification'],
     presets: {
@@ -234,7 +246,7 @@ export const MODELS: ModelInfo[] = [
     strength:
       'Fast boosted trees that grow leaf by leaf. Often as accurate as XGBoost and quicker on big tables.',
     suits: 'Thousands to millions of rows. Handles empty cells itself.',
-    watch: 'Nothing live: it trains in one step. The scores come at the end.',
+    watch: null,
     baseline: false,
     tasks: ['regression', 'classification'],
     presets: {
@@ -250,7 +262,7 @@ export const MODELS: ModelInfo[] = [
     strength:
       'Trains the same simple model on many random draws of the rows and averages them. Steadier than one copy.',
     suits: 'Small and medium tables. Slower than one model by the number of copies.',
-    watch: 'Nothing live: it trains in one step. The scores come at the end.',
+    watch: null,
     baseline: false,
     tasks: ['regression', 'classification'],
     presets: {
@@ -266,7 +278,7 @@ export const MODELS: ModelInfo[] = [
     strength: 'Several different models answer, and the answers are averaged or voted on.',
     suits:
       'When no single model clearly wins. Scale the columns if a linear or nearest-neighbour member is chosen.',
-    watch: 'Nothing live: it trains in one step. The scores come at the end.',
+    watch: null,
     baseline: false,
     tasks: ['regression', 'classification'],
     presets: same({}),
@@ -278,7 +290,7 @@ export const MODELS: ModelInfo[] = [
     strength: 'Several models answer, and a final simple model learns how best to combine them.',
     suits:
       'Medium tables, where a small gain is worth the extra time. Scale the columns if a linear or nearest-neighbour member is chosen.',
-    watch: 'Nothing live: it trains in one step. The scores come at the end.',
+    watch: null,
     baseline: false,
     tasks: ['regression', 'classification'],
     presets: same({}),
@@ -305,9 +317,6 @@ export const modelInfo = (id: string): ModelInfo | undefined => MODELS.find((m) 
 /** What a person calls a model: "Random forest", not "random_forest". */
 export const modelName = (id: string): string => modelInfo(id)?.name ?? id.replaceAll('_', ' ');
 
-const TASK = { number: 'regression', category: 'classification' } as const;
-
-/** The models that suit what the user wants to find out. Grouping rows has none in this release. */
 /** The models, grouped by how they work, so a long list reads as a few short ones. */
 export const FAMILIES: { title: string; about: string; ids: string[] }[] = [
   {
@@ -323,7 +332,7 @@ export const FAMILIES: { title: string; about: string; ids: string[] }[] = [
   {
     title: 'Boosting',
     about: 'Many small trees, each one correcting the last. Often the most accurate on tables.',
-    ids: ['gradient_boosting', 'hist_gradient_boosting', 'xgboost', 'lightgbm', 'adaboost'],
+    ids: ['gradient_boosting', 'hist_gradient_boosting', 'lightgbm', 'adaboost'],
   },
   {
     title: 'Neighbours, margins and probabilities',
@@ -340,10 +349,29 @@ export const FAMILIES: { title: string; about: string; ids: string[] }[] = [
     about: 'Several models that vote or are stacked. Slower, and often a little better.',
     ids: ['bagging', 'voting', 'stacking'],
   },
+  {
+    title: 'The bar to beat',
+    about: 'Learns nothing from the columns. Any useful model must score better than this.',
+    ids: ['dummy'],
+  },
 ];
+
+/** Ticked to begin with when several models are tried at once: quick ones that work differently. */
+export const FIRST_TRIES: readonly string[] = [
+  'dummy',
+  'linear_regression',
+  'logistic_regression',
+  'decision_tree',
+  'random_forest',
+  'gradient_boosting',
+  'lightgbm',
+];
+
+/** The models that suit what the user wants to find out. Grouping rows has none in this release. */
 export function modelsFor(goal: Goal | null): ModelInfo[] {
   if (goal === null || goal === 'groups') return [];
-  return MODELS.filter((m) => m.tasks.includes(TASK[goal]));
+  const task = TASK_OF_GOAL[goal];
+  return MODELS.filter((m) => m.tasks.includes(task));
 }
 
 export const asParams = (
@@ -361,3 +389,7 @@ export function choose(algorithm: string, preset: Preset | null = 'balanced'): M
     params: preset && info ? asParams(info.presets[preset], 'suggested') : {},
   };
 }
+
+/** This model as the project would train it: with the person's own settings if it is the one they chose. */
+export const modelFor = (project: ProjectState, algorithm: string): ModelChoice =>
+  project.model?.algorithm === algorithm ? project.model : choose(algorithm);

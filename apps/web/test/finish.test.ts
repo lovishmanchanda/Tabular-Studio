@@ -1,4 +1,4 @@
-import type { ColumnProfile, TrainOutcome } from '@tabular-studio/engine-client';
+import type { TrainOutcome } from '@tabular-studio/engine-client';
 import { describe, expect, it } from 'vitest';
 import { friendlyError } from '../src/engine/errors';
 import { fileBytes, fileStem } from '../src/finish/files';
@@ -11,17 +11,7 @@ import { finishedRecord, startedRecord, summaryOf, type RunRecord } from '../src
 import { useRuns } from '../src/runs/store';
 import { blockedReason } from '../src/state/gates';
 import { initialProject, type ProjectState } from '../src/state/project';
-
-const col = (name: string): ColumnProfile => ({
-  name,
-  dtype: 'float',
-  missing: 0,
-  missingPct: 0,
-  unique: 100,
-  uniquePct: 0.1,
-  constant: false,
-  idLike: false,
-});
+import { col } from './helpers';
 
 function project(): ProjectState {
   return {
@@ -78,10 +68,10 @@ describe('the final test log', () => {
 
   it('puts the test score into what the rules see, and the class recall', () => {
     const r = record({ metrics: { ...record().metrics, test: { rmse: 12, r2: 0.8 } } });
-    const s = summaryOf(r, []);
+    const s = summaryOf(r);
     expect(s.testScore).toBe(12);
     expect(s.classRecall?.['a']?.recall).toBe(0.1);
-    expect(summaryOf(record(), []).testScore).toBeUndefined();
+    expect(summaryOf(record()).testScore).toBeUndefined();
   });
 });
 

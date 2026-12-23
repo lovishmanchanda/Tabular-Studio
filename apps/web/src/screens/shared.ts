@@ -39,7 +39,7 @@ export function notReady(p: ProjectState): { text: ColumnProfile[]; empty: Colum
   };
 }
 
-export const names = (columns: ColumnProfile[], limit = 4): string => {
+export const names = (columns: readonly { name: string }[], limit = 4): string => {
   const shown = columns.slice(0, limit).map((c) => `“${c.name}”`);
   return columns.length > limit
     ? `${shown.join(', ')} and ${columns.length - limit} more`

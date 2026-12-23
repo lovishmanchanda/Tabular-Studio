@@ -9,30 +9,36 @@ import {
   suggest,
   upstream,
 } from '../helpers';
-import type { PipelineNode } from '@tabular-studio/schema';
-import type { Rule } from '../types';
+import type { Rule, SuggestionAction } from '../types';
 
 const has = (list: readonly string[], value: string | undefined): boolean =>
   value !== undefined && list.includes(value);
 
 /**
- * Whether a model step needs scaled columns. A combined model does when one of its members does:
+ * Whether a model needs scaled columns. A combined model does when one of its members does:
  * nearest neighbours always, and a linear member when predicting a category (logistic regression).
  */
-function isScaleSensitive(model: PipelineNode, classification: boolean): boolean {
-  const algorithm = algorithmOf(model);
+export function needsScaling(
+  algorithm: string | undefined,
+  setting: (name: string) => unknown,
+  classification: boolean,
+): boolean {
   if (has(SCALE_SENSITIVE, algorithm)) return true;
   const sensitive = (name: unknown): boolean =>
     name === 'knn' || (name === 'linear' && classification);
-  if (algorithm === 'bagging') return sensitive(paramValue(model, 'base_model') ?? 'decision_tree');
+  if (algorithm === 'bagging') return sensitive(setting('base_model') ?? 'decision_tree');
   if (algorithm === 'voting' || algorithm === 'stacking') {
-    const members = paramValue(model, 'members');
-    return Array.isArray(members)
-      ? members.some(sensitive)
-      : ['linear', 'knn'].some((m) => sensitive(m));
+    const members = setting('members');
+    return (Array.isArray(members) ? members : ['linear', 'knn']).some(sensitive);
   }
   return false;
 }
+
+/** The fix for a model that needs scaled columns. */
+export const SCALE_COLUMNS: SuggestionAction = {
+  label: 'Put the number columns on the same scale',
+  patch: [{ op: 'addNode', node: { type: 'scale', params: { method: 'standard' } } }],
+};
 
 export const M01: Rule = {
   id: 'M01_needs_scaling',
@@ -46,7 +52,9 @@ export const M01: Rule = {
     const scaled = (id: string): boolean =>
       upstream(ctx.pipeline, id).some((n) => n.type === 'scale');
     const needy = modelNodes(ctx.pipeline).filter(
-      (m) => isScaleSensitive(m, ctx.task === 'classification') && !scaled(m.id),
+      (m) =>
+        needsScaling(algorithmOf(m), (n) => paramValue(m, n), ctx.task === 'classification') &&
+        !scaled(m.id),
     );
     const first = needy[0];
     if (!first) return [];
@@ -57,12 +65,7 @@ export const M01: Rule = {
         message: `A ${algorithmName(algorithm)} model is sensitive to the size of the numbers.`,
         why: 'A column measured in thousands outweighs a column measured in fractions unless both are put on the same scale. Without scaling, the model leans on whichever column has the biggest numbers.',
         evidence: { algorithm },
-        actions: [
-          {
-            label: 'Put the number columns on the same scale',
-            patch: [{ op: 'addNode', node: { type: 'scale', params: { method: 'standard' } } }],
-          },
-        ],
+        actions: [SCALE_COLUMNS],
         buckets: algorithm,
       }),
     ];
@@ -98,14 +101,7 @@ export const M04: Rule = {
             label: `Run ${algorithmName(baseline)} first`,
             patch: [
               { op: 'setParam', node: model.id, param: 'algorithm', value: baseline },
-              ...(scaled
-                ? []
-                : [
-                    {
-                      op: 'addNode' as const,
-                      node: { type: 'scale' as const, params: { method: 'standard' } },
-                    },
-                  ]),
+              ...(scaled ? [] : SCALE_COLUMNS.patch),
             ],
           },
         ],

@@ -5,22 +5,8 @@ import { buildEarlyPipeline } from '../src/pipeline/build';
 import { defaultRoles, targetProblem } from '../src/pipeline/guess';
 import { blockedReason } from '../src/state/gates';
 import { initialProject, type ProjectState } from '../src/state/project';
+import { col } from './helpers';
 
-const col = (
-  name: string,
-  dtype: ColumnProfile['dtype'],
-  extra: Partial<ColumnProfile> = {},
-): ColumnProfile => ({
-  name,
-  dtype,
-  missing: 0,
-  missingPct: 0,
-  unique: 100,
-  uniquePct: 0.5,
-  constant: false,
-  idLike: false,
-  ...extra,
-});
 const profile = (columns: ColumnProfile[], rows = 600): DatasetProfile => ({
   rows,
   columnCount: columns.length,

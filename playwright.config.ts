@@ -12,7 +12,12 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   reporter: [['list']],
-  use: { baseURL: `http://localhost:${PORT}`, trace: 'retain-on-failure' },
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    trace: 'retain-on-failure',
+    // A click that cannot happen fails in a minute, not when the whole test runs out of time.
+    actionTimeout: 60_000,
+  },
   webServer: {
     command: `node scripts/prepare-engine.mjs && node_modules/.bin/vite build apps/web && node_modules/.bin/vite preview apps/web --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}`,

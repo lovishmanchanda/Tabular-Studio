@@ -20,7 +20,7 @@ Fourteen screens, in order. Each one unlocks when the one before it is done, and
 | 6 | Explore | Look around, using the training rows only | a choice of graphs: how one column is spread (bars and a box), two columns against each other, which columns move with the target, how the number columns relate (a grid), a column within each class, where the empty cells are |
 | 7 | Missing values | Fill empty cells and pull in extreme values | fill values learned from the training rows only |
 | 8 | Features | Turn text into numbers, scale columns, split dates, drop constant columns | a table of numbers a model can use |
-| 9 | Model | Choose a model and a preset (fast, balanced, accurate) | settings you can change in Expert mode |
+| 9 | Model | Choose a model and a preset (fast, balanced, accurate), or tick several to try | settings you can change in Expert mode |
 | 10 | Train | Press start and watch it learn | live pictures, a score on validation rows, run timings |
 | 11 | Compare | Rank runs, overlay curves, see what differs between two runs, choose one | a leaderboard that uses validation scores only |
 | 12 | Explain | See what the chosen model relies on and where it fails | importance, right and wrong calls, biggest mistakes, a what-if form |
@@ -74,6 +74,9 @@ Every option shows the name of what it runs in its library (`StandardScaler`, `O
 | Support vector machine | number or category | nothing live (one step) |
 | Naive Bayes | category | nothing live (one step) |
 
+There is also a **constant guess** (`DummyClassifier`, `DummyRegressor`), which gives every row the same answer. It is not a real model: it is the bar the others have to beat.
+
+- **Trying several at once:** tick the models to try on the Model screen (six are ticked to begin with, each with an estimate of its time) and one press trains them one after another on the same rows, then ranks them by validation score. Each becomes an ordinary run. An identical earlier run is reused, a model that fails does not stop the others, and Stop ends the whole list.
 - **Scores:** the main score is RMSE for numbers and F1 for categories; MAE, R², accuracy, precision, recall, ROC AUC, PR AUC and log loss are also computed. Rules can suggest changing the main score (for example when classes are very uneven).
 - **Settings:** each model shows its main settings, and Expert mode shows the library's own ones under their library names (for example `min_samples_split`, `ccp_alpha`, `reg_lambda`). Every setting is used by the engine and written into the exported code; a test checks that none is shown and ignored.
 - **Searching for settings:** grid, random or Bayesian (Gaussian process) search on the Model screen. Every combination is scored by cross-validation on the training rows only, so the validation and test rows stay untouched; the best combinations can be applied with one click, then trained as usual.

@@ -14,22 +14,8 @@ import {
 import { blockedReason } from '../src/state/gates';
 import { initialProject, type ProjectState } from '../src/state/project';
 import { suggestionsFor } from '../src/state/suggestions';
+import { col } from './helpers';
 
-const col = (
-  name: string,
-  dtype: ColumnProfile['dtype'],
-  extra: Partial<ColumnProfile> = {},
-): ColumnProfile => ({
-  name,
-  dtype,
-  missing: 0,
-  missingPct: 0,
-  unique: 100,
-  uniquePct: 0.1,
-  constant: false,
-  idLike: false,
-  ...extra,
-});
 const profileOf = (
   columns: ColumnProfile[],
   extra: Partial<DatasetProfile> = {},

@@ -118,6 +118,7 @@ def test_a_diverging_network_is_reported_with_its_own_code(opened):
 
 
 ALL_MODELS = [
+    ("dummy", "regression"), ("dummy", "classification"),
     ("linear_regression", "regression"), ("ridge", "regression"), ("lasso", "regression"),
     ("logistic_regression", "classification"), ("naive_bayes", "classification"),
     ("decision_tree", "regression"), ("decision_tree", "classification"),
