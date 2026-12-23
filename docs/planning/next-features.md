@@ -1,6 +1,6 @@
 # Tabular Studio: the next ten features
 
-The plan for what is built after the first release of the site. Companion to [roadmap.md](roadmap.md) (what has been built) and [backlog.md](backlog.md) (every known limit). Status: **started, features 1 and 2 are built**.
+The plan for what is built after the first release of the site. Companion to [roadmap.md](roadmap.md) (what has been built) and [backlog.md](backlog.md) (every known limit). Status: **started, features 1 to 3 are built**.
 
 ## The order
 
@@ -8,7 +8,7 @@ The plan for what is built after the first release of the site. Companion to [ro
 |---|---|---|---|
 | 1 | Train several models in one click (**built**) | medium | nothing |
 | 2 | Excel files (**built**) | small | nothing |
-| 3 | A guided first project, with more samples | medium | nothing |
+| 3 | A guided first project, with more samples (**built**) | medium | nothing |
 | 4 | Why this prediction? | medium | nothing |
 | 5 | An adjustable cut-off for yes/no models | medium | nothing |
 | 6 | A report to share | medium | 4 and 5, so it can include them |
@@ -62,14 +62,16 @@ Each feature gets its own branch and pull request (6 and 9 get more than one if 
 
 ## 3. A guided first project, with more samples
 
-**What the user sees.** "Show me how" on the start page opens a sample and leads through it, with one short tip per screen that points at the next button. It can be closed at any time.
+**Built.** "Show me how" on the start page opens a sample with a guide. Every screen gets a short explanation and the one thing to do now, and that button is outlined. Help switches the guide on or off at any time.
 
-**How.**
-- Two new made-up samples written by `fixtures/data/generate.py`, so there are no licence questions: customers who leave (a category), and a messy file with duplicates, gaps, a `?` for missing values and an id column.
-- Tips are data in one file, one per screen, tied to the step the screen waits for. Keyboard and screen-reader use is part of the work.
-- An automatic test follows the whole guide, so it cannot go out of date without anyone noticing.
+- All the tips are in `apps/web/src/state/guide.ts`. What is left to do is worked out from the project, with the same rules that decide when a screen is finished, so the guide also works on a person's own file.
+- The guide points at a button by name (`data-guide-for`), and a test checks that every name exists on a screen and has a style.
+- Two new made-up samples, written by `fixtures/data/generate.py`: customers who leave (a category), and delivery times in a messy file (a number).
+- A browser test knows nothing about the app and only presses what the guide points at. It has to reach a tested model on both samples.
 
-**Done when** a new user gets from the start page to a tested model in under five minutes. This has to be timed with a real person (B14).
+**Found on the way, and fixed.** "Apply all suggested" on the Tidy screen kept only the last fix when there were several.
+
+**Still open.** Whether a newcomer gets to a tested model in under five minutes has not been timed with a real person (B14).
 
 ## 4. Why this prediction?
 

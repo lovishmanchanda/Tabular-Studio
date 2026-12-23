@@ -6,6 +6,7 @@ import { useProject, type ModelChoice, type ProjectState } from '../state/projec
 import { getDataKey } from '../state/run';
 import { recordEdit } from '../state/suggestions';
 import { findDuplicate, startTraining, stopTraining } from './run';
+import { useTraining } from './store';
 
 /** One model of a "try several" list, and how it went. */
 export interface Attempt {
@@ -22,6 +23,13 @@ interface SeveralState {
 }
 
 export const useSeveral = create<SeveralState>(() => ({ running: false, attempts: [] }));
+
+/** Whether a model is training. Between two models of a list nothing runs for a moment, but the work is not over. */
+export function useTrainingBusy(): boolean {
+  const one = useTraining((t) => t.running);
+  const several = useSeveral((s) => s.running);
+  return one || several;
+}
 
 const update = (index: number, change: Partial<Attempt>): void =>
   useSeveral.setState(({ attempts }) => ({

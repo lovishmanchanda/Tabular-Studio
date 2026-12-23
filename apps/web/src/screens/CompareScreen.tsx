@@ -153,13 +153,13 @@ export function CompareScreen() {
                   <th>Run</th>
                   <th>Model</th>
                   <th>{info.label} on new rows</th>
+                  <th>
+                    <span className="sr-only">Actions</span>
+                  </th>
                   <th>On rows it learned</th>
                   <th>Time</th>
                   <th>Compare</th>
                   <th>Keep</th>
-                  <th>
-                    <span className="sr-only">Actions</span>
-                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -189,6 +189,25 @@ export function CompareScreen() {
                     </td>
                     <td>{modelName(r.algorithm)}</td>
                     <td className="strong">{formatScore(validationScore(r))}</td>
+                    <td>
+                      <button
+                        type="button"
+                        data-guide-for={r === best ? 'choose' : undefined}
+                        className={
+                          r.runId === project.candidate || !project.candidate ? 'primary' : ''
+                        }
+                        onClick={() => useProject.setState({ candidate: r.runId })}
+                      >
+                        {r.runId === project.candidate ? 'Chosen' : 'Choose'}
+                      </button>
+                      <button
+                        type="button"
+                        className="quiet"
+                        onClick={() => void deleteRun(r.runId)}
+                      >
+                        Delete
+                      </button>
+                    </td>
                     <td className="muted">{formatScore(trainScore(r))}</td>
                     <td className="muted">{(r.durationMs / 1000).toFixed(1)} s</td>
                     <td>
@@ -206,24 +225,6 @@ export function CompareScreen() {
                         onChange={(e) => void editRun(r.runId, { kept: e.target.checked })}
                         aria-label={`Keep ${r.label}`}
                       />
-                    </td>
-                    <td>
-                      <button
-                        type="button"
-                        className={
-                          r.runId === project.candidate || !project.candidate ? 'primary' : ''
-                        }
-                        onClick={() => useProject.setState({ candidate: r.runId })}
-                      >
-                        {r.runId === project.candidate ? 'Chosen' : 'Choose'}
-                      </button>
-                      <button
-                        type="button"
-                        className="quiet"
-                        onClick={() => void deleteRun(r.runId)}
-                      >
-                        Delete
-                      </button>
                     </td>
                   </tr>
                 ))}

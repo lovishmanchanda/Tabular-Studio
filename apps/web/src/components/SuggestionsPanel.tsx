@@ -130,6 +130,7 @@ function Card({ s, expert }: { s: Suggestion; expert: boolean }) {
             <button
               type="button"
               className="primary"
+              data-guide-for="suggestion"
               disabled={busy}
               onClick={() => void run(choice)}
             >
@@ -147,6 +148,7 @@ function Card({ s, expert }: { s: Suggestion; expert: boolean }) {
               key={a.label}
               type="button"
               className={i === 0 ? 'primary' : ''}
+              data-guide-for={i === 0 ? 'suggestion' : undefined}
               disabled={busy}
               onClick={() => pick(i)}
             >

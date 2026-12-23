@@ -4,6 +4,7 @@ import { Mark } from '../components/Mark';
 import { PhoneNotice } from '../components/PhoneNotice';
 import { Notice } from '../components/ui';
 import { useEngine } from '../state/engine';
+import type { ScreenId } from '../screens';
 import { currentSupport } from '../state/support';
 import type { SavedProject } from '../state/persist';
 
@@ -16,6 +17,10 @@ export interface SampleInfo {
   target?: string;
   exclude?: string[];
   reference?: string;
+  /** The screen it opens on: the target, unless there is something to see before that. */
+  opensOn?: ScreenId;
+  /** The sample the guide is shown with. */
+  guided?: boolean;
 }
 
 export interface StartupProps {
@@ -23,7 +28,7 @@ export interface StartupProps {
   saved: SavedProject | null;
   message: string | null;
   onNew: () => void;
-  onSample: (sample: SampleInfo) => void;
+  onSample: (sample: SampleInfo, guide?: boolean) => void;
   onContinue: () => void;
   onDiscard: () => void;
   onOpenFile: (file: File) => void;
@@ -51,7 +56,7 @@ export function Startup({
   const ready = phase === 'ready';
   // Grouping rows is not built yet, so its sample would lead to a screen that cannot go on.
   const usable = samples.filter((s) => s.goal !== 'groups');
-  const first = usable[0];
+  const guided = usable.find((s) => s.guided);
   return (
     <div className="startup">
       <header className="landing-bar">
@@ -88,10 +93,10 @@ export function Startup({
               <button
                 type="button"
                 className={saved ? 'large' : 'primary large'}
-                disabled={!ready || !first}
-                onClick={() => first && onSample(first)}
+                disabled={!ready || !guided}
+                onClick={() => guided && onSample(guided, true)}
               >
-                Try the sample
+                Show me how
               </button>
               <button type="button" className="large" disabled={!ready} onClick={onNew}>
                 New project
@@ -172,8 +177,8 @@ export function Startup({
         <section className="band" aria-labelledby="samples-heading">
           <h2 id="samples-heading">Start with sample data</h2>
           <p className="muted">
-            A few minutes from a file to a tested model. The Help button explains each idea as you
-            meet it.
+            A few minutes from a file to a tested model. “Show me how” opens the first one with a
+            guide that points at each step.
           </p>
           <div className="sample-grid">
             {usable.map((s) => (

@@ -130,7 +130,13 @@ export function TestScreen() {
           </p>
           {others.length === 0 ? (
             <div className="row">
-              <button type="button" className="primary" disabled={busy} onClick={() => void go()}>
+              <button
+                type="button"
+                className="primary"
+                data-guide-for="test"
+                disabled={busy}
+                onClick={() => void go()}
+              >
                 {busy ? 'Working…' : 'Run the final test'}
               </button>
             </div>

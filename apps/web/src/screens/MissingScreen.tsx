@@ -125,6 +125,7 @@ export function MissingScreen() {
         {fills.length > 0 && (
           <button
             type="button"
+            data-guide-for="fills"
             disabled={running}
             onClick={() => void applyAllFirst('Use the suggested fills', fills)}
           >

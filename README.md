@@ -9,7 +9,7 @@
 
 ### [Try it live: tabular-studio.lovishmanchanda.dev](https://tabular-studio.lovishmanchanda.dev)
 
-Open it on a computer in Chrome or Edge, pick the *Home prices* sample, and you can go from a file to a tested model in a few minutes. Nothing is uploaded: the Python engine runs inside your browser tab.
+Open it on a computer in Chrome or Edge and press **Show me how**: a guide leads you from a file to a tested model, one step at a time. Nothing is uploaded: the Python engine runs inside your browser tab.
 
 Tabular Studio does what people usually do in a notebook: load a CSV or Excel file, clean it, prepare the columns, train models, compare them, look at what the best one relies on, test it once on rows it has never seen, and take the model and the code away. It is a website with no account and no server behind it. Python (pandas and scikit-learn) runs inside the page, so nothing is uploaded.
 
@@ -53,6 +53,7 @@ What it does and cannot do today, with the full model list, is in **[docs/capabi
 ## What is in it
 
 - **19 models** for predicting a number or a category, from linear and logistic regression through forests, boosting (including XGBoost and LightGBM) and a neural network, to combined models (voting, stacking, bagging). Settings use the same names as the libraries.
+- **A guide for a first project** that explains each screen and outlines the one thing to press next. It works on your own data too.
 - **CSV and spreadsheets** (`.xlsx`, `.xlsb`, `.xls`, `.ods`): pick the sheet, and titles above the table are skipped for you.
 - **Try several models in one click**, ranked on validation rows, with a constant guess as the bar to beat.
 - **Searching for good settings:** grid, random and Bayesian search, scored by cross-validation on the training rows only.

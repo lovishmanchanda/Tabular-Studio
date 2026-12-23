@@ -174,7 +174,7 @@ export function ExplainScreen() {
     return (
       <p className="muted" role="status">
         {preparing === run.runId
-          ? 'Training the model again from its saved settings (it was cleared when the page was reloaded)…'
+          ? 'Training the model again from its saved settings (only the newest few stay in memory)…'
           : 'Working out what the model relies on…'}
       </p>
     );

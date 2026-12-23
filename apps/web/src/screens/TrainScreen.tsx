@@ -14,7 +14,7 @@ import { loadEvents, useRuns } from '../runs/store';
 import { useProject } from '../state/project';
 import { useCurrentHashes } from '../state/run';
 import { findDuplicate, preflight, startTraining } from '../training/run';
-import { clearSeveral, stopAll, useSeveral } from '../training/several';
+import { clearSeveral, stopAll, useTrainingBusy } from '../training/several';
 import {
   seek,
   setPacing,
@@ -317,9 +317,7 @@ function Scores({ record, metric }: { record: RunRecord; metric: string }) {
 export function TrainScreen() {
   const project = useProject();
   const t = useTraining();
-  const several = useSeveral((s) => s.running);
-  // Between two models of a list nothing trains for a moment, but the work is not over.
-  const busy = t.running || several;
+  const busy = useTrainingBusy();
   const runs = useRuns((s) => s.runs);
   const hashes = useCurrentHashes((s) => s.hashes);
   const [duplicate, setDuplicate] = useState<RunRecord | null>(null);
@@ -394,6 +392,7 @@ export function TrainScreen() {
             <button
               type="button"
               className="primary"
+              data-guide-for="train"
               disabled={problem !== null}
               onClick={() => void start()}
             >
@@ -403,7 +402,7 @@ export function TrainScreen() {
           <span className="muted" role="status" aria-live="polite">
             {t.running
               ? `Training ${training}… ${elapsed} s`
-              : several
+              : busy
                 ? 'Getting the next model ready…'
                 : t.replay
                   ? 'Replaying a finished run'

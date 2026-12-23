@@ -1,0 +1,913 @@
+customer_id,age,plan,months_with_us,monthly_fee,support_calls,days_since_login,pays_by,left
+10200,71.0,standard,2,25.8,5,19,card,yes
+10045,,standard,8,20.52,0,10,card,no
+10104,61.0,basic,38,11.62,1,12,,no
+10848,18.0,basic,72,10.95,1,27,card,no
+10479,50.0,standard,2,23.28,1,6,card,no
+10628,40.0,basic,18,13.79,2,2,card,no
+10147,68.0,basic,6,13.15,0,40,card,no
+10129,19.0,standard,34,25.06,5,0,invoice,yes
+10261,20.0,standard,21,20.56,2,31,card,no
+10507,63.0,basic,29,12.11,0,4,bank transfer,no
+10634,51.0,standard,33,20.41,2,4,card,no
+10216,78.0,standard,5,23.46,1,12,,no
+10844,68.0,standard,11,21.67,0,23,bank transfer,no
+10643,45.0,standard,24,22.72,1,28,invoice,yes
+10660,69.0,standard,7,19.68,1,23,bank transfer,yes
+10256,,basic,15,13.04,0,17,card,no
+10329,26.0,basic,72,10.12,0,3,card,no
+10563,52.0,standard,1,24.19,0,0,card,no
+10248,38.0,basic,9,8.32,1,29,card,yes
+10072,70.0,basic,23,14.71,0,24,card,no
+10467,46.0,standard,14,24.61,1,2,bank transfer,no
+10376,63.0,basic,18,14.5,3,1,card,no
+10318,58.0,premium,67,38.88,1,2,bank transfer,no
+10017,70.0,basic,47,13.02,2,16,card,no
+10463,75.0,basic,9,10.46,0,9,bank transfer,no
+10094,79.0,premium,22,38.84,1,17,invoice,no
+10413,42.0,basic,48,11.62,3,11,card,no
+10148,32.0,standard,32,21.76,1,4,card,no
+10765,56.0,basic,12,13.96,2,13,card,yes
+10173,33.0,premium,40,37.82,1,27,card,no
+10576,43.0,basic,9,10.27,1,14,card,yes
+10519,33.0,standard,21,22.34,1,9,card,no
+10558,,basic,27,12.48,0,0,bank transfer,no
+10776,23.0,basic,5,9.48,1,4,card,no
+10658,60.0,standard,58,19.26,0,27,,no
+10821,,premium,1,36.95,2,23,bank transfer,yes
+10407,67.0,basic,7,11.73,0,2,invoice,no
+10212,72.0,standard,1,22.74,1,24,card,no
+10847,74.0,standard,22,22.39,3,7,card,no
+10183,,basic,7,12.69,2,22,bank transfer,no
+10640,57.0,standard,29,19.57,0,5,bank transfer,no
+10777,53.0,premium,1,38.31,1,3,invoice,yes
+10320,53.0,basic,11,12.72,2,8,card,no
+10132,49.0,standard,1,24.19,0,9,card,no
+10690,34.0,standard,14,20.62,1,2,card,no
+10756,46.0,standard,5,21.6,2,17,card,yes
+10704,,premium,15,42.04,1,3,bank transfer,no
+10348,23.0,standard,16,17.4,0,27,card,no
+10778,57.0,basic,15,12.49,0,3,bank transfer,no
+10535,45.0,basic,3,8.85,0,9,card,no
+10745,24.0,basic,2,12.28,1,9,bank transfer,yes
+10066,,basic,9,12.64,0,13,card,no
+10457,36.0,standard,10,22.47,1,16,card,yes
+10197,54.0,basic,15,11.58,2,16,card,no
+10562,22.0,basic,8,13.5,0,4,bank transfer,no
+10314,29.0,basic,30,13.5,1,9,card,no
+10166,34.0,basic,5,13.52,4,3,card,no
+10812,61.0,basic,34,11.59,0,12,card,no
+10716,25.0,premium,56,38.08,2,12,invoice,no
+10488,77.0,basic,29,13.2,1,21,card,no
+10423,25.0,standard,17,24.37,4,44,card,yes
+10489,26.0,premium,12,38.15,0,7,card,no
+10233,75.0,basic,36,12.14,4,0,card,no
+10350,65.0,basic,3,10.97,3,0,card,no
+10170,26.0,basic,15,15.25,1,11,card,no
+10796,66.0,basic,30,12.92,0,17,card,no
+10798,45.0,standard,8,23.45,0,0,card,no
+10225,72.0,basic,72,12.61,1,10,bank transfer,no
+10367,65.0,standard,21,19.31,4,6,card,no
+10493,51.0,premium,6,35.21,2,7,invoice,yes
+10383,44.0,basic,7,11.08,1,13,card,yes
+10027,68.0,standard,10,23.56,0,9,card,no
+10321,78.0,basic,1,10.21,0,17,card,no
+10127,59.0,standard,15,22.6,0,30,card,no
+10579,40.0,standard,16,21.77,0,5,bank transfer,no
+10525,61.0,standard,10,19.52,1,12,card,no
+10080,38.0,basic,13,9.68,1,21,,no
+10127,59.0,standard,15,22.6,0,30,card,no
+10662,54.0,standard,1,20.74,3,24,card,no
+10817,72.0,basic,9,9.3,1,7,bank transfer,no
+10504,66.0,standard,52,19.23,1,15,bank transfer,no
+10726,49.0,basic,5,12.58,0,6,bank transfer,no
+10293,67.0,standard,71,22.86,0,9,card,no
+10810,31.0,basic,28,11.62,0,10,invoice,no
+10150,47.0,basic,31,10.8,1,8,bank transfer,no
+10401,41.0,standard,30,23.17,2,2,card,no
+10874,33.0,premium,61,35.59,0,3,card,no
+10647,63.0,standard,24,20.31,2,11,bank transfer,no
+10374,73.0,basic,28,12.43,1,13,bank transfer,no
+10783,74.0,standard,10,24.78,3,11,invoice,yes
+10538,62.0,premium,5,36.25,2,8,invoice,yes
+10871,50.0,standard,20,19.6,1,4,bank transfer,no
+10629,71.0,standard,1,22.52,0,5,card,no
+10594,78.0,basic,5,10.46,0,15,card,no
+10382,44.0,standard,58,23.99,2,13,card,no
+10446,32.0,basic,8,10.98,3,2,card,no
+10217,36.0,basic,19,9.0,0,1,bank transfer,no
+10723,39.0,standard,6,20.15,2,21,card,yes
+10753,44.0,basic,37,12.49,0,10,bank transfer,no
+10710,71.0,basic,14,12.83,4,43,card,yes
+10111,26.0,standard,39,20.62,1,2,card,no
+10007,78.0,basic,4,12.89,0,14,bank transfer,no
+10219,27.0,premium,14,35.35,1,8,card,no
+10633,41.0,standard,20,19.78,4,44,card,yes
+10861,42.0,premium,18,37.28,0,4,bank transfer,no
+10181,53.0,basic,66,13.24,4,20,card,no
+10120,27.0,standard,5,23.27,4,10,card,yes
+10595,64.0,premium,15,38.04,2,10,bank transfer,no
+10785,28.0,basic,14,5.87,4,20,invoice,yes
+10078,74.0,basic,8,9.12,1,22,card,no
+10195,24.0,standard,19,22.7,3,5,card,no
+10624,51.0,standard,72,24.74,3,0,card,no
+10023,75.0,basic,8,11.88,1,5,card,no
+10255,79.0,premium,9,39.52,0,26,bank transfer,no
+10849,42.0,standard,2,21.05,1,3,bank transfer,no
+10196,42.0,standard,57,24.19,1,18,invoice,no
+10664,,standard,13,21.59,2,21,card,no
+10188,,basic,16,12.6,3,0,card,no
+10722,44.0,basic,68,7.01,1,20,bank transfer,no
+10665,25.0,basic,5,10.59,0,8,card,no
+10406,38.0,basic,21,15.31,1,21,invoice,yes
+10803,74.0,standard,16,20.68,2,16,card,no
+10522,50.0,premium,10,35.87,1,6,card,no
+10533,48.0,standard,63,22.32,0,2,card,no
+10506,21.0,basic,16,12.68,3,15,card,no
+10709,65.0,basic,10,11.35,2,44,card,no
+10787,,basic,13,13.49,0,7,card,no
+10551,46.0,premium,46,42.41,1,12,card,no
+10439,,basic,15,12.83,2,5,card,no
+10434,32.0,standard,2,20.11,2,21,card,yes
+10894,55.0,basic,34,11.98,1,4,card,no
+10073,70.0,basic,1,8.95,1,3,card,no
+10527,64.0,basic,3,10.64,3,10,card,yes
+10602,27.0,standard,64,27.22,1,9,card,no
+10485,57.0,standard,21,21.73,0,6,bank transfer,no
+10468,63.0,basic,1,11.08,5,13,invoice,yes
+10503,38.0,premium,9,37.74,2,39,card,yes
+10276,22.0,basic,50,14.42,0,32,card,no
+10043,47.0,premium,53,38.26,1,7,bank transfer,no
+10398,77.0,standard,37,22.52,0,2,bank transfer,no
+10379,63.0,standard,6,23.2,2,17,card,no
+10291,77.0,basic,72,13.44,2,18,bank transfer,no
+10789,31.0,standard,17,22.03,3,13,card,no
+10655,70.0,premium,13,36.12,2,1,bank transfer,no
+10077,39.0,premium,1,38.41,1,3,bank transfer,no
+10424,51.0,standard,4,22.67,1,11,card,no
+10302,58.0,premium,5,37.32,2,2,card,no
+10149,20.0,basic,47,9.44,0,1,card,no
+10733,37.0,basic,3,9.48,0,44,invoice,yes
+10782,,basic,45,10.95,0,8,card,no
+10380,28.0,premium,11,39.55,3,4,,yes
+10560,56.0,standard,1,22.24,0,26,bank transfer,no
+10358,70.0,basic,65,14.96,1,0,invoice,no
+10397,20.0,basic,10,14.25,0,11,card,no
+10784,34.0,standard,1,24.8,0,2,card,no
+10214,74.0,standard,45,20.51,1,0,invoice,no
+10572,69.0,standard,23,23.33,0,1,bank transfer,no
+10466,51.0,basic,13,12.85,0,0,bank transfer,no
+10674,21.0,basic,6,5.63,4,17,card,yes
+10278,78.0,standard,24,25.41,1,15,bank transfer,no
+10071,40.0,basic,30,11.73,1,11,bank transfer,no
+10666,67.0,basic,19,13.53,0,2,invoice,no
+10020,64.0,basic,11,12.3,5,3,bank transfer,no
+10447,51.0,standard,6,21.59,1,16,invoice,no
+10105,25.0,standard,1,23.09,0,4,bank transfer,no
+10026,61.0,standard,18,23.74,1,19,bank transfer,no
+10703,48.0,standard,32,20.33,1,34,card,no
+10405,53.0,premium,19,39.3,2,4,bank transfer,no
+10685,65.0,basic,27,8.61,1,1,card,no
+10769,47.0,standard,21,25.28,2,16,bank transfer,no
+10565,25.0,basic,5,8.71,2,26,card,no
+10636,35.0,standard,13,20.3,0,24,bank transfer,no
+10386,30.0,standard,4,20.92,1,24,bank transfer,no
+10093,62.0,basic,2,11.07,2,11,,no
+10696,20.0,basic,38,13.5,1,22,,no
+10313,43.0,premium,9,39.15,2,23,card,yes
+10442,78.0,basic,20,14.55,4,11,invoice,no
+10692,53.0,basic,37,13.94,0,5,bank transfer,no
+10715,76.0,standard,53,22.34,1,5,invoice,no
+10747,34.0,basic,34,11.19,2,25,bank transfer,no
+10517,65.0,basic,15,10.76,2,34,bank transfer,yes
+10387,26.0,standard,72,19.31,1,0,card,no
+10604,26.0,standard,1,23.01,3,25,invoice,yes
+10824,34.0,basic,6,3.43,1,31,,yes
+10005,60.0,standard,38,21.97,1,19,bank transfer,no
+10235,56.0,premium,20,38.34,1,6,card,no
+10868,59.0,standard,55,19.87,0,3,card,no
+10062,26.0,premium,64,37.18,2,1,card,no
+10167,57.0,basic,1,11.47,2,19,card,yes
+10124,47.0,basic,24,12.72,0,2,invoice,no
+10641,79.0,basic,13,11.81,0,0,card,no
+10872,40.0,standard,24,21.81,2,12,card,no
+10243,62.0,standard,4,25.27,1,32,card,no
+10024,29.0,basic,27,10.64,2,1,card,no
+10098,,basic,3,12.97,2,0,bank transfer,no
+10010,73.0,standard,25,21.68,2,9,card,no
+10158,48.0,premium,41,38.69,2,11,invoice,no
+10632,38.0,basic,19,17.12,0,7,invoice,no
+10650,53.0,basic,38,11.37,2,4,card,no
+10600,74.0,basic,14,9.79,2,6,card,no
+10461,72.0,basic,9,10.8,1,6,bank transfer,no
+10363,57.0,basic,67,12.4,1,2,invoice,no
+10231,76.0,basic,24,14.37,2,4,card,no
+10887,37.0,premium,17,38.04,0,12,invoice,no
+10513,,basic,10,12.54,0,10,bank transfer,no
+10697,25.0,premium,13,39.66,0,71,bank transfer,yes
+10202,53.0,basic,44,8.49,3,4,invoice,no
+10322,79.0,standard,10,21.67,1,17,card,no
+10537,48.0,premium,32,36.88,3,0,invoice,no
+10791,73.0,basic,40,13.58,0,5,card,no
+10501,29.0,standard,13,19.48,0,18,card,no
+10737,64.0,basic,23,12.7,0,7,card,no
+10668,41.0,basic,14,12.67,0,19,card,no
+10273,57.0,standard,2,20.56,0,4,bank transfer,no
+10878,,premium,32,38.55,1,8,invoice,no
+10136,49.0,premium,21,35.02,1,5,card,no
+10750,28.0,basic,12,12.85,0,2,card,no
+10157,,premium,9,38.14,0,9,card,no
+10347,77.0,standard,32,22.06,0,12,bank transfer,no
+10137,19.0,basic,6,10.04,2,17,bank transfer,yes
+10210,29.0,basic,3,12.04,4,33,card,yes
+10449,59.0,basic,8,12.39,0,15,card,no
+10843,38.0,basic,1,13.62,1,7,bank transfer,no
+10141,38.0,premium,9,38.14,3,2,bank transfer,yes
+10428,77.0,basic,35,10.62,2,5,card,no
+10341,46.0,basic,1,13.11,0,18,bank transfer,no
+10177,72.0,standard,72,24.56,1,20,card,no
+10860,49.0,basic,25,12.67,0,16,invoice,yes
+10377,69.0,standard,17,26.54,2,0,card,no
+10061,54.0,basic,16,14.33,0,9,card,no
+10139,28.0,standard,60,20.47,1,25,card,no
+10370,71.0,basic,44,12.08,1,40,card,no
+10649,68.0,basic,2,12.33,1,14,card,no
+10319,67.0,standard,17,21.66,0,25,invoice,no
+10719,48.0,standard,3,21.1,2,11,card,no
+10431,23.0,standard,3,23.93,0,3,card,no
+10699,52.0,basic,1,10.45,0,2,card,no
+10459,44.0,basic,26,12.36,1,30,invoice,no
+10582,43.0,basic,16,10.07,2,5,card,no
+10419,72.0,basic,25,14.98,3,9,card,no
+10240,72.0,basic,47,12.4,1,51,bank transfer,no
+10529,36.0,standard,14,20.9,0,9,card,no
+10497,55.0,basic,29,12.2,3,6,card,no
+10606,71.0,basic,26,11.02,0,18,bank transfer,no
+10826,,basic,4,14.26,0,12,card,no
+10556,65.0,standard,72,24.02,0,37,invoice,no
+10436,70.0,basic,3,13.37,2,27,card,yes
+10612,25.0,premium,52,36.96,4,0,,no
+10381,,standard,23,21.82,4,6,card,no
+10680,77.0,basic,10,14.37,0,5,card,no
+10832,24.0,basic,9,12.05,2,32,card,yes
+10352,35.0,premium,13,37.35,2,13,card,no
+10433,26.0,standard,3,23.08,2,3,bank transfer,no
+10131,61.0,standard,4,22.55,2,6,card,no
+10393,67.0,standard,22,20.13,0,1,bank transfer,no
+10521,62.0,premium,24,37.64,0,25,bank transfer,no
+10399,29.0,basic,28,13.37,0,9,,no
+10624,51.0,standard,72,24.74,3,0,card,no
+10900,46.0,standard,13,23.65,1,1,card,no
+10053,57.0,standard,1,21.64,1,10,bank transfer,no
+10840,46.0,premium,6,34.13,1,6,card,no
+10174,69.0,standard,5,21.72,3,24,invoice,yes
+10143,26.0,standard,70,21.31,0,20,card,no
+10201,53.0,basic,2,13.99,1,15,card,no
+10427,55.0,standard,11,22.71,1,28,bank transfer,no
+10069,44.0,standard,32,23.56,2,18,card,no
+10171,55.0,premium,5,41.84,3,14,card,yes
+10284,39.0,standard,26,21.69,1,13,bank transfer,no
+10792,30.0,standard,4,20.5,1,6,card,no
+10601,,standard,9,24.17,1,38,card,yes
+10179,19.0,premium,16,36.58,3,87,card,yes
+10426,61.0,standard,7,21.78,3,19,card,no
+10583,24.0,premium,3,38.04,2,4,card,no
+10838,42.0,basic,10,10.74,1,1,card,no
+10480,59.0,standard,23,19.98,4,15,card,no
+10014,58.0,basic,24,12.42,1,6,card,no
+10013,68.0,premium,25,37.76,2,25,bank transfer,yes
+10411,42.0,basic,6,12.01,1,5,card,no
+10242,78.0,basic,31,11.36,0,2,card,no
+10751,76.0,premium,3,36.52,3,11,card,yes
+10862,35.0,basic,72,11.26,0,23,bank transfer,no
+10807,74.0,standard,11,23.42,2,15,card,no
+10829,59.0,standard,4,21.55,1,21,card,no
+10119,47.0,basic,72,9.18,2,15,invoice,no
+10637,21.0,standard,72,25.24,0,7,bank transfer,no
+10163,25.0,basic,20,9.95,4,9,card,no
+10047,69.0,premium,1,39.39,1,2,invoice,yes
+10288,46.0,basic,1,10.58,4,6,card,yes
+10443,35.0,standard,1,25.49,2,10,bank transfer,no
+10730,23.0,basic,6,11.38,0,5,card,no
+10885,72.0,premium,28,40.72,0,4,card,no
+10534,78.0,standard,11,19.82,2,4,card,no
+10038,54.0,basic,5,13.11,4,14,card,yes
+10019,41.0,premium,9,41.38,2,16,bank transfer,yes
+10779,33.0,standard,9,20.85,1,4,card,no
+10898,45.0,standard,44,24.87,4,2,bank transfer,no
+10324,58.0,premium,2,39.26,0,2,card,no
+10040,69.0,basic,38,10.19,1,24,bank transfer,no
+10372,22.0,premium,1,39.85,2,1,bank transfer,no
+10451,54.0,premium,11,37.44,0,15,invoice,no
+10746,,standard,1,20.76,0,12,card,no
+10056,38.0,basic,1,16.57,0,3,bank transfer,no
+10277,56.0,premium,29,37.25,3,24,card,no
+10084,23.0,premium,11,35.87,2,4,card,no
+10133,52.0,premium,11,40.02,1,18,invoice,no
+10209,39.0,basic,1,9.07,0,15,invoice,no
+10638,52.0,premium,17,39.55,0,28,card,no
+10568,79.0,standard,29,23.09,3,6,card,no
+10794,54.0,standard,10,23.06,1,1,bank transfer,no
+10635,43.0,basic,22,10.34,0,2,invoice,no
+10169,42.0,basic,10,15.53,1,53,bank transfer,no
+10580,,standard,3,25.39,1,16,card,no
+10192,26.0,basic,24,11.09,0,26,card,no
+10865,,standard,40,22.34,3,13,,no
+10586,22.0,premium,11,39.89,0,2,card,no
+10312,,basic,10,13.04,2,5,card,no
+10253,42.0,standard,8,21.39,3,17,card,yes
+10044,35.0,standard,1,20.78,0,4,bank transfer,no
+10496,30.0,basic,11,10.66,3,10,card,no
+10788,26.0,standard,40,21.75,0,11,,no
+10361,24.0,basic,24,10.99,1,4,bank transfer,no
+10691,29.0,standard,8,24.48,2,5,invoice,no
+10187,28.0,premium,12,37.21,1,12,invoice,no
+10270,24.0,standard,72,22.02,2,7,bank transfer,no
+10505,78.0,basic,1,10.25,2,2,bank transfer,no
+10307,19.0,standard,4,24.77,1,5,invoice,no
+10090,67.0,basic,18,13.8,2,11,card,no
+10828,30.0,basic,5,10.8,0,10,card,no
+10577,30.0,standard,7,21.56,1,84,bank transfer,yes
+10083,63.0,basic,17,11.32,0,1,card,no
+10453,65.0,premium,11,35.51,2,20,card,yes
+10687,67.0,premium,32,40.0,0,7,bank transfer,no
+10140,63.0,basic,5,15.7,1,1,bank transfer,no
+10864,25.0,basic,14,16.22,0,16,bank transfer,no
+10067,64.0,basic,36,12.43,1,44,card,yes
+10097,21.0,standard,25,26.12,0,22,invoice,no
+10530,75.0,premium,14,35.69,3,7,card,no
+10811,67.0,standard,32,24.68,0,11,card,no
+10477,31.0,basic,7,13.51,2,4,card,no
+10114,18.0,basic,4,8.27,2,2,card,no
+10117,26.0,standard,19,22.65,1,4,bank transfer,no
+10775,50.0,basic,1,9.0,0,3,card,no
+10735,24.0,standard,8,21.54,3,3,card,no
+10336,20.0,basic,7,13.86,1,57,bank transfer,yes
+10107,49.0,basic,3,12.31,2,88,card,yes
+10058,30.0,basic,20,10.96,3,52,card,yes
+10110,,standard,11,23.54,2,25,bank transfer,yes
+10790,61.0,basic,10,13.79,1,22,bank transfer,no
+10617,74.0,basic,15,10.46,1,5,card,no
+10028,54.0,standard,45,20.18,0,28,card,no
+10524,51.0,standard,33,24.87,0,5,card,no
+10768,20.0,basic,6,11.49,0,2,card,no
+10853,73.0,standard,45,21.57,0,3,bank transfer,no
+10598,20.0,standard,1,19.89,1,3,invoice,no
+10250,48.0,premium,66,41.6,1,1,card,no
+10444,78.0,premium,10,41.71,1,15,card,yes
+10224,78.0,premium,4,39.8,0,6,card,no
+10285,24.0,basic,6,9.04,1,4,invoice,no
+10670,,standard,45,23.01,3,7,card,no
+10036,28.0,basic,36,13.54,2,12,invoice,no
+10855,58.0,basic,33,9.11,1,27,card,no
+10486,40.0,standard,32,22.02,2,12,bank transfer,no
+10280,25.0,standard,41,22.74,1,31,invoice,no
+10795,69.0,basic,1,14.03,3,4,card,no
+10160,49.0,premium,57,38.24,1,0,invoice,no
+10619,39.0,standard,28,27.72,2,4,invoice,no
+10223,36.0,basic,11,15.08,0,65,card,yes
+10550,29.0,basic,20,9.46,1,2,bank transfer,no
+10391,37.0,standard,11,19.8,5,31,bank transfer,yes
+10886,31.0,standard,31,22.4,2,37,invoice,no
+10357,69.0,basic,7,10.72,0,3,bank transfer,no
+10591,68.0,basic,62,12.09,2,7,card,no
+10015,37.0,premium,8,40.17,3,7,invoice,yes
+10384,33.0,premium,10,37.93,7,12,bank transfer,yes
+10805,43.0,premium,1,40.2,1,4,bank transfer,no
+10125,40.0,premium,7,37.7,1,18,invoice,yes
+10274,34.0,basic,30,8.91,3,10,card,no
+10615,34.0,premium,1,41.4,2,7,bank transfer,no
+10740,70.0,standard,21,21.81,1,0,card,no
+10297,19.0,standard,4,21.3,5,17,card,yes
+10831,18.0,standard,2,19.46,0,19,card,no
+10395,63.0,premium,1,38.21,2,22,bank transfer,yes
+10574,72.0,basic,45,12.23,0,12,bank transfer,no
+10549,75.0,basic,17,13.9,0,3,card,no
+10416,30.0,basic,30,15.93,5,29,invoice,yes
+10294,38.0,standard,32,24.87,1,5,card,no
+10156,60.0,basic,40,10.69,4,3,invoice,no
+10700,26.0,basic,35,9.24,1,17,bank transfer,no
+10698,64.0,premium,43,37.52,0,6,bank transfer,no
+10422,35.0,premium,9,36.3,3,4,card,yes
+10244,21.0,basic,46,17.7,6,12,card,yes
+10618,21.0,standard,7,19.08,1,6,card,no
+10755,68.0,standard,9,18.78,1,25,card,no
+10769,47.0,standard,21,25.28,2,16,bank transfer,no
+10437,46.0,basic,12,12.81,3,3,bank transfer,no
+10656,71.0,premium,7,32.47,0,3,card,no
+10375,30.0,premium,32,35.17,1,2,card,no
+10394,26.0,standard,1,23.2,0,5,card,no
+10354,51.0,basic,26,10.43,0,8,bank transfer,no
+10599,37.0,premium,8,39.43,1,22,card,yes
+10103,,standard,12,21.78,0,25,invoice,no
+10732,79.0,basic,14,7.35,3,1,card,no
+10705,68.0,standard,20,19.98,2,17,bank transfer,no
+10021,20.0,basic,41,13.02,1,4,invoice,no
+10642,18.0,standard,71,20.49,0,33,card,no
+10430,20.0,basic,1,11.0,0,8,invoice,yes
+10801,48.0,basic,2,12.45,0,10,card,no
+10245,24.0,standard,19,23.52,0,10,card,no
+10309,64.0,premium,72,36.35,0,9,bank transfer,no
+10896,53.0,standard,1,21.09,1,4,invoice,yes
+10092,65.0,basic,4,10.92,1,12,card,no
+10677,21.0,premium,24,42.41,1,21,card,no
+10054,46.0,basic,12,10.41,0,8,bank transfer,no
+10585,72.0,basic,36,12.79,2,6,bank transfer,no
+10686,41.0,basic,4,11.59,1,1,card,no
+10118,24.0,standard,9,19.12,3,2,,no
+10724,20.0,premium,2,37.07,3,8,bank transfer,yes
+10882,,standard,22,23.35,1,5,card,no
+10101,40.0,premium,7,39.0,0,0,bank transfer,no
+10265,48.0,basic,4,16.25,2,2,invoice,no
+10605,65.0,premium,20,40.11,0,1,bank transfer,no
+10482,53.0,standard,6,22.01,5,15,invoice,yes
+10877,26.0,standard,69,19.05,2,3,bank transfer,no
+10552,19.0,premium,8,36.65,2,35,bank transfer,yes
+10464,69.0,premium,12,36.82,0,37,card,no
+10418,21.0,standard,12,21.93,1,19,card,no
+10440,30.0,basic,3,11.43,0,58,bank transfer,yes
+10070,40.0,standard,13,18.45,3,25,card,no
+10030,19.0,basic,6,10.8,0,2,card,no
+10032,22.0,basic,9,9.47,1,2,bank transfer,no
+10553,33.0,basic,1,10.02,0,31,invoice,no
+10339,50.0,basic,52,13.49,1,21,card,no
+10089,63.0,premium,11,37.64,1,15,card,no
+10445,48.0,premium,7,39.32,4,57,card,yes
+10509,57.0,standard,72,22.66,1,14,bank transfer,no
+10327,35.0,basic,7,10.77,3,0,bank transfer,no
+10460,48.0,premium,53,37.52,2,1,invoice,no
+10542,30.0,basic,4,12.5,3,7,card,no
+10720,74.0,basic,48,12.06,1,12,invoice,no
+10621,50.0,basic,65,8.52,3,11,card,no
+10867,62.0,basic,59,13.36,1,15,card,no
+10510,73.0,basic,59,8.97,1,12,,no
+10818,70.0,premium,8,35.29,3,7,card,yes
+10332,22.0,basic,57,13.9,2,18,bank transfer,no
+10230,24.0,standard,15,22.93,1,32,bank transfer,no
+10526,19.0,basic,39,14.86,1,57,card,yes
+10500,62.0,basic,56,7.96,0,6,card,no
+10159,74.0,basic,53,14.18,4,6,card,no
+10425,70.0,basic,47,10.46,2,54,bank transfer,no
+10752,64.0,premium,20,42.4,3,7,bank transfer,no
+10559,40.0,basic,49,12.74,2,6,card,no
+10317,38.0,standard,20,22.06,1,0,card,no
+10263,42.0,standard,21,21.03,1,17,invoice,no
+10654,22.0,standard,14,23.75,2,21,,no
+10099,23.0,basic,25,12.15,2,13,card,no
+10590,77.0,basic,24,12.41,3,20,,no
+10834,46.0,standard,24,25.24,3,25,invoice,no
+10267,30.0,standard,5,22.47,3,29,bank transfer,no
+10205,23.0,basic,18,11.86,3,21,bank transfer,no
+10570,20.0,basic,32,12.64,1,15,bank transfer,no
+10714,24.0,basic,44,13.02,3,31,card,no
+10772,33.0,basic,3,12.16,3,3,card,no
+10279,18.0,premium,21,37.23,2,19,card,no
+10262,55.0,premium,32,37.27,0,3,invoice,no
+10858,35.0,premium,21,39.99,3,13,card,no
+10808,69.0,premium,4,42.14,1,13,card,yes
+10059,20.0,basic,1,11.09,2,25,bank transfer,no
+10109,40.0,standard,14,20.31,0,3,bank transfer,no
+10609,27.0,basic,8,10.71,3,5,invoice,yes
+10564,,standard,8,18.67,0,26,card,no
+10220,24.0,standard,3,21.01,1,0,invoice,no
+10679,72.0,premium,19,36.71,0,7,bank transfer,no
+10536,64.0,basic,21,11.37,5,4,card,no
+10153,49.0,premium,18,37.44,0,3,card,no
+10711,67.0,basic,12,11.63,0,6,card,no
+10252,23.0,basic,17,10.56,1,24,card,no
+10041,28.0,basic,6,15.27,1,23,card,no
+10116,18.0,basic,69,12.85,1,2,card,no
+10165,43.0,basic,12,14.93,1,2,card,no
+10003,41.0,standard,19,25.51,0,14,card,no
+10458,,premium,29,35.88,2,15,card,no
+10128,72.0,basic,1,11.61,0,9,bank transfer,no
+10491,49.0,standard,16,20.85,2,24,bank transfer,no
+10548,,standard,28,22.56,4,8,invoice,no
+10046,22.0,basic,5,9.52,0,8,card,no
+10875,47.0,standard,23,21.97,2,8,card,no
+10667,78.0,premium,51,38.74,2,1,bank transfer,no
+10150,47.0,basic,31,10.8,1,8,bank transfer,no
+10172,19.0,basic,3,14.68,3,0,bank transfer,no
+10052,75.0,premium,7,39.54,4,4,card,no
+10016,46.0,standard,21,26.15,2,9,card,yes
+10259,46.0,standard,23,24.76,0,5,invoice,no
+10048,27.0,basic,4,13.85,0,13,bank transfer,no
+10085,44.0,standard,16,21.99,1,1,card,no
+10266,53.0,standard,20,23.6,3,1,card,no
+10816,23.0,standard,30,21.36,0,32,card,no
+10102,40.0,basic,18,11.36,1,2,bank transfer,no
+10884,29.0,premium,35,37.54,0,11,card,no
+10554,26.0,basic,42,7.77,1,7,card,no
+10142,54.0,standard,55,19.81,2,2,card,no
+10555,55.0,standard,10,23.83,2,8,bank transfer,yes
+10176,54.0,basic,10,14.67,1,9,invoice,yes
+10135,20.0,standard,9,25.99,1,3,card,no
+10822,32.0,premium,4,36.48,3,3,card,no
+10543,31.0,basic,31,14.58,0,7,bank transfer,no
+10180,40.0,basic,7,15.57,0,9,bank transfer,no
+10648,32.0,standard,26,25.02,4,15,invoice,yes
+10415,,basic,13,8.39,0,35,card,no
+10454,50.0,standard,26,21.5,4,11,card,no
+10771,37.0,standard,12,22.99,2,1,card,no
+10325,72.0,standard,3,20.88,2,23,bank transfer,yes
+10880,59.0,standard,8,18.93,0,19,bank transfer,no
+10603,72.0,premium,26,35.39,2,9,invoice,no
+10088,48.0,premium,58,34.09,0,8,bank transfer,no
+10481,51.0,basic,20,13.25,1,15,card,no
+10257,56.0,basic,27,13.85,2,29,bank transfer,no
+10388,70.0,basic,27,14.2,2,15,card,no
+10364,41.0,basic,2,11.28,0,82,card,yes
+10450,78.0,basic,1,15.25,2,10,invoice,yes
+10819,76.0,standard,2,22.69,1,1,card,no
+10693,47.0,standard,6,22.24,1,2,,no
+10368,24.0,basic,6,12.05,2,8,card,no
+10213,71.0,basic,19,14.4,1,2,card,no
+10290,38.0,premium,9,35.65,3,1,invoice,yes
+10809,57.0,premium,19,37.85,2,12,bank transfer,no
+10470,39.0,basic,2,9.45,2,11,invoice,yes
+10337,29.0,premium,25,36.0,2,1,card,no
+10688,56.0,basic,15,11.84,1,12,invoice,no
+10608,,basic,5,8.91,3,5,bank transfer,no
+10008,24.0,basic,8,9.48,2,17,invoice,yes
+10663,65.0,standard,7,22.23,0,9,invoice,no
+10622,67.0,standard,8,18.25,3,9,bank transfer,no
+10744,25.0,standard,45,23.75,3,21,card,no
+10518,41.0,standard,67,21.81,2,34,card,no
+10721,59.0,standard,6,20.73,4,23,,no
+10144,27.0,standard,1,20.48,0,19,card,no
+10846,36.0,basic,17,12.17,1,35,invoice,yes
+10873,19.0,basic,44,14.82,2,24,bank transfer,no
+10360,44.0,premium,4,39.41,4,4,,yes
+10495,42.0,basic,6,9.33,1,1,card,no
+10100,27.0,premium,24,38.91,0,26,card,no
+10060,24.0,basic,13,11.85,1,13,bank transfer,no
+10854,63.0,standard,3,19.82,2,4,bank transfer,no
+10012,68.0,standard,17,21.47,1,14,bank transfer,no
+10539,,basic,22,11.64,2,67,card,yes
+10557,63.0,basic,56,13.85,0,26,card,no
+10575,79.0,basic,10,10.74,1,24,card,yes
+10075,71.0,standard,2,24.16,1,59,,yes
+10087,22.0,standard,9,20.44,1,53,bank transfer,yes
+10189,60.0,standard,9,21.23,2,3,bank transfer,no
+10856,,standard,3,20.2,2,7,card,yes
+10178,,basic,24,16.57,2,3,bank transfer,no
+10181,53.0,basic,66,13.24,4,20,card,no
+10842,,standard,11,23.4,0,52,bank transfer,no
+10191,65.0,standard,6,20.79,1,1,bank transfer,no
+10806,,basic,5,15.95,2,23,card,yes
+10414,77.0,premium,15,39.33,0,13,card,no
+10899,41.0,basic,14,12.54,0,1,card,no
+10246,52.0,standard,12,19.08,3,3,bank transfer,no
+10218,59.0,premium,22,36.84,1,12,invoice,no
+10681,19.0,basic,5,9.95,1,9,,no
+10402,33.0,standard,72,17.53,0,9,card,no
+10627,77.0,standard,3,23.6,2,3,bank transfer,no
+10240,72.0,basic,47,12.4,1,51,bank transfer,no
+10283,25.0,basic,3,16.39,1,12,invoice,no
+10281,,standard,8,20.11,2,21,card,no
+10232,23.0,basic,17,8.24,1,12,bank transfer,no
+10761,76.0,basic,14,10.35,2,8,,no
+10474,36.0,standard,13,20.2,1,8,card,no
+10222,54.0,standard,5,21.55,2,10,card,no
+10473,39.0,standard,14,23.05,1,11,invoice,no
+10727,50.0,premium,5,40.59,2,18,bank transfer,yes
+10392,21.0,basic,4,11.86,3,42,,yes
+10229,29.0,premium,1,37.9,3,6,card,yes
+10678,56.0,premium,40,40.65,2,23,card,yes
+10695,78.0,standard,15,20.54,1,0,bank transfer,no
+10625,51.0,basic,54,11.82,3,7,bank transfer,no
+10676,42.0,basic,10,11.09,1,3,invoice,no
+10371,43.0,standard,11,21.73,2,39,card,yes
+10823,48.0,basic,23,11.46,1,2,invoice,no
+10499,44.0,basic,34,12.26,0,36,card,yes
+10301,76.0,standard,10,20.6,1,26,bank transfer,no
+10893,23.0,basic,72,12.52,0,17,invoice,no
+10438,55.0,standard,15,21.38,2,9,card,no
+10106,74.0,basic,12,15.79,4,6,card,no
+10334,43.0,basic,7,12.59,0,1,invoice,no
+10569,61.0,standard,17,21.85,3,3,card,no
+10839,50.0,standard,21,22.08,0,39,invoice,no
+10025,28.0,basic,23,16.52,3,8,card,no
+10850,23.0,basic,8,8.81,1,0,card,no
+10164,52.0,basic,7,11.7,1,11,bank transfer,no
+10412,66.0,premium,15,37.63,0,28,card,no
+10365,42.0,premium,20,38.03,3,7,invoice,no
+10797,,basic,6,12.69,1,14,card,no
+10626,39.0,basic,6,11.05,1,5,card,no
+10400,36.0,basic,43,14.51,2,15,bank transfer,no
+10866,27.0,basic,50,11.76,2,26,bank transfer,no
+10033,,standard,46,20.87,0,20,bank transfer,no
+10786,,basic,5,10.66,0,1,bank transfer,no
+10857,76.0,premium,1,37.23,2,6,bank transfer,yes
+10344,78.0,standard,19,24.74,1,11,card,no
+10672,,basic,8,12.55,0,4,card,no
+10589,76.0,standard,48,26.73,1,23,card,no
+10532,45.0,standard,1,21.79,3,12,card,no
+10035,21.0,standard,1,20.96,1,3,card,no
+10729,56.0,standard,1,25.09,2,7,card,no
+10315,72.0,basic,25,12.12,0,11,invoice,no
+10237,41.0,basic,26,17.23,1,45,card,yes
+10669,35.0,standard,1,21.15,1,8,invoice,no
+10770,29.0,basic,2,12.47,1,17,bank transfer,no
+10096,34.0,standard,72,23.54,1,4,card,no
+10186,31.0,standard,3,20.19,2,4,card,no
+10573,77.0,basic,13,8.65,3,15,card,no
+10815,25.0,standard,9,21.9,1,21,card,no
+10456,64.0,basic,2,12.96,0,22,card,yes
+10566,38.0,standard,9,24.36,1,30,card,no
+10359,67.0,basic,66,15.3,0,15,bank transfer,no
+10472,54.0,basic,14,9.53,1,15,card,no
+10333,40.0,standard,20,20.84,1,32,card,no
+10610,59.0,basic,6,13.18,2,1,invoice,no
+10303,54.0,basic,33,13.95,2,18,card,no
+10340,68.0,standard,40,26.33,3,2,,no
+10295,31.0,standard,10,23.26,4,15,card,yes
+10031,60.0,standard,30,20.8,2,5,card,no
+10895,64.0,premium,1,42.56,0,9,bank transfer,yes
+10713,42.0,basic,16,10.12,1,19,card,no
+10736,79.0,standard,11,21.6,0,45,bank transfer,no
+10199,60.0,standard,1,22.79,5,10,bank transfer,yes
+10897,42.0,standard,7,22.85,3,7,card,yes
+10146,60.0,basic,3,12.85,3,8,invoice,yes
+10432,27.0,standard,17,22.72,3,9,card,no
+10659,75.0,standard,1,21.5,1,48,card,yes
+10833,27.0,premium,8,35.73,2,12,card,no
+10055,,standard,42,22.74,0,2,card,no
+10441,64.0,standard,1,22.02,2,12,bank transfer,no
+10004,67.0,basic,5,11.38,1,29,invoice,yes
+10762,66.0,basic,3,10.17,2,12,bank transfer,yes
+10718,46.0,premium,1,38.11,2,13,bank transfer,no
+10328,67.0,standard,43,20.35,0,2,invoice,no
+10689,38.0,premium,49,45.0,2,27,bank transfer,no
+10130,57.0,standard,22,22.38,1,11,card,no
+10390,62.0,standard,20,20.61,0,4,invoice,no
+10076,39.0,premium,1,37.18,0,4,card,no
+10725,31.0,standard,57,21.94,2,3,card,no
+10741,48.0,basic,2,8.95,1,4,card,no
+10683,56.0,standard,27,21.19,0,10,bank transfer,no
+10653,21.0,basic,4,14.33,0,0,card,no
+10086,58.0,standard,27,21.52,0,5,invoice,no
+10204,57.0,standard,13,21.44,0,20,invoice,no
+10614,56.0,standard,26,23.09,2,4,card,no
+10175,50.0,standard,63,18.88,0,11,bank transfer,no
+10057,37.0,premium,20,35.6,1,25,bank transfer,no
+10567,33.0,basic,13,13.27,1,40,card,no
+10442,78.0,basic,20,14.55,4,11,invoice,no
+10063,46.0,standard,28,17.58,1,15,card,no
+10452,34.0,basic,16,13.95,1,16,card,no
+10289,67.0,standard,28,26.2,2,3,invoice,no
+10378,59.0,premium,7,37.9,1,26,invoice,yes
+10074,62.0,basic,13,13.3,3,10,bank transfer,no
+10814,63.0,premium,33,35.66,0,14,card,no
+10760,70.0,standard,9,23.04,1,9,card,no
+10630,45.0,standard,7,19.37,0,7,invoice,no
+10708,30.0,standard,16,22.89,2,2,invoice,no
+10462,36.0,basic,38,12.57,3,7,invoice,no
+10528,31.0,premium,4,40.32,0,18,invoice,yes
+10396,,standard,7,22.97,0,4,invoice,no
+10362,36.0,standard,3,22.91,1,18,invoice,no
+10587,39.0,basic,8,12.7,0,6,bank transfer,no
+10022,50.0,standard,8,21.0,1,18,bank transfer,no
+10215,34.0,premium,10,37.8,3,18,card,yes
+10311,20.0,standard,9,22.82,0,14,bank transfer,no
+10702,75.0,basic,1,8.32,1,11,bank transfer,no
+10258,33.0,premium,2,36.31,3,30,card,yes
+10018,33.0,basic,35,13.17,2,10,card,no
+10193,52.0,basic,12,11.04,1,26,invoice,yes
+10151,74.0,basic,51,13.92,1,6,card,no
+10373,25.0,basic,21,11.14,1,31,bank transfer,no
+10544,20.0,basic,16,15.83,1,7,card,no
+10827,59.0,premium,2,39.91,3,1,card,yes
+10651,,basic,6,7.5,4,44,bank transfer,yes
+10490,43.0,premium,16,39.1,1,7,card,no
+10226,46.0,premium,28,40.48,0,1,card,no
+10112,18.0,basic,1,12.3,2,27,,yes
+10520,52.0,basic,25,10.59,0,14,bank transfer,no
+10079,33.0,standard,17,22.76,0,7,bank transfer,no
+10738,40.0,premium,10,38.92,3,2,bank transfer,no
+10593,42.0,basic,3,10.28,0,21,card,no
+10475,21.0,standard,19,20.33,0,8,bank transfer,no
+10366,54.0,basic,3,11.87,1,16,bank transfer,yes
+10596,66.0,basic,56,12.54,1,23,card,no
+10588,56.0,basic,17,10.23,2,7,card,no
+10757,73.0,premium,17,39.7,3,6,card,no
+10515,,basic,1,13.73,2,4,card,no
+10408,67.0,basic,33,13.12,4,18,card,no
+10299,42.0,premium,10,34.65,0,3,bank transfer,no
+10592,41.0,standard,7,22.16,1,16,card,no
+10494,21.0,standard,40,23.41,1,50,card,no
+10342,43.0,basic,1,10.75,1,4,bank transfer,no
+10194,39.0,premium,51,38.6,0,9,card,no
+10728,25.0,basic,7,14.95,2,37,invoice,yes
+10712,52.0,standard,21,22.01,2,32,bank transfer,yes
+10198,54.0,standard,1,20.88,2,4,bank transfer,no
+10251,59.0,standard,14,20.48,2,1,card,no
+10748,,basic,64,10.25,1,13,bank transfer,no
+10652,47.0,standard,33,20.6,1,12,invoice,no
+10168,64.0,basic,53,12.11,1,10,bank transfer,no
+10355,28.0,basic,12,14.46,2,15,card,no
+10863,64.0,premium,30,36.03,3,7,bank transfer,no
+10404,55.0,basic,37,12.65,1,8,invoice,no
+10881,36.0,basic,4,11.9,1,14,invoice,yes
+10739,74.0,standard,7,21.3,2,1,bank transfer,no
+10613,,basic,6,9.03,1,1,card,no
+10306,52.0,basic,4,14.65,1,4,card,no
+10889,50.0,standard,34,21.09,4,7,bank transfer,no
+10225,72.0,basic,72,12.61,1,10,bank transfer,no
+10269,77.0,basic,46,12.02,3,4,card,no
+10155,28.0,standard,2,18.35,0,21,invoice,no
+10644,79.0,basic,1,12.44,3,12,card,no
+10271,73.0,basic,3,14.98,1,17,invoice,no
+10115,57.0,standard,6,21.57,2,55,card,yes
+10403,45.0,premium,63,40.54,1,17,card,no
+10890,,basic,24,12.98,2,29,card,no
+10091,79.0,premium,44,36.8,1,5,card,no
+10211,56.0,standard,6,20.77,1,3,bank transfer,no
+10227,38.0,basic,8,16.06,3,2,card,yes
+10888,27.0,standard,8,20.32,3,4,,no
+10351,78.0,basic,1,13.45,0,14,bank transfer,no
+10300,,premium,68,38.73,2,6,card,no
+10152,40.0,basic,1,13.14,2,3,card,no
+10478,73.0,standard,24,21.27,2,6,card,no
+10523,46.0,basic,12,10.34,0,5,bank transfer,no
+10095,46.0,premium,10,35.0,1,5,card,no
+10356,60.0,standard,28,23.44,0,15,card,no
+10836,72.0,standard,7,22.91,1,12,invoice,no
+10345,72.0,basic,12,14.45,1,20,bank transfer,yes
+10673,60.0,basic,40,11.46,1,28,card,no
+10264,20.0,basic,27,8.85,1,28,invoice,no
+10502,40.0,basic,7,10.32,2,13,bank transfer,yes
+10260,73.0,basic,72,13.66,3,19,card,no
+10694,75.0,standard,13,21.51,1,10,card,no
+10852,56.0,standard,1,21.33,1,4,card,no
+10037,23.0,basic,10,14.08,1,12,card,no
+10764,55.0,standard,33,19.0,0,14,card,no
+10335,68.0,standard,3,18.08,0,4,bank transfer,no
+10802,69.0,standard,55,23.14,0,8,,no
+10671,63.0,standard,36,19.66,3,12,bank transfer,no
+10883,75.0,premium,8,39.94,4,9,invoice,yes
+10001,18.0,standard,25,22.47,1,3,bank transfer,no
+10042,22.0,basic,7,16.38,1,0,bank transfer,no
+10547,51.0,basic,38,10.45,0,33,bank transfer,no
+10145,29.0,basic,3,10.71,1,3,card,no
+10541,,standard,27,24.33,0,16,invoice,no
+10581,51.0,basic,72,9.53,2,21,card,no
+10330,39.0,basic,17,13.25,1,6,card,no
+10011,,basic,6,15.32,1,21,card,no
+10132,49.0,standard,1,24.19,0,9,card,no
+10313,43.0,premium,9,39.15,2,23,card,yes
+10238,65.0,basic,2,13.84,3,11,card,no
+10190,55.0,premium,37,39.6,1,15,bank transfer,no
+10492,,basic,3,12.45,3,7,card,yes
+10870,60.0,basic,26,12.39,2,4,bank transfer,no
+10820,57.0,premium,57,39.58,0,9,bank transfer,no
+10298,74.0,standard,7,25.98,2,6,card,no
+10706,78.0,standard,7,20.91,4,15,card,yes
+10409,72.0,standard,4,17.87,0,26,card,no
+10349,59.0,standard,17,21.72,2,4,card,no
+10039,30.0,standard,6,23.7,1,2,card,no
+10607,75.0,basic,3,14.97,4,5,card,no
+10516,66.0,standard,5,20.43,3,3,card,no
+10498,46.0,standard,1,23.1,1,12,card,no
+10108,31.0,basic,5,16.08,3,1,bank transfer,no
+10286,39.0,premium,10,38.08,1,29,card,yes
+10082,70.0,standard,16,22.93,0,41,invoice,yes
+10126,51.0,premium,45,36.49,0,2,bank transfer,no
+10471,28.0,standard,4,19.43,1,3,card,no
+10421,76.0,standard,2,23.18,0,14,,no
+10879,72.0,basic,26,12.03,3,34,card,yes
+10184,79.0,basic,11,9.87,1,19,card,no
+10813,66.0,basic,4,11.13,1,13,card,no
+10247,76.0,basic,32,12.34,0,10,invoice,no
+10206,59.0,basic,72,13.9,0,34,card,no
+10268,78.0,basic,15,14.66,1,16,card,no
+10780,74.0,premium,32,38.61,2,14,card,no
+10546,22.0,premium,25,34.48,0,14,,no
+10050,71.0,basic,32,9.57,0,32,card,no
+10800,72.0,basic,20,10.59,5,6,card,yes
+10837,31.0,premium,10,38.57,3,32,card,yes
+10578,43.0,basic,7,11.61,1,15,card,no
+10804,,standard,35,22.15,4,10,bank transfer,no
+10068,30.0,standard,12,19.82,1,9,bank transfer,no
+10835,38.0,standard,8,24.09,1,18,invoice,yes
+10338,76.0,basic,22,14.64,0,29,bank transfer,no
+10346,,premium,19,41.75,2,4,invoice,no
+10734,38.0,standard,15,25.26,3,15,card,yes
+10331,38.0,standard,34,23.1,2,0,bank transfer,no
+10343,39.0,basic,23,16.52,0,12,card,no
+10707,64.0,premium,72,39.75,3,14,card,no
+10545,25.0,standard,31,24.89,0,5,invoice,no
+10892,29.0,premium,4,40.44,1,41,card,yes
+10162,53.0,standard,22,22.39,1,5,card,no
+10540,54.0,premium,1,40.55,1,1,invoice,no
+10002,41.0,standard,61,20.29,4,2,bank transfer,no
+10308,29.0,basic,18,12.27,2,21,card,no
+10514,49.0,basic,4,10.7,1,33,card,yes
+10228,33.0,basic,30,11.51,2,4,bank transfer,no
+10657,54.0,standard,44,22.51,1,15,card,no
+10508,55.0,basic,46,12.93,0,31,bank transfer,no
+10876,30.0,premium,36,39.5,3,21,card,no
+10675,20.0,standard,37,19.06,1,5,bank transfer,no
+10645,34.0,standard,72,18.74,6,0,bank transfer,no
+10353,78.0,premium,22,39.32,1,1,card,no
+10767,59.0,basic,12,9.84,3,37,card,yes
+10758,60.0,premium,8,39.58,1,45,card,yes
+10296,79.0,standard,2,21.42,2,2,invoice,no
+10531,71.0,basic,3,11.65,1,40,card,yes
+10684,77.0,basic,12,10.09,0,6,card,no
+10006,68.0,premium,2,37.04,1,6,card,no
+10304,35.0,basic,72,10.44,2,17,invoice,no
+10207,74.0,standard,8,22.35,0,15,card,no
+10221,50.0,basic,45,12.04,1,6,bank transfer,no
+10154,,basic,21,13.59,1,4,bank transfer,no
+10065,22.0,basic,3,9.57,0,11,card,no
+10620,76.0,basic,2,12.45,1,5,bank transfer,no
+10639,72.0,basic,16,9.85,1,5,card,no
+10282,51.0,basic,14,13.75,1,1,bank transfer,no
+10793,23.0,standard,33,16.77,2,2,invoice,no
+10616,29.0,premium,5,39.09,2,5,card,no
+10435,56.0,standard,5,22.31,1,24,card,no
+10571,59.0,standard,27,21.12,0,12,invoice,no
+10009,71.0,premium,11,37.93,1,17,card,no
+10034,45.0,standard,4,27.42,0,20,invoice,no
+10584,70.0,premium,24,37.98,2,4,,no
+10122,64.0,premium,72,42.14,0,5,invoice,no
+10323,49.0,basic,3,9.77,0,2,card,no
+10511,28.0,standard,26,19.82,4,16,invoice,yes
+10182,25.0,basic,25,12.42,0,22,card,no
+10104,61.0,basic,38,11.62,1,12,,no
+10410,31.0,basic,46,15.19,4,1,card,no
+10064,20.0,standard,2,19.6,1,13,card,no
+10113,,standard,43,21.87,3,0,card,no
+10161,24.0,basic,9,12.67,0,9,card,no
+10891,49.0,standard,8,22.04,0,14,bank transfer,no
+10731,70.0,basic,24,14.03,1,11,card,no
+10763,78.0,basic,13,10.94,0,14,card,no
+10417,60.0,standard,15,22.37,1,8,card,no
+10743,36.0,standard,44,23.71,1,1,card,no
+10799,44.0,standard,16,22.94,1,6,card,no
+10287,39.0,basic,34,13.73,2,33,bank transfer,no
+10845,39.0,basic,12,15.2,1,16,invoice,yes
+10389,47.0,premium,4,38.38,0,10,bank transfer,no
+10484,54.0,standard,14,19.76,1,9,,no
+10631,43.0,basic,70,12.65,2,6,card,no
+10236,73.0,basic,3,16.13,1,14,invoice,no
+10326,69.0,standard,9,20.7,1,3,card,no
+10134,35.0,basic,7,8.02,2,10,card,no
+10385,25.0,basic,1,12.01,2,0,card,no
+10465,,premium,42,42.51,2,10,card,no
+10138,,basic,72,11.47,1,9,card,no
+10029,34.0,basic,24,12.41,2,3,invoice,no
+10859,,standard,2,19.99,1,15,,no
+10469,41.0,standard,21,21.19,0,37,card,no
+10272,58.0,basic,7,10.26,2,2,card,no
+10851,76.0,basic,16,10.91,3,12,card,no
+10241,67.0,standard,72,18.81,5,3,card,no
+10781,67.0,basic,38,14.6,3,5,card,no
+10476,,standard,30,20.85,2,3,card,no
+10249,22.0,premium,6,38.51,1,3,invoice,no
+10405,53.0,premium,19,39.3,2,4,bank transfer,no
+10292,67.0,premium,2,41.17,1,0,card,no
+10081,77.0,basic,14,10.96,2,3,card,no
+10774,57.0,premium,46,39.18,1,18,bank transfer,no
+10310,,basic,35,10.13,4,16,bank transfer,no
+10561,48.0,premium,27,41.68,1,11,invoice,no
+10483,37.0,basic,10,13.25,3,1,bank transfer,no
+10749,38.0,standard,4,18.99,0,12,invoice,no
+10051,29.0,standard,11,23.87,1,9,invoice,no
+10455,29.0,basic,37,13.18,1,7,card,no
+10275,69.0,standard,1,20.92,1,0,card,no
+10742,63.0,premium,19,38.59,0,12,card,no
+10487,52.0,standard,4,20.64,0,11,bank transfer,no
+10646,43.0,basic,3,15.99,0,3,bank transfer,no
+10682,,standard,1,24.42,0,3,bank transfer,no
+10185,47.0,basic,6,12.02,2,11,card,no
+10717,26.0,basic,2,12.71,2,30,bank transfer,no
+10661,50.0,premium,6,40.64,3,9,card,yes
+10316,49.0,basic,22,13.38,0,12,card,no
+10597,29.0,basic,1,13.09,1,10,bank transfer,no
+10869,64.0,basic,72,10.17,2,38,card,no
+10239,50.0,basic,4,16.91,1,6,card,no
+10305,18.0,basic,28,9.03,1,12,bank transfer,no
+10123,47.0,basic,70,12.67,1,10,bank transfer,no
+10759,45.0,premium,32,38.71,1,18,bank transfer,no
+10766,44.0,basic,1,9.69,0,27,card,no
+10234,64.0,standard,45,27.62,1,1,invoice,no
+10254,26.0,standard,47,21.63,3,20,bank transfer,no
+10830,47.0,basic,72,8.5,1,16,card,no
+10429,51.0,premium,24,39.86,1,2,bank transfer,no
+10448,45.0,standard,6,24.37,3,10,bank transfer,no
+10623,45.0,standard,6,24.61,3,17,invoice,yes
+10841,46.0,basic,20,13.31,2,1,card,no
+10203,25.0,basic,22,12.45,1,3,card,no
+10754,38.0,basic,7,14.74,0,19,card,no
+10512,61.0,basic,1,11.99,0,13,bank transfer,no
+10611,74.0,premium,1,41.16,0,17,card,yes
+10701,30.0,standard,5,21.74,0,34,card,yes
+10420,43.0,basic,12,13.92,2,33,card,no
+10121,,standard,11,20.03,3,8,card,no
+10369,58.0,premium,1,35.98,2,18,card,yes
+10049,75.0,standard,68,25.57,2,64,,no
+10773,72.0,standard,8,25.16,1,8,card,no
+10825,70.0,premium,63,36.74,1,7,bank transfer,no
+10208,32.0,basic,8,12.06,3,20,card,no

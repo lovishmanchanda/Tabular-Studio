@@ -82,6 +82,16 @@ fs.rmSync(samples, { recursive: true, force: true });
 fs.mkdirSync(samples, { recursive: true });
 const list = [
   {
+    id: 'churn',
+    file: 'churn.csv',
+    name: 'Customers who leave',
+    description: 'Predict yes or no: will a customer cancel? A good first project.',
+    goal: 'category',
+    target: 'left',
+    exclude: ['customer_id'],
+    guided: true,
+  },
+  {
     id: 'housing',
     file: 'housing_small.csv',
     name: 'Home prices',
@@ -98,6 +108,16 @@ const list = [
     goal: 'category',
     target: 'expensive',
     exclude: ['id', 'price', 'moved_in'],
+  },
+  {
+    id: 'deliveries',
+    file: 'deliveries.csv',
+    name: 'Delivery times, messy file',
+    description: 'Practise cleaning: repeated rows, gaps, a “?” for missing and an empty column.',
+    goal: 'number',
+    target: 'minutes',
+    exclude: ['order_id'],
+    opensOn: 'data',
   },
   {
     id: 'customers',

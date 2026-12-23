@@ -98,6 +98,48 @@ test('a spreadsheet opens on its first table, and another sheet can be chosen', 
   await expect(page.getByText(/400 rows · 5 columns/)).toBeVisible();
 });
 
+/** Knows nothing about the app: it only ever presses what the guide points at, up to Export. */
+async function followGuide(page: Page): Promise<void> {
+  const guide = page.getByRole('region', { name: 'Guide' });
+  const shell = page.locator('.shell');
+  // A press can change the control and not the text: a suggestion first shows what it will do.
+  const now = async (): Promise<string> =>
+    `${await heading(page).innerText()} ${await guide.innerText()} ${await page.locator('.sug-preview').count()}`;
+  let presses = 0;
+  while ((await heading(page).innerText()) !== 'Export') {
+    expect(presses++).toBeLessThan(30);
+    await expect(shell).toHaveAttribute('data-guide', /./);
+    const before = await now();
+    const target = (await shell.getAttribute('data-guide')) ?? '';
+    const control = page.locator(`[data-guide-for="${target}"]`);
+    // On a laptop, a table must not hide the control behind a sideways scroll.
+    const box = await control.boundingBox();
+    expect((box?.x ?? 0) + (box?.width ?? 0), target).toBeLessThanOrEqual(1280);
+    await control.click();
+    await expect.poll(now).not.toBe(before);
+  }
+  mark(`guide finished in ${presses} presses`);
+  await expect(guide).toContainText('That was the whole path');
+  await page.getByRole('button', { name: 'Finish the guide' }).click();
+  await expect(guide).toBeHidden();
+}
+
+test('the guide alone leads from the start page to a tested model', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Show me how' }).click();
+  await expect(heading(page)).toHaveText('Target');
+  await followGuide(page);
+});
+
+test('the guide can be switched on later, and copes with a messy file', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /messy file/ }).click();
+  await expect(heading(page)).toHaveText('Data');
+  await page.getByRole('button', { name: 'Help' }).click();
+  await page.getByRole('button', { name: 'Guide me step by step' }).click();
+  await followGuide(page);
+});
+
 test('several models train in one go and are ranked', async ({ page }) => {
   await toModelScreen(page);
   // a model that needs scaled columns is named, and one press scales them

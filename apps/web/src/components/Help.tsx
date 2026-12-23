@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useUi } from '../state/ui';
 
 /** Plain answers to the questions a first-time user has. Kept short; the design docs have the rest. */
 export const HELP: { title: string; body: string }[] = [
@@ -47,6 +48,7 @@ export const HELP: { title: string; body: string }[] = [
 /** The help panel: a native dialog, so Escape closes it and focus stays inside while it is open. */
 export function Help({ open, onClose }: { open: boolean; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const { guide, setGuide } = useUi();
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
@@ -62,6 +64,19 @@ export function Help({ open, onClose }: { open: boolean; onClose: () => void }) 
         </button>
       </div>
       <div className="help-body">
+        <section>
+          <h3>New to this?</h3>
+          <p>The guide explains each screen and points at what to do next, on any data.</p>
+          <button
+            type="button"
+            onClick={() => {
+              setGuide(!guide);
+              onClose();
+            }}
+          >
+            {guide ? 'End the guide' : 'Guide me step by step'}
+          </button>
+        </section>
         {HELP.map((h) => (
           <section key={h.title}>
             <h3>{h.title}</h3>
