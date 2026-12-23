@@ -61,6 +61,13 @@ def test_classification_models_learn(housing, algorithm, floor):
     assert metrics["f1"] is not None
 
 
+def test_the_constant_guess_ignores_the_columns(housing):
+    number = prepared(housing, {"algorithm": "dummy"}, [("validate", {})]).ctx.results["n6"]["validation"]
+    assert number["r2"] <= 0  # always the training average, so it explains nothing
+    category = prepared(housing, {"algorithm": "dummy"}, [("validate", {})], task="classification", columns=CLASSIFICATION_COLUMNS)
+    assert category.ctx.results["n6"]["validation"]["roc_auc"] == 0.5  # it cannot rank rows
+
+
 def test_train_scores_are_recorded_for_overfitting_checks(housing):
     result = prepared(housing, {"algorithm": "random_forest"})
     assert {"rmse", "mae", "r2"} <= set(result.ctx.results["n5"]["train"])

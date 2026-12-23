@@ -43,6 +43,8 @@ def own(template_id, **change):
 
 
 CASES = {
+    "constant-guess": ([("split", {})] + PREP + [("model", {"algorithm": "dummy"}), ("validate", {"method": "holdout"})], "regression", None),
+    "constant-guess-classifier": ([("split", {"strategy": "stratified"})] + PREP + [("model", {"algorithm": "dummy"}), ("validate", {"method": "stratified_kfold", "k": 3})], "classification", CLASSIFY),
     "forest": ([("split", {})] + PREP + [("model", {"algorithm": "random_forest", "n_estimators": 20, "max_depth": 6}), ("validate", {"method": "holdout"})], "regression", None),
     "ridge-kfold": ([("split", {})] + PREP + [("model", {"algorithm": "ridge"}), ("validate", {"method": "kfold", "k": 4, "shuffle": True})], "regression", None),
     "boosting": ([("split", {})] + PREP + [("model", {"algorithm": "gradient_boosting", "n_estimators": 40}), ("validate", {"method": "holdout"})], "regression", None),

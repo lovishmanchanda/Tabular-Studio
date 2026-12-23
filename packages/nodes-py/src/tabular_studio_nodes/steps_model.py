@@ -10,6 +10,7 @@ import pandas as pd
 from sklearn import metrics as skm
 from sklearn.base import clone
 from sklearn.cluster import DBSCAN, AgglomerativeClustering, KMeans
+from sklearn.dummy import DummyClassifier, DummyRegressor
 from sklearn.ensemble import (
     AdaBoostClassifier, AdaBoostRegressor, BaggingClassifier, BaggingRegressor, ExtraTreesClassifier, ExtraTreesRegressor,
     HistGradientBoostingClassifier, HistGradientBoostingRegressor, RandomForestClassifier, RandomForestRegressor,
@@ -96,6 +97,8 @@ def build_estimator(algorithm: str, p: dict[str, Any], ctx: Ctx, early_stopping:
     clf = ctx.task == "classification"
     seed, jobs = ctx.seed, ctx.n_jobs
     pick = lambda a, b: a if clf else b  # noqa: E731
+    if algorithm == "dummy":
+        return pick(DummyClassifier, DummyRegressor)()  # the most common class, or the average
     if algorithm == "linear_regression":
         return LinearRegression(fit_intercept=p["fit_intercept"], positive=p["positive"])
     if algorithm == "ridge":
