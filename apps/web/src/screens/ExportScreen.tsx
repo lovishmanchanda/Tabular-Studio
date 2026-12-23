@@ -1,5 +1,5 @@
 import { modelName } from '../pipeline/models';
-import type { ExportFile, PredictCsvResult } from '@tabular-studio/engine-client';
+import type { ExportFile, PredictFileResult } from '@tabular-studio/engine-client';
 import { useRef, useState } from 'react';
 import { Notice } from '../components/ui';
 import { useCandidate } from '../finish/candidate';
@@ -8,6 +8,7 @@ import { runPayload } from '../finish/info';
 import { ensureModel, useFinish } from '../finish/model';
 import { testWasUsed } from '../finish/finalTest';
 import { formatScore, metricInfo } from '../runs/metrics';
+import { DATA_FILES } from '../state/actions';
 import { getEngine } from '../state/engine';
 import { useProject } from '../state/project';
 import { useUi } from '../state/ui';
@@ -45,7 +46,7 @@ function Predict({ runId }: { runId: string }) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const [result, setResult] = useState<(PredictCsvResult & { from: string }) | null>(null);
+  const [result, setResult] = useState<(PredictFileResult & { from: string }) | null>(null);
   const run = useCandidate();
 
   const choose = async (file: File | undefined): Promise<void> => {
@@ -55,7 +56,7 @@ function Predict({ runId }: { runId: string }) {
     setResult(null);
     try {
       await ensureModel(run);
-      const out = await getEngine().predictCsv(runId, {
+      const out = await getEngine().predictFile(runId, {
         name: file.name,
         bytes: await file.arrayBuffer(),
       });
@@ -75,17 +76,18 @@ function Predict({ runId }: { runId: string }) {
     <section className="card stack" aria-label="Predict on a new file">
       <h2>Predict for new rows</h2>
       <p className="muted">
-        Choose a CSV with the same columns as your training file (the column to predict can be
-        missing). The predictions are made on this computer; the file is not uploaded.
+        Choose a CSV or Excel file with the same columns as your training file (the column to
+        predict can be missing). The predictions are made on this computer; the file is not
+        uploaded.
       </p>
       <div className="row">
         <input
           ref={input}
           type="file"
-          accept=".csv,text/csv"
+          accept={DATA_FILES}
           onChange={(e) => void choose(e.target.files?.[0])}
           disabled={busy}
-          aria-label="New CSV file"
+          aria-label="New data file"
         />
         {busy && (
           <span className="muted" role="status">

@@ -1,7 +1,8 @@
 import { useRef, useState, type DragEvent } from 'react';
 import { ColumnTable } from '../components/ColumnTable';
 import { Field, Notice, count } from '../components/ui';
-import { openFile, reloadWithSettings } from '../state/actions';
+import type { LoadSettings } from '@tabular-studio/engine-client';
+import { DATA_FILES, openFile, reloadWithSettings } from '../state/actions';
 import { useEngine } from '../state/engine';
 import { useProject } from '../state/project';
 import { useUi } from '../state/ui';
@@ -57,14 +58,14 @@ export function DataScreen({
           onDragLeave={() => setOver(false)}
           onDrop={onDrop}
         >
-          <p>Drop a CSV file here</p>
+          <p>Drop a CSV or Excel file here</p>
           <button type="button" disabled={!ready || busy} onClick={() => input.current?.click()}>
             Choose a file
           </button>
           <input
             ref={input}
             type="file"
-            accept=".csv,text/csv,text/plain"
+            accept={DATA_FILES}
             hidden
             onChange={(e) => takeFile(e.target.files?.[0])}
           />
@@ -95,7 +96,10 @@ export function DataScreen({
     );
   }
 
-  const { profile, settings } = dataset;
+  const { profile, settings, sheets = [] } = dataset;
+  const expert = mode === 'expert';
+  const change = (patch: LoadSettings): void =>
+    void run(() => reloadWithSettings({ ...settings, ...patch }));
   return (
     <div className="stack">
       <div className="summary">
@@ -105,6 +109,10 @@ export function DataScreen({
           {profile.memoryMB != null
             ? ` · ${Math.round(profile.memoryMB * 10) / 10} MB in memory`
             : ''}
+          {settings.sheet ? ` · sheet “${settings.sheet}”` : ''}
+          {settings.skipRows
+            ? ` · ${settings.skipRows} ${settings.skipRows === 1 ? 'row' : 'rows'} above the column names skipped`
+            : ''}
         </span>
         <button type="button" onClick={() => update({ dataset: null, splitResult: null })}>
           Choose another file
@@ -112,43 +120,65 @@ export function DataScreen({
       </div>
       {error && <Notice kind="error">{error}</Notice>}
       <p className="muted">Check that the columns look right, then continue.</p>
-      {mode === 'expert' && (
-        <fieldset className="settings">
+      {(expert || sheets.length > 1) && (
+        <fieldset className="settings" disabled={busy}>
           <legend>How the file is read</legend>
-          <Field label="Separator">
-            <select
-              value={settings.delimiter ?? ','}
-              onChange={(e) =>
-                void run(() => reloadWithSettings({ ...settings, delimiter: e.target.value }))
-              }
-            >
-              <option value=",">Comma</option>
-              <option value=";">Semicolon</option>
-              <option value={'\t'}>Tab</option>
-              <option value="|">Bar</option>
-            </select>
-          </Field>
-          <Field label="First row has column names">
-            <input
-              type="checkbox"
-              checked={settings.header !== false}
-              onChange={(e) =>
-                void run(() => reloadWithSettings({ ...settings, header: e.target.checked }))
-              }
-            />
-          </Field>
-          <Field label="Text encoding">
-            <select
-              value={settings.encoding ?? 'utf-8'}
-              onChange={(e) =>
-                void run(() => reloadWithSettings({ ...settings, encoding: e.target.value }))
-              }
-            >
-              <option value="utf-8">UTF-8</option>
-              <option value="latin-1">Latin-1</option>
-              <option value="utf-16">UTF-16</option>
-            </select>
-          </Field>
+          {sheets.length > 1 && (
+            <Field label="Sheet">
+              <select
+                value={settings.sheet ?? ''}
+                onChange={(e) => change({ sheet: e.target.value, skipRows: null })}
+              >
+                {sheets.map((name) => (
+                  <option key={name}>{name}</option>
+                ))}
+              </select>
+            </Field>
+          )}
+          {expert && !settings.sheet && (
+            <>
+              <Field label="Separator">
+                <select
+                  value={settings.delimiter ?? ','}
+                  onChange={(e) => change({ delimiter: e.target.value })}
+                >
+                  <option value=",">Comma</option>
+                  <option value=";">Semicolon</option>
+                  <option value={'\t'}>Tab</option>
+                  <option value="|">Bar</option>
+                </select>
+              </Field>
+              <Field label="Text encoding">
+                <select
+                  value={settings.encoding ?? 'utf-8'}
+                  onChange={(e) => change({ encoding: e.target.value })}
+                >
+                  <option value="utf-8">UTF-8</option>
+                  <option value="latin-1">Latin-1</option>
+                  <option value="utf-16">UTF-16</option>
+                </select>
+              </Field>
+            </>
+          )}
+          {expert && (
+            <>
+              <Field label="Rows above the column names">
+                <input
+                  type="number"
+                  min={0}
+                  value={settings.skipRows ?? 0}
+                  onChange={(e) => change({ skipRows: Math.max(0, Number(e.target.value) || 0) })}
+                />
+              </Field>
+              <Field label="First row has column names">
+                <input
+                  type="checkbox"
+                  checked={settings.header !== false}
+                  onChange={(e) => change({ header: e.target.checked })}
+                />
+              </Field>
+            </>
+          )}
         </fieldset>
       )}
       <ColumnTable columns={profile.columns} />

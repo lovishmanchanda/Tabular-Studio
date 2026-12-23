@@ -141,7 +141,7 @@ def test_fitted_steps_come_back_with_their_cached_result(housing):
 @pytest.fixture
 def open_housing(housing):
     session.reset()
-    session.open_csv((housing.to_csv(index=False)).encode())
+    session.open_file((housing.to_csv(index=False)).encode())
     yield
     session.reset()
 
@@ -165,7 +165,7 @@ def test_the_session_reports_what_it_reused_and_both_profiles(open_housing):
 def test_opening_another_file_empties_the_cache(open_housing, housing):
     pipeline = make_pipeline(STEPS)
     session.run_early(json.dumps(pipeline), json.dumps(hashes_of(pipeline)))
-    session.open_csv((housing.to_csv(index=False)).encode())
+    session.open_file((housing.to_csv(index=False)).encode())
     again = json.loads(session.run_early(json.dumps(pipeline), json.dumps(hashes_of(pipeline))))
     assert again["ran"]["reused"] == []
 

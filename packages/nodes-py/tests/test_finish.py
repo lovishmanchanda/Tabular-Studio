@@ -20,7 +20,7 @@ ORDERED = ("split", {"shuffle": False})
 
 def train(housing, algorithm="random_forest", task="regression", extra=None, run_id="r1", split=ORDERED):
     session.reset()
-    session.open_csv(housing.to_csv(index=False).encode())
+    session.open_file(housing.to_csv(index=False).encode())
     steps = [split, *PREP, ("model", {"algorithm": algorithm, **(extra or {})}), ("validate", {"method": "holdout"})]
     pipeline = make_pipeline(steps, task=task, columns=CLASSIFY if task == "classification" else None)
     outcome = json.loads(session.run_train(json.dumps(pipeline), json.dumps(hashes_of(pipeline)), run_id, "off", lambda _: None))
@@ -111,7 +111,7 @@ def test_new_rows_are_predicted_like_the_rows_the_app_held_back(housing):
     held = session._runs["r1"]
     expected = held["model"].predict(held["data"].parts["test"])
     new = housing.iloc[-len(expected):]
-    out = json.loads(session.predict_csv("r1", new.to_csv(index=False).encode()))
+    out = json.loads(session.predict_file("r1", new.to_csv(index=False).encode()))
     got = pd.read_csv(io.StringIO(out["csv"]))
     assert out["rows"] == len(expected)
     assert got["prediction"].to_numpy() == pytest.approx(expected)
@@ -123,12 +123,12 @@ def test_new_rows_are_predicted_like_the_rows_the_app_held_back(housing):
 def test_a_new_file_missing_a_column_is_refused_in_plain_words(housing):
     train(housing)
     with pytest.raises(ValueError, match="E_MISSING_COLUMNS.*'area'"):
-        session.predict_csv("r1", housing.drop(columns=["area"]).to_csv(index=False).encode())
+        session.predict_file("r1", housing.drop(columns=["area"]).to_csv(index=False).encode())
 
 
 def test_a_classifier_returns_a_share_for_each_class(housing):
     train(housing, "logistic_regression", "classification", split=("split", {"strategy": "stratified"}))
-    out = json.loads(session.predict_csv("r1", housing.head(5).to_csv(index=False).encode()))
+    out = json.loads(session.predict_file("r1", housing.head(5).to_csv(index=False).encode()))
     assert {"probability_0", "probability_1"} <= set(out["preview"][0])
 
 
@@ -151,7 +151,7 @@ def test_the_script_the_notebook_and_the_card_are_made_without_a_model(housing):
 def test_the_bundle_predicts_on_its_own_with_the_same_answers(housing, tmp_path, algorithm, extra):
     train(housing, algorithm, extra=extra)
     new = housing.tail(40)
-    inside = pd.read_csv(io.StringIO(json.loads(session.predict_csv("r1", new.to_csv(index=False).encode()))["csv"]))
+    inside = pd.read_csv(io.StringIO(json.loads(session.predict_file("r1", new.to_csv(index=False).encode()))["csv"]))
     blob = json.loads(session.export_bundle("r1", json.dumps({"fileName": "demo", "name": "Demo", "metrics": {}})))["files"][0]
     import base64
 
@@ -168,14 +168,14 @@ def test_the_bundle_predicts_on_its_own_with_the_same_answers(housing, tmp_path,
 def test_saved_cache_entries_bring_a_fresh_session_back_without_rerunning(housing):
     session.reset()
     data = housing.to_csv(index=False).encode()
-    session.open_csv(data)
+    session.open_file(data)
     pipeline = make_pipeline([ORDERED, *PREP])
     hashes = hashes_of(pipeline)
     first = json.loads(session.run_early(json.dumps(pipeline), json.dumps(hashes)))
     assert first["ran"]["executed"]
     saved = {k: session.cache_export(k) for k in json.loads(session.cache_keys())}
     session.reset()
-    session.open_csv(data)
+    session.open_file(data)
     assert all(session.cache_import(k, v) for k, v in saved.items())
     second = json.loads(session.run_early(json.dumps(pipeline), json.dumps(hashes)))
     assert second["ran"]["executed"] == [] or second["ran"]["executed"] == ["n0"]
@@ -193,7 +193,7 @@ def test_a_model_trained_on_cached_steps_can_still_prepare_new_rows(housing):
     """When the steps before the model are loaded from the cache, what they learned must come along."""
     session.reset()
     data = housing.to_csv(index=False).encode()
-    session.open_csv(data)
+    session.open_file(data)
     steps = [ORDERED, *PREP, ("model", {"algorithm": "linear_regression"}), ("validate", {"method": "holdout"})]
     early = make_pipeline(steps[:4])
     session.run_early(json.dumps(early), json.dumps(hashes_of(early)))
@@ -203,20 +203,20 @@ def test_a_model_trained_on_cached_steps_can_still_prepare_new_rows(housing):
     new = housing.tail(10)
     held = session._runs["r1"]
     expected = held["model"].predict(held["data"].parts["test"].tail(10))
-    got = json.loads(session.predict_csv("r1", new.to_csv(index=False).encode()))
+    got = json.loads(session.predict_file("r1", new.to_csv(index=False).encode()))
     assert [r["prediction"] for r in got["preview"]] == pytest.approx(list(expected))
 
 
 def test_the_learned_steps_survive_saving_and_restoring_the_cache(housing):
     session.reset()
     data = housing.to_csv(index=False).encode()
-    session.open_csv(data)
+    session.open_file(data)
     steps = [ORDERED, *PREP, ("model", {"algorithm": "ridge"}), ("validate", {"method": "holdout"})]
     early = make_pipeline(steps[:4])
     session.run_early(json.dumps(early), json.dumps(hashes_of(early)))
     saved = {k: session.cache_export(k) for k in json.loads(session.cache_keys())}
     session.reset()
-    session.open_csv(data)
+    session.open_file(data)
     for k, v in saved.items():
         assert session.cache_import(k, v)
     full = make_pipeline(steps)

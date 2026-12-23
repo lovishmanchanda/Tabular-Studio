@@ -11,6 +11,9 @@ export function friendlyError(name: string, message: string): string {
   if (/MemoryError|out of memory|Cannot enlarge memory/i.test(`${name} ${message}`)) {
     return 'The file is too big for this computer to hold in the browser. Try a smaller sample of the rows.';
   }
+  if (/Calamine|PasswordError|ZipError|XmlError/.test(name)) {
+    return 'The spreadsheet could not be opened. If it has a password, save a copy without one. Excel (.xlsx, .xlsb, .xls) and OpenDocument (.ods) files can be read.';
+  }
   if (/KeyError/.test(name)) return message.replace(/^KeyError:\s*/, '').replace(/^"|"$/g, '');
   const cleaned = message
     .replace(/^[\w.]*(Error|Exception):\s*/, '')

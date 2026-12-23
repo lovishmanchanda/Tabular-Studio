@@ -13,7 +13,7 @@ SPLIT = ("split", {"strategy": "stratified"})
 def draw(housing, config, classification=True):
     pipeline = make_pipeline([SPLIT], task="classification" if classification else "regression", columns=CLASSIFY if classification else None)
     session.reset()
-    session.open_csv(housing.to_csv(index=False).encode())
+    session.open_file(housing.to_csv(index=False).encode())
     try:
         return json.loads(session.chart_data(json.dumps(pipeline), "{}", "n1", json.dumps(config)))
     finally:

@@ -4,7 +4,7 @@ This page explains how the project works and why it was built the way it was. It
 
 ## 1. The idea, and the three problems it has to solve
 
-Tabular Studio lets a person take a CSV file through a whole modelling project in the browser, without writing code, and without sending the data anywhere. Three problems shape almost every decision:
+Tabular Studio lets a person take a CSV or Excel file through a whole modelling project in the browser, without writing code, and without sending the data anywhere. Three problems shape almost every decision:
 
 1. **Honesty.** It is easy to get a flattering score by accident: fill missing values using the whole file, scale on all the rows, or look at the test score and then tweak the model. The tool has to make the honest path the easy one and the dishonest one hard.
 2. **Privacy and cost.** Running everything on the person's computer means no server to pay for, no upload, and no account. It also means the machine learning has to run inside a web page.
@@ -75,7 +75,7 @@ The thresholds live in [thresholds.json](../packages/rules/src/thresholds.json) 
 
 [apps/web](../apps/web) is a React app with one small store per concern (project, runs, engine, UI, dock) rather than one large store. Each of the fourteen screens is a component in [screens/](../apps/web/src/screens) that reads the project, shows choices, and writes them back. A screen unlocks when the one before it is complete ([screens.ts](../apps/web/src/screens.ts)), and the reason a Next button is disabled is computed in one function ([gates.ts](../apps/web/src/state/gates.ts)).
 
-Everything is autosaved in the browser. A **project file** stores the choices (never the data), and opening one with the same CSV reproduces the work.
+Everything is autosaved in the browser. A **project file** stores the choices (never the data), and opening one with the same data reproduces the work.
 
 Charts are hand-written SVG components ([Graphs.tsx](../apps/web/src/components/Graphs.tsx)), chosen over a chart library after measuring that a 6-second neural-network run produced no main-thread task over 50 ms. Colours come from design tokens, so light and dark themes cannot drift apart, and a test checks the contrast of every text colour in both.
 

@@ -33,7 +33,7 @@ export const SCREENS: ScreenDef[] = [
   {
     id: 'data',
     title: 'Data',
-    purpose: 'Add your CSV file. It stays on this computer.',
+    purpose: 'Add your CSV or Excel file. It stays on this computer.',
     available: true,
   },
   {

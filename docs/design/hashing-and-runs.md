@@ -61,7 +61,7 @@ Keys sorted alphabetically at every level, no whitespace, UTF-8, arrays keep ord
 The `load_csv` node's hash includes:
 
 - the **dataset fingerprint** (below),
-- the parse params (delimiter, header, encoding, missing markers, `sampleRows`),
+- the parse params (delimiter, header, encoding, missing markers, `sampleRows`, and the sheet and skipped rows of a spreadsheet),
 - the **dataset context**: task type, target column, and the role (`feature` / `exclude`) of every column.
 
 Putting the context in the root means changing the target or excluding a column invalidates the whole chain through normal hash propagation, with no special case.

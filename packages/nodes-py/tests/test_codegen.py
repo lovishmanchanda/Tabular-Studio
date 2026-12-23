@@ -16,7 +16,7 @@ PREP = [("impute", {"columns": ["age"]}), ("encode", {"columns": ["city"]}), ("s
 
 def engine_scores(housing, pipeline):
     session.reset()
-    session.open_csv(housing.to_csv(index=False).encode())
+    session.open_file(housing.to_csv(index=False).encode())
     outcome = json.loads(session.run_train(json.dumps(pipeline), json.dumps(hashes_of(pipeline)), "r", "off", lambda _: None))
     session.reset()
     assert outcome["status"] == "succeeded", outcome

@@ -1,7 +1,7 @@
 /// <reference lib="webworker" />
 // The in-browser engine: Python (Pyodide) running in a worker, so the page stays responsive.
 // It loads the Python runtime and the Tabular Studio package from this site, never from another host.
-import type { TrainingEvent } from '@tabular-studio/engine-client';
+import type { OpenedFile, TrainingEvent } from '@tabular-studio/engine-client';
 import type { WorkerMessage, WorkerRequest, WorkerResult } from './protocol';
 
 declare const self: DedicatedWorkerGlobalScope;
@@ -41,51 +41,40 @@ const LEARNING_STEPS = [
  */
 const ARROW_ROWS = 100_000;
 let rowCount = 0;
-let arrowLoaded = false;
-let learningLoaded = false;
-let boostingLoaded = false;
-let lightLoaded = false;
 
-/** Loads the heavier packages the first time a pipeline needs them (scikit-learn, and pyarrow for the result cache). */
-async function ensurePackagesFor(pipelineJson: string): Promise<void> {
-  if (!pyodide) return;
-  const nodes = (JSON.parse(pipelineJson) as { nodes: { type: string }[] }).nodes;
-  if (!learningLoaded && nodes.some((n) => LEARNING_STEPS.includes(n.type))) {
-    await loadWithNotice(
-      'scikit-learn',
-      'Loading the modelling library (scikit-learn, about 20 MB). This happens once, and the browser keeps it.',
-    );
-    learningLoaded = true;
-  }
-  if (!arrowLoaded && rowCount >= ARROW_ROWS) {
-    await loadWithNotice(
-      'pyarrow',
-      'Loading the table library for large files (pyarrow, about 10 MB). This happens once.',
-    );
-    arrowLoaded = true;
-  }
-  // XGBoost is only fetched when a boosting model is trained.
-  if (!boostingLoaded && pipelineJson.includes('"gradient_boosting"')) {
-    await loadWithNotice('xgboost', 'Loading XGBoost (about 1 MB). This happens once.');
-    boostingLoaded = true;
-  }
-  if (!lightLoaded && pipelineJson.includes('"lightgbm"')) {
-    await loadWithNotice('lightgbm', 'Loading LightGBM (about 3 MB). This happens once.');
-    lightLoaded = true;
-  }
-}
+/** Libraries that are downloaded when something first needs them, and what the page says meanwhile. */
+const ON_DEMAND = {
+  'scikit-learn':
+    'Loading the modelling library (scikit-learn, about 20 MB). This happens once, and the browser keeps it.',
+  pyarrow: 'Loading the table library for large files (pyarrow, about 10 MB). This happens once.',
+  xgboost: 'Loading XGBoost (about 1 MB). This happens once.',
+  lightgbm: 'Loading LightGBM (about 3 MB). This happens once.',
+  'python-calamine': 'Loading the spreadsheet reader (under 1 MB). This happens once.',
+} as const;
+const loaded = new Set<string>();
 
-const post = (message: WorkerMessage): void => self.postMessage(message);
-
-/** Loads a package and tells the page why the pause is happening. */
-async function loadWithNotice(name: string, text: string): Promise<void> {
-  post({ type: 'notice', text });
+/** Loads a library the first time it is needed, and tells the page why the pause is happening. */
+async function need(library: keyof typeof ON_DEMAND): Promise<void> {
+  if (loaded.has(library)) return;
+  post({ type: 'notice', text: ON_DEMAND[library] });
   try {
-    await pyodide?.loadPackage(name);
+    await pyodide?.loadPackage(library);
+    loaded.add(library);
   } finally {
     post({ type: 'notice', text: null });
   }
 }
+
+/** Loads the heavier libraries a pipeline needs. */
+async function ensurePackagesFor(pipelineJson: string): Promise<void> {
+  const nodes = (JSON.parse(pipelineJson) as { nodes: { type: string }[] }).nodes;
+  if (nodes.some((n) => LEARNING_STEPS.includes(n.type))) await need('scikit-learn');
+  if (rowCount >= ARROW_ROWS) await need('pyarrow');
+  if (pipelineJson.includes('"gradient_boosting"')) await need('xgboost');
+  if (pipelineJson.includes('"lightgbm"')) await need('lightgbm');
+}
+
+const post = (message: WorkerMessage): void => self.postMessage(message);
 
 /** Runs Python source with named values and returns the text it leaves in `_out`. */
 function py(source: string, values: Record<string, unknown> = {}): string {
@@ -93,6 +82,16 @@ function py(source: string, values: Record<string, unknown> = {}): string {
   for (const [name, value] of Object.entries(values)) pyodide.globals.set(name, value);
   pyodide.runPython(source);
   return String(pyodide.globals.get('_out'));
+}
+
+/** Puts a data file where Python can read it, with the reader it needs. Returns its path. */
+async function storeFile(file: { name: string; bytes: ArrayBuffer }): Promise<string> {
+  pyodide?.FS.mkdirTree('/data');
+  const path = `/data/${file.name.replace(/[^\w.-]/g, '_')}`;
+  pyodide?.FS.writeFile(path, new Uint8Array(file.bytes));
+  if (py('_out = session.is_spreadsheet(_path)', { _path: path }) === 'true')
+    await need('python-calamine');
+  return path;
 }
 
 async function init(
@@ -204,12 +203,9 @@ async function runCall(request: Extract<WorkerRequest, { type: 'call' }>): Promi
       proxy.destroy();
       return bytes;
     }
-    case 'predict_csv': {
+    case 'predict_file': {
       if (!request.file) throw new Error('No file to predict for');
-      pyodide?.FS.mkdirTree('/data');
-      const path = `/data/new_${request.id}.csv`;
-      pyodide?.FS.writeFile(path, new Uint8Array(request.file.bytes));
-      values['_a1'] = path;
+      values['_a1'] = await storeFile(request.file);
       return JSON.parse(py(`_out = ${call}`, values)) as WorkerResult;
     }
     case 'tune_search':
@@ -240,18 +236,15 @@ async function handle(request: WorkerRequest): Promise<void> {
       post({ type: 'result', id: request.id, result: await runCall(request) });
       return;
     }
-    if (request.type === 'openCsv') {
-      pyodide?.FS.mkdirTree('/data');
-      const path = `/data/${request.name.replace(/[^\w.-]/g, '_')}`;
-      pyodide?.FS.writeFile(path, new Uint8Array(request.bytes));
-      const profile = JSON.parse(
-        py('_out = session.open_csv(_path, _settings)', {
-          _path: path,
+    if (request.type === 'openFile') {
+      const opened = JSON.parse(
+        py('_out = session.open_file(_path, _settings)', {
+          _path: await storeFile(request),
           _settings: JSON.stringify(request.settings),
         }),
-      ) as { rows?: number };
-      rowCount = profile.rows ?? 0;
-      result = profile as WorkerResult;
+      ) as OpenedFile;
+      rowCount = opened.profile.rows;
+      result = opened;
     } else {
       await ensurePackagesFor(request.pipeline);
       result = JSON.parse(

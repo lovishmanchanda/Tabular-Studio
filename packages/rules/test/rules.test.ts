@@ -126,6 +126,17 @@ const CASES: Case[] = [
   },
   {
     rule: 'D04',
+    label: 'a sheet has no separator',
+    ctx: ctxOf(
+      pipelineOf([{ name: 'a;b;c', dtype: 'string', role: 'target' }], {
+        load: { sheet: 'Homes' },
+      }),
+      profileOf([col('a;b;c', 'string')], { columnCount: 1 }),
+    ),
+    count: 0,
+  },
+  {
+    rule: 'D04',
     label: 'a plain one-column file',
     ctx: ctxOf(
       pipelineOf([{ name: 'price', dtype: 'float', role: 'target' }]),

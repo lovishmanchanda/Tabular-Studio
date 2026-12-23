@@ -33,7 +33,24 @@ def customers(n: int = 400, seed: int = 11) -> pd.DataFrame:
     return pd.DataFrame({"customer_id": np.arange(n), "age": x[:, 0].round(1), "income": x[:, 1].round(1), "spend": x[:, 2].round(1), "segment": np.array(list("ABCD"))[label]})
 
 
+def workbook(path: Path) -> None:
+    """The samples as a person might keep them: a cover sheet, and a title above each table."""
+    import openpyxl
+
+    book = openpyxl.Workbook()
+    book.active.title = "About"
+    for name, title, frame in (("Homes", "Homes sold", housing()), ("Customers", "Our customers", customers())):
+        sheet = book.create_sheet(name)
+        sheet.append([title])
+        sheet.append([])
+        sheet.append(list(frame.columns))
+        for row in frame.astype(object).where(frame.notna(), None).itertuples(index=False):
+            sheet.append(list(row))
+    book.save(path)
+
+
 if __name__ == "__main__":
     housing().to_csv(OUT / "housing_small.csv", index=False)
     customers().to_csv(OUT / "customers_small.csv", index=False)
-    print("wrote housing_small.csv and customers_small.csv")
+    workbook(OUT / "samples.xlsx")
+    print("wrote housing_small.csv, customers_small.csv and samples.xlsx")

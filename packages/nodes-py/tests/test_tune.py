@@ -12,7 +12,7 @@ PREP = [("split", {}), ("impute", {"columns": ["age"]}), ("encode", {"columns": 
 @pytest.fixture
 def opened(housing):
     session.reset()
-    session.open_csv(housing.to_csv(index=False).encode())
+    session.open_file(housing.to_csv(index=False).encode())
     yield
     session.reset()
 

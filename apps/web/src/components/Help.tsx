@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 export const HELP: { title: string; body: string }[] = [
   {
     title: 'What happens, in order',
-    body: 'You add a CSV, say what to predict, tidy it, and split the rows into three parts. You prepare the columns, train a model, compare runs, look at what the best one relies on, test it once, and export it. Each screen unlocks when the one before is done.',
+    body: 'You add a CSV or Excel file, say what to predict, tidy it, and split the rows into three parts. You prepare the columns, train a model, compare runs, look at what the best one relies on, test it once, and export it. Each screen unlocks when the one before is done.',
   },
   {
     title: 'Training, validation and test rows',
@@ -32,7 +32,7 @@ export const HELP: { title: string; body: string }[] = [
   },
   {
     title: 'Your data and your work',
-    body: 'The file is read on this computer and is never uploaded. Your work is saved in this browser as you go. Save project file keeps your choices (not the data) as a file you can open later with the same CSV. Clearing the browser’s site data clears the saved work.',
+    body: 'The file is read on this computer and is never uploaded. Your work is saved in this browser as you go. Save project file keeps your choices (not the data) as a file you can open later with the same data. Clearing the browser’s site data clears the saved work.',
   },
   {
     title: 'Your own code, and going back',

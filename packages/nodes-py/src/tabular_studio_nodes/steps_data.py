@@ -8,19 +8,29 @@ import numpy as np
 import pandas as pd
 
 from .context import Ctx, Data
+from .registry import resolve_params
+from .spreadsheet import sheet_text
+
+
+def load_params(settings: dict[str, Any]) -> dict[str, Any]:
+    """Every setting of the loading step, with the defaults filled in."""
+    return resolve_params({"type": "load_csv", "params": {name: {"value": value} for name, value in settings.items()}})
 
 
 def load_csv(source: Any, p: dict[str, Any]) -> pd.DataFrame:
-    """Read a CSV file (path or file object) with the step's settings."""
+    """Read a data file (path or file object) with the step's settings: a CSV, or one sheet of a spreadsheet."""
+    if p["sheet"] is None:
+        how = {"sep": p["delimiter"], "encoding": p["encoding"], "skiprows": p["skipRows"]}
+    else:
+        source, how = sheet_text(source, p["sheet"], p["skipRows"]), {}
     return pd.read_csv(
         source,
-        sep=p["delimiter"],
         header=0 if p["header"] else None,
-        encoding=p["encoding"],
         na_values=p["missingMarkers"],
         keep_default_na=False,
         nrows=p["sampleRows"],
         parse_dates=p["dateColumns"] or False,
+        **how,
     )
 
 

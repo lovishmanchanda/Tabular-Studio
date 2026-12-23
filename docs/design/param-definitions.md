@@ -47,11 +47,16 @@ Which hyperparameters are valid is determined by `algorithm`.
 ## Data nodes
 
 ### `load_csv`
+
+Reads the data file. The name is from when only CSV files could be opened, and is kept so that saved pipelines still work.
+
 | Param | Type | Default | Constraints | Level |
 |---|---|---|---|---|
-| `delimiter` | enum | `","` | `,` `;` `\t` `\|` | basic |
+| `delimiter` | enum | `","` | `,` `;` `\t` `\|`; only when `sheet` is `null` | basic |
 | `header` | bool | `true` | | basic |
-| `encoding` | enum | `"utf-8"` | `utf-8`, `latin-1`, `utf-16` | advanced |
+| `encoding` | enum | `"utf-8"` | `utf-8`, `latin-1`, `utf-16`; only when `sheet` is `null` | advanced |
+| `sheet` | string | `null` (a text file) | the sheet of a spreadsheet to read | basic |
+| `skipRows` | int | `null` (none) | min 0; rows above the column names | advanced |
 | `missingMarkers` | list<string> | `["", "NA", "N/A", "NaN", "null"]` | | advanced |
 | `dateColumns` | columns | `null` | | advanced |
 | `sampleRows` | int | `null` (use all) | min 100 | advanced |

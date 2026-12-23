@@ -81,8 +81,8 @@ export function Startup({
             <p className="overline">Free and open source. Runs in your browser.</p>
             <h1>Build and test models from a spreadsheet, without code.</h1>
             <p className="lead">
-              Load a CSV file, prepare it, compare nineteen models and get one honest score on rows
-              that were kept aside. Your file never leaves this computer.
+              Load a CSV or Excel file, prepare it, compare nineteen models and get one honest score
+              on rows that were kept aside. Your file never leaves this computer.
             </p>
             <div className="hero-actions">
               <button
@@ -217,7 +217,7 @@ export function Startup({
 const STEPS: [string, string][] = [
   [
     'Load',
-    'Add a CSV file and say what to predict, a number or a category. Columns are described for you.',
+    'Add a CSV or Excel file and say what to predict, a number or a category. Columns are described for you.',
   ],
   [
     'Prepare',

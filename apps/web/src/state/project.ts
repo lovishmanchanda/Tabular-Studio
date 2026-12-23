@@ -11,6 +11,8 @@ export interface DatasetInfo {
   source: 'sample' | 'file';
   sampleId?: string;
   settings: LoadSettings;
+  /** The sheets of a spreadsheet, none for a CSV. */
+  sheets?: string[];
   profile: DatasetProfile;
 }
 

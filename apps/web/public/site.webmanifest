@@ -1,7 +1,7 @@
 {
   "name": "Tabular Studio",
   "short_name": "Tabular",
-  "description": "Train and check machine learning models from a CSV file, in your browser.",
+  "description": "Train and check machine learning models from a CSV or Excel file, in your browser.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#121211",

@@ -1,7 +1,7 @@
 import type {
-  DatasetProfile,
   EarlyRunResult,
   LoadSettings,
+  OpenedFile,
   TrainOutcome,
   TrainingEvent,
   VizLevel,
@@ -15,7 +15,7 @@ export type WorkerRequest =
       interrupt: SharedArrayBuffer | null;
       cancel: SharedArrayBuffer | null;
     }
-  | { id: number; type: 'openCsv'; name: string; bytes: ArrayBuffer; settings: LoadSettings }
+  | { id: number; type: 'openFile'; name: string; bytes: ArrayBuffer; settings: LoadSettings }
   | { id: number; type: 'runEarly'; pipeline: string; hashes: string }
   | {
       id: number;
@@ -31,7 +31,7 @@ export type WorkerRequest =
       type: 'call';
       fn: CallName;
       args: string[];
-      /** A file the call reads, for example the new CSV to predict. */
+      /** A file the call reads, for example the new rows to predict. */
       file?: { name: string; bytes: ArrayBuffer };
       /** Bytes handed to the call, for a result-cache entry. */
       blob?: Uint8Array;
@@ -44,7 +44,7 @@ export type CallName =
   | 'table_after'
   | 'chart_data'
   | 'test_run'
-  | 'predict_csv'
+  | 'predict_file'
   | 'predict_row'
   | 'export_text'
   | 'export_bundle'
@@ -53,7 +53,7 @@ export type CallName =
   | 'cache_import';
 
 export type WorkerResult =
-  | DatasetProfile
+  | OpenedFile
   | EarlyRunResult
   | TrainOutcome
   | Uint8Array

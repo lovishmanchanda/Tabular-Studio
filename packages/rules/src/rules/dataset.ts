@@ -71,7 +71,9 @@ export const D04: Rule = {
     if (ctx.raw.columnCount !== 1 || !first) return [];
     const found = DELIMITERS.find((d) => first.name.includes(d));
     const load = nodesOfType(ctx.pipeline, 'load_csv')[0];
-    if (!found || !load || paramValue(load, 'delimiter') === found) return [];
+    // A sheet has cells, not separators.
+    if (!found || !load || paramValue(load, 'sheet')) return [];
+    if (paramValue(load, 'delimiter') === found) return [];
     const label = found === '\t' ? 'a tab' : `"${found}"`;
     return [
       suggest(D04, {

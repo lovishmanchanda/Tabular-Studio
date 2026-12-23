@@ -33,7 +33,7 @@ The experiment code is in [experiments/engine-spike](../experiments/engine-spike
 
 1. **Delivery:** a website that runs locally in the browser. An optional installed companion adds speed, GPU and large files.
 2. **Engine:** Python (pandas, scikit-learn, XGBoost) in the browser via Pyodide, inside one Web Worker, behind an `Engine` interface.
-3. **Data types:** CSV first. Images and text (CNNs, transformers) later, through a second engine behind the same interface.
+3. **Data types:** CSV and spreadsheets first. Images and text (CNNs, transformers) later, through a second engine behind the same interface.
 4. **Flow:** guided wizard first. A canvas mode later, on the same pipeline file.
 5. **Users:** professionals, usable by students. Guided and Expert modes.
 6. **Suggestions are explicit rules** with the evidence shown.
