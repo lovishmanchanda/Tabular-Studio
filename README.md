@@ -53,6 +53,7 @@ What it does and cannot do today, with the full model list, is in **[docs/capabi
 ## What is in it
 
 - **19 models** for predicting a number or a category, from linear and logistic regression through forests, boosting (including XGBoost and LightGBM) and a neural network, to combined models (voting, stacking, bagging). Settings use the same names as the libraries.
+- **Try several models in one click**, ranked on validation rows, with a constant guess as the bar to beat.
 - **Searching for good settings:** grid, random and Bayesian search, scored by cross-validation on the training rows only.
 - **Your own Python** for the table (to oversample a rare class, say) in three modes that cannot leak test rows, with the data shown after every step and a version history you can go back to.
 - **Graphs:** spread, scatter, correlation grid and per-class boxes before training; mistakes, ROC and precision-recall curves, and per-class scores after it.

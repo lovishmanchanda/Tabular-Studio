@@ -5,10 +5,14 @@ import {
   SLOW_SECONDS,
   TOO_SLOW_SECONDS,
   WARN_MB,
-  defaultViz,
+  duration,
   estimateSeconds,
+  guardFor,
   memoryGuard,
 } from '../src/training/guard';
+import { choose } from '../src/pipeline/models';
+import { initialProject, type ProjectState } from '../src/state/project';
+import { col, profileOf } from './helpers';
 
 describe('the memory guard', () => {
   it('lets small jobs through without a word', () => {
@@ -59,11 +63,6 @@ describe('the memory guard', () => {
     const big = memoryGuard(rows, 10, 'mlp', { epochs: MLP_ROW_EPOCH_LIMIT / rows + 1 });
     expect(big.blocking).toMatch(/epochs/);
   });
-
-  it('picks the detail level from the size', () => {
-    expect(defaultViz(50_000)).toBe('full');
-    expect(defaultViz(50_001)).toBe('light');
-  });
 });
 
 describe('the time estimate', () => {
@@ -98,5 +97,51 @@ describe('the time estimate', () => {
     expect(estimateSeconds('svm', 160_000, 10)).toBeGreaterThan(TOO_SLOW_SECONDS);
     expect(huge.blocking).toMatch(/too many|would take/);
     expect(memoryGuard(5_000, 10, 'svm')).toMatchObject({ warning: null, blocking: null });
+  });
+});
+
+describe('the guard for a project', () => {
+  const project = (algorithm: string, patch: Partial<ProjectState> = {}): ProjectState => ({
+    ...initialProject(),
+    goal: 'number',
+    roles: { a: 'feature', b: 'exclude', y: 'target' },
+    splitResult: {
+      rows: { train: 100_000, validation: 0, test: 0 },
+      trainProfile: profileOf([col('a'), col('b'), col('y')]),
+    },
+    model: choose(algorithm),
+    ...patch,
+  });
+
+  it('counts the training rows, the feature columns and the settings of the model', () => {
+    expect(guardFor(project('random_forest'))).toEqual(
+      memoryGuard(100_000, 1, 'random_forest', { trees: 100 }),
+    );
+    expect(
+      guardFor(project('gradient_boosting', { model: choose('gradient_boosting', 'accurate') })),
+    ).toEqual(memoryGuard(100_000, 1, 'gradient_boosting', { rounds: 300, depth: 5 }));
+    expect(guardFor(project('mlp')).seconds).toBeCloseTo((100_000 * 100) / 94_000);
+  });
+
+  it('repeats the fit for every round when models are checked in rounds', () => {
+    const rounds = project('random_forest', { validation: { method: 'kfold', k: 4 } });
+    expect(guardFor(rounds).seconds).toBeCloseTo(guardFor(project('random_forest')).seconds * 4);
+  });
+
+  it('is silent before a model is chosen', () => {
+    expect(guardFor(initialProject())).toMatchObject({ seconds: 0, blocking: null, warning: null });
+  });
+});
+
+describe('a length of time in words', () => {
+  it('never says less than a second, and picks the unit', () => {
+    expect([0.01, 1.4, 2, 89, 90, 7200].map(duration)).toEqual([
+      '1 second',
+      '1 second',
+      '2 seconds',
+      '89 seconds',
+      '2 minutes',
+      '2.0 hours',
+    ]);
   });
 });

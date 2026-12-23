@@ -1,4 +1,6 @@
-import type { VizLevel } from '@tabular-studio/engine-client';
+import { paramSpecs } from '@tabular-studio/registry';
+import { TASK_OF_GOAL } from '../pipeline/guess';
+import type { ProjectState } from '../state/project';
 
 /**
  * How much the browser engine's memory grows, per byte of the prepared feature table (rows times
@@ -44,11 +46,26 @@ export const TOO_SLOW_SECONDS = 900;
 
 /** Settings that change how long or how big a run is. Anything left out uses the model's default. */
 export interface GuardSettings {
-  epochs?: number;
-  folds?: number;
-  trees?: number;
-  rounds?: number;
-  depth?: number;
+  epochs?: number | undefined;
+  folds?: number | undefined;
+  trees?: number | undefined;
+  rounds?: number | undefined;
+  depth?: number | undefined;
+}
+
+const FORESTS = ['random_forest', 'extra_trees'];
+
+/** Picks out of a model's settings the ones that decide how long a fit takes. */
+export function guardSettings(
+  algorithm: string,
+  read: (setting: string) => number | undefined,
+): GuardSettings {
+  const size = read('n_estimators') ?? read('max_iter');
+  return {
+    [FORESTS.includes(algorithm) ? 'trees' : 'rounds']: size,
+    epochs: read('epochs'),
+    depth: read('max_depth'),
+  };
 }
 
 /**
@@ -100,15 +117,18 @@ export function estimateSeconds(
   return seconds * (algorithm === 'knn' || algorithm === 'svm' ? 1 : folds);
 }
 
-const duration = (seconds: number): string =>
-  seconds < 90
-    ? `${Math.round(seconds)} seconds`
-    : seconds < 5400
-      ? `${Math.round(seconds / 60)} minutes`
-      : `${(seconds / 3600).toFixed(1)} hours`;
+/** A length of time in words, never less than a second. */
+export function duration(seconds: number): string {
+  if (seconds < 1.5) return '1 second';
+  if (seconds < 90) return `${Math.round(seconds)} seconds`;
+  if (seconds < 5400) return `${Math.round(seconds / 60)} minutes`;
+  return `${(seconds / 3600).toFixed(1)} hours`;
+}
 
 export interface Guard {
   estimateMB: number;
+  /** About how long the model step takes in the browser. */
+  seconds: number;
   /** Why the run cannot start, or null. */
   blocking: string | null;
   /** A heads-up that does not stop the run, or null. */
@@ -127,49 +147,65 @@ export function memoryGuard(
   settings: GuardSettings = {},
 ): Guard {
   const factor =
-    (algorithm === 'random_forest' || algorithm === 'extra_trees'
+    (FORESTS.includes(algorithm)
       ? FOREST_BASE + FOREST_PER_TREE * (settings.trees ?? 100)
       : (FACTOR[algorithm] ?? 8)) + (settings.folds ? 1 : 0);
   const estimateMB = Math.round(BASE_MB + (rows * columns * 8 * factor) / 1e6);
   const seconds = estimateSeconds(algorithm, rows, columns, settings);
   const n = rows.toLocaleString('en-GB');
-  if (algorithm === 'mlp' && settings.epochs && rows * settings.epochs > MLP_ROW_EPOCH_LIMIT) {
-    return {
-      estimateMB,
-      blocking: `${n} rows for ${settings.epochs} epochs is more than the browser can train in a reasonable time. Lower the epochs, use fewer rows, or choose another model.`,
-      warning: null,
-    };
-  }
-  if (estimateMB > BLOCK_MB) {
-    return {
-      estimateMB,
-      blocking: `This would need about ${estimateMB.toLocaleString('en-GB')} MB of memory, more than the browser can give. Use fewer rows or columns, or a lighter model.`,
-      warning: null,
-    };
-  }
-  if (seconds > TOO_SLOW_SECONDS) {
-    return {
-      estimateMB,
-      blocking: `${n} rows would take about ${duration(seconds)} with this model in the browser. Use fewer rows, or a faster model such as a random forest, XGBoost or a linear model.`,
-      warning: null,
-    };
-  }
-  if (estimateMB > WARN_MB) {
-    return {
-      estimateMB,
-      blocking: null,
-      warning: `This may need about ${estimateMB.toLocaleString('en-GB')} MB of memory. If the browser runs out, use fewer rows or columns.`,
-    };
-  }
-  if (seconds > SLOW_SECONDS) {
-    return {
-      estimateMB,
-      blocking: null,
-      warning: `This will take about ${duration(seconds)} in the browser. You can press Stop at any time.`,
-    };
-  }
-  return { estimateMB, blocking: null, warning: null };
+  const verdict = (blocking: string | null, warning: string | null = null): Guard => ({
+    estimateMB,
+    seconds,
+    blocking,
+    warning,
+  });
+  if (algorithm === 'mlp' && settings.epochs && rows * settings.epochs > MLP_ROW_EPOCH_LIMIT)
+    return verdict(
+      `${n} rows for ${settings.epochs} epochs is more than the browser can train in a reasonable time. Lower the epochs, use fewer rows, or choose another model.`,
+    );
+  if (estimateMB > BLOCK_MB)
+    return verdict(
+      `This would need about ${estimateMB.toLocaleString('en-GB')} MB of memory, more than the browser can give. Use fewer rows or columns, or a lighter model.`,
+    );
+  if (seconds > TOO_SLOW_SECONDS)
+    return verdict(
+      `${n} rows would take about ${duration(seconds)} with this model in the browser. Use fewer rows, or a faster model such as a random forest, XGBoost or a linear model.`,
+    );
+  if (estimateMB > WARN_MB)
+    return verdict(
+      null,
+      `This may need about ${estimateMB.toLocaleString('en-GB')} MB of memory. If the browser runs out, use fewer rows or columns.`,
+    );
+  if (seconds > SLOW_SECONDS)
+    return verdict(
+      null,
+      `This will take about ${duration(seconds)} in the browser. You can press Stop at any time.`,
+    );
+  return verdict(null);
 }
 
-/** `full` detail up to 50,000 rows, `light` above, as the event design says. */
-export const defaultViz = (rows: number): VizLevel => (rows <= 50_000 ? 'full' : 'light');
+/** The table a model would receive: its training rows and its feature columns. */
+export function trainingSize(project: ProjectState): { rows: number; columns: number } {
+  const { splitResult, roles } = project;
+  const prepared = splitResult?.outputProfile ?? splitResult?.trainProfile;
+  const features = (prepared?.columns ?? []).filter(
+    (c) => (roles[c.name] ?? 'feature') === 'feature',
+  );
+  return { rows: splitResult?.rows['train'] ?? 0, columns: Math.max(1, features.length) };
+}
+
+/** The guard for the project's chosen model, with its settings, on the project's rows. */
+export function guardFor(project: ProjectState): Guard {
+  const { model, goal, validation } = project;
+  if (!model || !goal) return { estimateMB: 0, seconds: 0, blocking: null, warning: null };
+  const { rows, columns } = trainingSize(project);
+  const specs = paramSpecs('model', model.algorithm, TASK_OF_GOAL[goal]);
+  const read = (setting: string): number | undefined => {
+    const value = model.params[setting]?.value ?? specs[setting]?.default;
+    return typeof value === 'number' ? value : undefined;
+  };
+  return memoryGuard(rows, columns, model.algorithm, {
+    ...guardSettings(model.algorithm, read),
+    folds: validation.method === 'holdout' ? undefined : validation.k,
+  });
+}

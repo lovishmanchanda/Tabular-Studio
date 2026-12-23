@@ -1,0 +1,170 @@
+# Tabular Studio: the next ten features
+
+The plan for what is built after the first release of the site. Companion to [roadmap.md](roadmap.md) (what has been built) and [backlog.md](backlog.md) (every known limit). Status: **started, feature 1 is built**.
+
+## The order
+
+| # | Feature | Size | Needs |
+|---|---|---|---|
+| 1 | Train several models in one click (**built**) | medium | nothing |
+| 2 | Excel files | small | nothing |
+| 3 | A guided first project, with more samples | medium | nothing |
+| 4 | Why this prediction? | medium | nothing |
+| 5 | An adjustable cut-off for yes/no models | medium | nothing |
+| 6 | A report to share | medium | 4 and 5, so it can include them |
+| 7 | Live training views for more models | medium | nothing |
+| 8 | Finding groups (clustering) | large | nothing |
+| 9 | Companion app (GPU, all cores, big files) | very large | a security review |
+| 10 | ONNX export | medium, uncertain | easier after 9 |
+
+The companion comes after 7 and 8 because it has to run everything the browser engine runs. Building those first means the connection between the page and the companion is designed once.
+
+**Checkpoint after 3.** The site is then much easier for a newcomer. That is the moment to watch about five people use it with their own files (B36), and to change the rest of this list if they point somewhere else.
+
+## How each one is built
+
+Each feature gets its own branch and pull request (6 and 9 get more than one if they grow). Each is done when:
+
+- the Python and TypeScript tests cover it, and `pnpm check` passes;
+- the exported script gives the same answer as the app, wherever the feature changes a prediction;
+- it has been tried in the browser in both themes, in Guided and Expert mode;
+- no step reads the test rows before the final test;
+- [capabilities.md](../capabilities.md), the README and the backlog say what is now true.
+
+## 1. Train several models in one click
+
+**Built.** A card on the Model screen lists the models that suit the task, each with a tick box and an estimate of its time. Six quick ones that work differently are ticked to begin with. One press trains them in turn, and the Train screen shows the list filling in with scores and the best so far.
+
+- `apps/web/src/training/several.ts` calls the existing training code once per model, on the choices as they were at the start. Every model becomes an ordinary run, so Compare, Explain and Export needed no new code.
+- The memory and time guard checks each model first. One that is too slow for the file cannot be ticked, and says why.
+- A new constant guess (the average, or the most common class) is included, so a weak model is easy to spot.
+- Models that lean on the size of the numbers (a neural network, say) get a warning when the columns are not scaled, with a button that scales them. It uses the same rule as the Suggestions panel.
+- An identical earlier run is reused. A model that fails does not stop the others. Stop, a crashed engine or another file ends the list.
+- Compare marks a run as out of date only when the data steps before the model changed. Before, every run of another model was marked.
+
+**Changed from the plan.** The Train screen does not jump to Compare by itself: it shows the ranking, and Next opens Compare.
+
+**Known limit.** Trying many models on the same validation rows makes the winner look slightly better than it is. The screen says so and points to the final test.
+
+## 2. Excel files
+
+**What the user sees.** The Data screen and "Predict for new rows" accept `.xlsx`, `.xls` and `.ods`. A file with several sheets asks which one to use.
+
+**How.**
+- The browser engine's package list includes `python-calamine`, which pandas can use to read these files. It is loaded only when a spreadsheet is opened, so the first load stays the same size.
+- The loading step gains a file type and a sheet name. The exported script, the bundle and the saved project use them too.
+- Common spreadsheet problems get a plain message: a title above the header, merged cells, an empty sheet, a password.
+
+**Watch for.** Dates and numbers stored as text. JSON and Parquet are left for later.
+
+## 3. A guided first project, with more samples
+
+**What the user sees.** "Show me how" on the start page opens a sample and leads through it, with one short tip per screen that points at the next button. It can be closed at any time.
+
+**How.**
+- Two new made-up samples written by `fixtures/data/generate.py`, so there are no licence questions: customers who leave (a category), and a messy file with duplicates, gaps, a `?` for missing values and an id column.
+- Tips are data in one file, one per screen, tied to the step the screen waits for. Keyboard and screen-reader use is part of the work.
+- An automatic test follows the whole guide, so it cannot go out of date without anyone noticing.
+
+**Done when** a new user gets from the start page to a tested model in under five minutes. This has to be timed with a real person (B14).
+
+## 4. Why this prediction?
+
+**What the user sees.** On Explain, picking a row (or filling in the what-if form) shows which columns pushed the answer up or down, and by how much.
+
+**How.**
+- The usual library for this (SHAP) is not in the browser engine. The same idea, Shapley values, is estimated by sampling: replace columns with values from training rows many times and average the change in the answer.
+- One method then works for all 19 models. XGBoost can calculate exact values itself, which gives the tests something to check the estimate against.
+- Encoded columns are joined back to the column in the file, so a person reads "city", not "city=Leeds".
+
+**Watch for.** It shows what the model used, not what causes the result in real life. The screen says so.
+
+## 5. An adjustable cut-off for yes/no models
+
+**What the user sees.** A slider on Explain for two-class models. Moving it updates the confusion matrix, precision, recall and the number of false alarms at once. An optional cost for each kind of mistake suggests a cut-off.
+
+**How.**
+- The engine sends the validation scores once, and the page recalculates as the slider moves.
+- The chosen cut-off is saved with the run, and used by the final test, predictions, the bundle, the script and the model card.
+- It is chosen on validation rows only, and is locked in before the test rows are opened. Changing it afterwards counts as another look at the test rows and needs a written reason.
+
+**Watch for.** Some models give a distance and not a probability. The slider then says "score" and shows that model's own range.
+
+## 6. A report to share
+
+**What the user sees.** "Download report" on Export: one HTML file with the data summary, the steps, the models tried, the graphs, one explained prediction, the cut-off, the final score and the limits. Printing it from the browser makes a PDF.
+
+**How.**
+- One file with its styles and graphs inside, no scripts, and nothing loaded from the internet, so it can be opened anywhere and emailed.
+- It reuses the model card's text and the app's own graphs.
+
+**Watch for.** Privacy: a report can contain real rows. Row values are left out unless the user ticks a box to include them.
+
+## 7. Live training views for more models
+
+**What the user sees.** The models that show nothing today get a picture that matches what they really do.
+
+| Model | View |
+|---|---|
+| LightGBM, histogram gradient boosting | the loss after every round, as for XGBoost |
+| AdaBoost | the score as each small tree joins, and how much each one counts |
+| Bagging | the score as models are added |
+| Voting, stacking | each member's score as it finishes, then the combined one |
+| Nearest neighbours | a map of the rows, and the neighbours that decide a chosen row |
+| Support vector machine | the same map with the rows that hold the boundary marked |
+| Naive Bayes | a bell curve for each class and column |
+
+**How.** The first five reuse the existing event stream and charts. The last three need one new view, a flat map of the rows made with PCA, which feature 8 also uses.
+
+**Watch for.** A flat map loses detail, so it is labelled as a simplified picture. As with today's views, a test checks that watching a model train does not change the result.
+
+## 8. Finding groups (clustering)
+
+**What the user sees.** The "find groups" goal works from start to finish: choose columns, get help choosing how many groups, see the groups on a map, read what makes each one different, name them, and download the file with a group beside every row.
+
+**How.**
+- The design exists in [clustering-variant.md](../design/clustering-variant.md), and K-means, DBSCAN and hierarchical clustering already run in the engine. The missing parts are the screens, trying several numbers of groups, the group descriptions, the exported code and the rules.
+- Built in three parts: columns, model and training; then descriptions, names and the map; then the stability check, export and rules.
+
+**Watch for.** There is no right answer to score against. The app says when the groups are weak and does not name a single winner across methods.
+
+## 9. Companion app
+
+**What the user sees.** A small program they install and start. The site then shows "Connected", with memory in use and the processor or graphics card to use, and a choice when there are two. Training runs on the computer itself, outside the browser. The site still works without it.
+
+**How.** The design is in [companion.md](../design/companion.md). It is built in this order, and stops if the first part fails:
+
+1. **Test the connection.** Can the live site reach a program on the same computer in Chrome, Edge and Safari, on Mac and Windows, and what does the browser ask the user? This has never been tried.
+2. **Processor version.** Pairing with a code, sending the file, running the same Python steps with every core, live events, Stop.
+3. **Graphics cards.** XGBoost on NVIDIA first, with a fallback to the processor. Then the memory bar and the choice of device.
+4. **Big files** read straight from disk.
+5. **Security review**, then publishing it as a Python package.
+
+**What to expect.** Measured so far: a random forest was about 5 times faster than in the browser using every core of the Mac, and XGBoost about 2.2 times faster on the RTX 4060 than on that laptop's processor. scikit-learn models do not use a graphics card, so most models gain from the extra cores and not from the GPU.
+
+**Decisions it forces.**
+- The site's security policy allows connections to its own address only. It has to allow this computer's address too, and "the page cannot send your data anywhere" has to be reworded to stay true.
+- The design says the companion never accepts code, but the app now has "Your own code" steps. Outside the browser those could read any file. The first version refuses them.
+
+## 10. ONNX export
+
+**What the user sees.** A model file that other languages and tools can run without Python.
+
+**How.** The usual converter is not in the browser engine. Two routes are tried on a small model before choosing:
+
+- **Write the file in the browser** for linear models, trees, forests, boosting and the neural network. Everyone could use it, but it is more code to maintain.
+- **Convert outside the browser**, in the companion or with a small script added to the bundle. Less code, but it needs Python once.
+
+**Watch for.** The preparation steps (filling, encoding, scaling) have to be in the file too, or people get wrong answers from raw data. Steps that cannot be converted, such as the user's own code, are refused with the reason. A test compares the ONNX answers with the app's.
+
+## What the maintainer has to do
+
+| When | What |
+|---|---|
+| Every feature | review and merge the pull request |
+| 3 | find someone who has never seen the app, and time them |
+| 9 | turn on the Windows laptop with the RTX 4060 for testing, and open a PyPI account before publishing |
+
+## Not in this plan
+
+Time series, images and text, accounts, and a drag-and-drop canvas. They stay in the backlog.

@@ -1319,6 +1319,22 @@ ul.plain {
   }
 }
 
+/* Try several models: a grid of tick boxes, each with a line of detail */
+.ticks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--space-2) var(--space-4);
+}
+.tick {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+.tick input {
+  margin-top: 3px;
+  accent-color: var(--accent-fill);
+}
+
 /* Training */
 .train-controls {
   display: grid;

@@ -193,7 +193,7 @@ Thresholds shown are defaults in the config file.
 | M01 | model is linear, logistic, knn, svm, mlp or kmeans and there is no `scale` upstream | Warn: these models are sensitive to feature ranges. Add `scale` `standard`. Shown on the Model screen, because it depends on the model chosen there. |
 | M02 | model is tree-based and a `scale` node exists | Info: not needed for trees, harmless. |
 | M03 | linear or logistic model and `encode.method == onehot` with `dropFirst` off | Tip: set `dropFirst`. |
-| M04 | no baseline run exists yet | Suggest running `linear_regression` or `logistic_regression` first, so every later model has something to beat. |
+| M04 | no baseline run (a linear model or the constant guess) exists yet | Suggest running `linear_regression` or `logistic_regression` first, so every later model has something to beat. |
 | M05 | `mlp` and rows < 1000 | Warn: neural nets usually need more data. Trees or linear models are safer here. |
 | M06 | `svm` and rows > 20,000 | Warn: slow in the browser. Suggest `gradient_boosting` or a sample. |
 | M07 | `knn` and (columns > 50 or rows > 50,000) | Warn: slow and distances become unreliable in many dimensions. |

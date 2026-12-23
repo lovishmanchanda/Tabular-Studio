@@ -8,6 +8,7 @@ import { formatScore, metricInfo } from '../runs/metrics';
 import {
   describeValue,
   diffRuns,
+  inputHash,
   rankRuns,
   trainScore,
   validationScore,
@@ -29,7 +30,8 @@ export function CompareScreen() {
   const [curves, setCurves] = useState<
     Record<string, { curve: CurvePoint[]; kind: CurveKind | null }>
   >({});
-  const metric = buildTrainingPipeline(project).pipeline.task.primaryMetric;
+  const { pipeline } = buildTrainingPipeline(project);
+  const metric = pipeline.task.primaryMetric;
   const info = metricInfo(metric);
   const ranked = useMemo(() => rankRuns(runs, metric), [runs, metric]);
   const others = runs.filter((r) => !ranked.includes(r));
@@ -82,8 +84,10 @@ export function CompareScreen() {
     recordEdit('Change how models are checked');
     useProject.setState({ validation: { ...project.validation, ...change } });
   };
+  // Another model or setting is a fair comparison; other data steps before the model are not.
+  const dataNow = inputHash(pipeline, hashes);
   const stale = (r: RunRecord): boolean =>
-    hashes['m1'] !== undefined && r.modelHash !== hashes['m1'];
+    dataNow !== undefined && inputHash(r.pipelineSnapshot, r.nodeHashes) !== dataNow;
 
   return (
     <div className="stack">
@@ -176,9 +180,9 @@ export function CompareScreen() {
                       {stale(r) && (
                         <span
                           className="tag"
-                          title="The settings or earlier steps changed since this run"
+                          title="The file or the steps before the model changed since this run"
                         >
-                          older settings
+                          older data steps
                         </span>
                       )}
                       {r === best && <span className="tag good">best</span>}

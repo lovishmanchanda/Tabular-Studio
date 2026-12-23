@@ -27,7 +27,7 @@ async function toModelScreen(page: Page): Promise<void> {
 
 test('from a sample to a tested, exported model', async ({ page }) => {
   await toModelScreen(page);
-  await page.getByText('Linear regression').first().click();
+  await page.getByRole('radio', { name: /^Linear regression/ }).click();
   await next(page).click();
   await expect(heading(page)).toHaveText('Train');
   await page.getByRole('button', { name: 'Start training' }).click();
@@ -71,9 +71,34 @@ test('from a sample to a tested, exported model', async ({ page }) => {
   }
 });
 
+test('several models train in one go and are ranked', async ({ page }) => {
+  await toModelScreen(page);
+  // a model that needs scaled columns is named, and one press scales them
+  await page.getByText('More models').click();
+  await page.getByRole('checkbox', { name: 'Nearest neighbours' }).check();
+  await expect(page.getByText(/unfairly low for: “Nearest neighbours”/)).toBeVisible();
+  await page.getByRole('button', { name: 'Put the number columns on the same scale' }).click();
+  await expect(page.getByText(/unfairly low/)).toBeHidden();
+  await page.getByRole('button', { name: 'Train 7 models' }).click();
+  await expect(heading(page)).toHaveText('Train');
+  const models = page.getByRole('region', { name: 'Several models' });
+  await expect(models.getByRole('heading', { name: 'The models you tried' })).toBeVisible();
+  await expect(models.getByRole('cell', { name: 'done', exact: true })).toHaveCount(7);
+  await expect(models.getByText('best', { exact: true })).toHaveCount(1);
+  mark('several models');
+
+  await next(page).click();
+  await expect(heading(page)).toHaveText('Compare');
+  const ranking = page.getByRole('region', { name: 'Leaderboard of runs' }).getByRole('row');
+  await expect(ranking).toHaveCount(8);
+  // whatever wins, a model that learns must beat one that always gives the same answer
+  await expect(ranking.last()).toContainText('Constant guess');
+  await expect(page.getByText('older data steps')).toHaveCount(0);
+});
+
 test('Stop ends a neural-network run and the engine can train again', async ({ page }) => {
   await toModelScreen(page);
-  await page.getByText('Neural network').first().click();
+  await page.getByRole('radio', { name: /^Neural network/ }).click();
   await next(page).click();
   await page.getByRole('button', { name: 'Start training' }).click();
   await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible();

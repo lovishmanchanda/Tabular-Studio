@@ -178,8 +178,8 @@ The rule engine proposes `stratified` for imbalanced classification, `group` whe
 
 | Task | Algorithms |
 |---|---|
-| regression | `linear_regression`, `ridge`, `lasso`, `decision_tree`, `random_forest`, `gradient_boosting`, `knn`, `svm`, `mlp` |
-| classification | `logistic_regression`, `decision_tree`, `random_forest`, `gradient_boosting`, `knn`, `svm`, `naive_bayes`, `mlp` |
+| regression | `dummy`, `linear_regression`, `ridge`, `lasso`, `decision_tree`, `random_forest`, `gradient_boosting`, `knn`, `svm`, `mlp` |
+| classification | `dummy`, `logistic_regression`, `decision_tree`, `random_forest`, `gradient_boosting`, `knn`, `svm`, `naive_bayes`, `mlp` |
 | clustering | `kmeans`, `dbscan`, `hierarchical` |
 
 | Common param | Type | Default | Constraints | Level |
@@ -188,6 +188,8 @@ The rule engine proposes `stratified` for imbalanced classification, `group` whe
 | `preset` | enum | `"balanced"` | `fast`, `balanced`, `accurate`. A shortcut that fills hyperparameters (stored with `source: "suggested"`). | basic |
 
 Hyperparameters (each stored as its own entry, `default` shown is the value used when `null`/unset):
+
+**dummy** (constant guess: the average, or the most common class): no settings.
 
 **linear_regression**: `fit_intercept` bool `true`.
 

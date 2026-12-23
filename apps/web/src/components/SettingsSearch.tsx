@@ -4,7 +4,7 @@ import { paramSpecs } from '@tabular-studio/registry';
 import { modelName } from '../pipeline/models';
 import { useProject } from '../state/project';
 import { useUi } from '../state/ui';
-import { SLOW_SECONDS, TOO_SLOW_SECONDS } from '../training/guard';
+import { SLOW_SECONDS, TOO_SLOW_SECONDS, duration, trainingSize } from '../training/guard';
 import { useRuns } from '../runs/store';
 import {
   defaultSpace,
@@ -18,9 +18,6 @@ import { Notice } from './ui';
 
 const fmt = (v: unknown): string =>
   typeof v === 'number' ? String(Number.isInteger(v) ? v : Number(v.toPrecision(4))) : String(v);
-
-const duration = (s: number): string =>
-  s < 90 ? `${Math.round(s)} seconds` : `${Math.round(s / 60)} minutes`;
 
 /**
  * Tries many combinations of a model's settings and ranks them. Every trial is scored by
@@ -50,13 +47,7 @@ export function SettingsSearch({
 
   if (!model || Object.keys(defaults).length === 0 || !project.splitResult) return null;
   const specs = paramSpecs('model', model.algorithm, task);
-  const rows = project.splitResult.rows['train'] ?? 0;
-  const output = project.splitResult.outputProfile ?? project.splitResult.trainProfile;
-  const columns = Math.max(
-    1,
-    (output?.columns ?? []).filter((c) => (project.roles[c.name] ?? 'feature') === 'feature')
-      .length,
-  );
+  const { rows, columns } = trainingSize(project);
   const config: SearchConfig = { method, nTrials: trials, folds, timeLimitSeconds: 300, space };
   const lastRun = runs.find((r) => r.algorithm === model.algorithm && r.status === 'succeeded');
   const seconds = searchSeconds(model.algorithm, rows, columns, config, {

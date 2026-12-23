@@ -18,8 +18,6 @@ import { requestRun, useCurrentHashes } from './run';
 import { useUi, type Mode } from './ui';
 
 /** What the rules see: the file as loaded, the training rows once split, and the pipeline. */
-const BASELINES = ['linear_regression', 'logistic_regression'];
-
 export function ruleContext(
   project: ProjectState,
   mode: Mode,
@@ -33,7 +31,7 @@ export function ruleContext(
     ...(project.splitResult?.trainProfile ? { train: project.splitResult.trainProfile } : {}),
     pipeline,
     task: pipeline.task.type,
-    runs: (extra.runs ?? []).map((r) => summaryOf(r, BASELINES)),
+    runs: (extra.runs ?? []).map(summaryOf),
     testUsed: (extra.runs ?? []).some((r) => r.metrics.test !== null),
     settings: { mode, disabledGroups: [], engine: 'browser' },
     thresholds: DEFAULT_THRESHOLDS,

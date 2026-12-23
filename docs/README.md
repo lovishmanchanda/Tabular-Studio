@@ -25,6 +25,7 @@ A browser-based, no-code way to do what people usually do in Jupyter notebooks: 
 | 16 | [capabilities.md](capabilities.md) | What the tool does today, what it cannot do yet, how to add a model | updated every phase |
 | 18 | [own-code.md](design/own-code.md) | Writing your own Python for the table, and the window that shows the data changing with a version history | built, tried on one machine |
 | 17 | [rule-audit.md](research/rule-audit.md) | The suggestions run on five public datasets, what it found and what was changed | done on one machine |
+| 19 | [next-features.md](planning/next-features.md) | The next ten features: order, how each is built, what to watch for | started |
 
 The experiment code is in [experiments/engine-spike](../experiments/engine-spike); run instructions for another machine are in [experiments/engine-spike/WINDOWS.md](../experiments/engine-spike/WINDOWS.md).
 

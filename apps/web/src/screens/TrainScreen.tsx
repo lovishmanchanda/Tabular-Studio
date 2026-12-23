@@ -4,15 +4,17 @@ import { useEffect, useRef, useState } from 'react';
 import { Bars } from '../components/train/Bars';
 import { CurveChart } from '../components/train/CurveChart';
 import { NetworkView } from '../components/train/NetworkView';
+import { SeveralProgress } from '../components/train/SeveralProgress';
 import { TreeView } from '../components/train/TreeView';
 import { Notice } from '../components/ui';
 import { buildTrainingPipeline } from '../pipeline/build';
-import { modelInfo } from '../pipeline/models';
+import { modelInfo, modelName } from '../pipeline/models';
 import { formatScore, metricInfo } from '../runs/metrics';
 import { loadEvents, useRuns } from '../runs/store';
 import { useProject } from '../state/project';
 import { useCurrentHashes } from '../state/run';
-import { findDuplicate, preflight, startTraining, stopTraining } from '../training/run';
+import { findDuplicate, preflight, startTraining } from '../training/run';
+import { clearSeveral, stopAll, useSeveral } from '../training/several';
 import {
   seek,
   setPacing,
@@ -224,17 +226,7 @@ function Picture({ visual }: { visual: VisualState }) {
       </div>
     );
   }
-  if (
-    algorithm === 'knn' ||
-    algorithm === 'svm' ||
-    algorithm === 'naive_bayes' ||
-    algorithm === 'adaboost' ||
-    algorithm === 'lightgbm' ||
-    algorithm === 'bagging' ||
-    algorithm === 'voting' ||
-    algorithm === 'stacking' ||
-    algorithm === 'hist_gradient_boosting'
-  )
+  if (algorithm && modelInfo(algorithm)?.watch === null)
     return (
       <p className="muted">
         This model trains in one step, so there is nothing to watch. Its scores appear when it
@@ -325,6 +317,9 @@ function Scores({ record, metric }: { record: RunRecord; metric: string }) {
 export function TrainScreen() {
   const project = useProject();
   const t = useTraining();
+  const several = useSeveral((s) => s.running);
+  // Between two models of a list nothing trains for a moment, but the work is not over.
+  const busy = t.running || several;
   const runs = useRuns((s) => s.runs);
   const hashes = useCurrentHashes((s) => s.hashes);
   const [duplicate, setDuplicate] = useState<RunRecord | null>(null);
@@ -353,9 +348,11 @@ export function TrainScreen() {
   const info = modelInfo(project.model.algorithm);
   const metric = buildTrainingPipeline(project).pipeline.task.primaryMetric;
   const record = runs.find((r) => r.runId === t.runId);
-  const lastDone = [...runs].reverse().find((r) => r.status === 'succeeded');
+  const done = runs.filter((r) => r.status === 'succeeded');
   const outdated =
-    lastDone !== undefined && hashes['m1'] !== undefined && lastDone.modelHash !== hashes['m1'];
+    done.length > 0 &&
+    hashes['m1'] !== undefined &&
+    !done.some((r) => r.modelHash === hashes['m1']);
 
   const start = async (force = false): Promise<void> => {
     setError(null);
@@ -365,6 +362,7 @@ export function TrainScreen() {
         if (found) return setDuplicate(found);
       }
       setDuplicate(null);
+      clearSeveral();
       await startTraining();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'The run could not start.');
@@ -381,14 +379,15 @@ export function TrainScreen() {
   const elapsed = elapsedSeconds.toFixed(1);
   const quiet = t.running && clock > 15 && clock - t.visual.elapsedMs / 1000 > 10;
   const total = t.events.length;
-  const finished = !t.running && t.runId !== null;
+  const finished = !busy && t.runId !== null;
+  const training = record ? modelName(record.algorithm) : (info?.name ?? '');
 
   return (
     <div className="stack">
       <div className="train-controls card">
         <div className="row">
-          {t.running ? (
-            <button type="button" className="primary danger" onClick={() => void stopTraining()}>
+          {busy ? (
+            <button type="button" className="primary danger" onClick={() => void stopAll()}>
               Stop
             </button>
           ) : (
@@ -398,21 +397,23 @@ export function TrainScreen() {
               disabled={problem !== null}
               onClick={() => void start()}
             >
-              {runs.some((r) => r.status === 'succeeded') ? 'Train again' : 'Start training'}
+              {done.length > 0 ? 'Train again' : 'Start training'}
             </button>
           )}
           <span className="muted" role="status" aria-live="polite">
             {t.running
-              ? `Training ${info?.name ?? ''}… ${elapsed} s`
-              : t.replay
-                ? 'Replaying a finished run'
-                : t.outcome?.status === 'succeeded'
-                  ? `Finished in ${(t.outcome.durationMs / 1000).toFixed(1)} s`
-                  : t.outcome?.status === 'cancelled'
-                    ? 'Stopped'
-                    : t.outcome?.status === 'failed'
-                      ? 'The run stopped with a problem'
-                      : `Ready to train ${info?.name ?? 'the model'}`}
+              ? `Training ${training}… ${elapsed} s`
+              : several
+                ? 'Getting the next model ready…'
+                : t.replay
+                  ? 'Replaying a finished run'
+                  : t.outcome?.status === 'succeeded'
+                    ? `Finished in ${(t.outcome.durationMs / 1000).toFixed(1)} s`
+                    : t.outcome?.status === 'cancelled'
+                      ? 'Stopped'
+                      : t.outcome?.status === 'failed'
+                        ? 'The run stopped with a problem'
+                        : `Ready to train ${info?.name ?? 'the model'}`}
           </span>
         </div>
         {quiet && (
@@ -458,7 +459,7 @@ export function TrainScreen() {
             <span className="field-label">Detail</span>
             <select
               value={t.viz}
-              disabled={t.running}
+              disabled={busy}
               onChange={(e) =>
                 useTraining.setState({ viz: e.target.value as 'off' | 'light' | 'full' })
               }
@@ -491,7 +492,7 @@ export function TrainScreen() {
       {guard.warning && <Notice kind="warn">{guard.warning}</Notice>}
       {problem && <Notice kind="error">{problem}</Notice>}
       {error && <Notice kind="error">{error}</Notice>}
-      {outdated && !t.running && (
+      {outdated && !busy && (
         <Notice kind="info">
           The model or the steps before it changed since your last run, so that result is out of
           date.
@@ -515,6 +516,8 @@ export function TrainScreen() {
         </Notice>
       )}
 
+      <SeveralProgress />
+
       <Strip visual={t.visual} />
       {t.runId ? (
         <Picture visual={t.visual} />
@@ -523,7 +526,7 @@ export function TrainScreen() {
           <p>
             Press <strong>Start training</strong>. You will see the steps run, the model learn, and
             a score on rows it did not learn from.{' '}
-            {info ? `With ${info.name} you will see: ${info.watch.toLowerCase()}` : ''}
+            {info?.watch ? `With ${info.name} you will see: ${info.watch.toLowerCase()}` : ''}
           </p>
         </div>
       )}
@@ -548,7 +551,7 @@ export function TrainScreen() {
 
       {finished && record?.status === 'succeeded' && !t.replay && (
         <section className="card stack">
-          <h2>Result</h2>
+          <h2>Result of {record.label}</h2>
           <Scores record={record} metric={metric} />
           <p className="muted small">
             The left column is a check on rows the model has already seen, so it flatters the model.
@@ -578,7 +581,7 @@ export function TrainScreen() {
                     type="button"
                     className="quiet"
                     onClick={() => void replay(r)}
-                    disabled={t.running}
+                    disabled={busy}
                   >
                     Replay
                   </button>

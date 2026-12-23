@@ -37,6 +37,7 @@ export const SCALE_SENSITIVE = [
   'hierarchical',
 ] as const;
 const NAMES: Record<string, string> = {
+  dummy: 'constant guess',
   linear_regression: 'linear regression',
   ridge: 'ridge regression',
   lasso: 'lasso regression',
@@ -64,7 +65,8 @@ const NAMES: Record<string, string> = {
 /** What a person calls the model: "neural network", not "mlp". */
 export const algorithmName = (id: string): string => NAMES[id] ?? id.replaceAll('_', ' ');
 
-export const BASELINES = ['linear_regression', 'logistic_regression'] as const;
+/** Simple models that set the bar the others have to beat. */
+export const BASELINES: readonly string[] = ['dummy', 'linear_regression', 'logistic_regression'];
 
 export const NUMERIC = ['int', 'float'] as const;
 export const isNumeric = (c: ColumnProfile): boolean => c.dtype === 'int' || c.dtype === 'float';

@@ -133,7 +133,7 @@ Each screen below lists: what the user sees and does, what it writes, which rule
 ### 9. Model
 
 - **Sees:** three presets (Fast, Balanced, Accurate) and an algorithm list filtered by task, each with one line on strengths and the data size it suits. A baseline option is pre-selected as the recommended first run.
-- **User does:** picks a preset or an algorithm, and optionally edits hyperparameters.
+- **User does:** picks a preset or an algorithm, and optionally edits hyperparameters. Or ticks several models, which train one after another and are ranked on the Train screen.
 - **Writes:** `model` params (flat hyperparameters, each with its own `source`).
 - **Rules:** M01 to M08, with warnings tied to the chosen algorithm and data size.
 - **Continue when:** an algorithm is chosen and its required parameters are filled.

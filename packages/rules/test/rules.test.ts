@@ -1016,6 +1016,20 @@ describe('scaling advice for combined models', () => {
   });
 });
 
+describe('which run a suggestion is about', () => {
+  it('is the newest one that matches the model as it is set now, even if others ran after it', () => {
+    const ctx = regression([num('a')], { model: 'random_forest' });
+    const model = ctx.pipeline.nodes.find((n) => n.type === 'model')?.id ?? '';
+    const overfit = { trainScore: 1, validationScore: 1.5, modelNode: model };
+    const runs = [
+      run({ ...overfit, id: 'forest', nodeHash: 'now' }),
+      run({ ...overfit, id: 'other', nodeHash: 'before' }),
+    ];
+    const found = fired({ ...ctx, runs, hashes: { [model]: 'now' } }, 'R01');
+    expect(found.map((s) => s.target.name)).toEqual(['forest']);
+  });
+});
+
 describe('wording and what a suggestion changes', () => {
   it('a forest with a gap that still scores best on new rows is a tip, any other model with that gap a warning', () => {
     const forest = run({

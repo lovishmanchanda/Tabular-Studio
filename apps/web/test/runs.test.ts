@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { ColumnProfile, TrainOutcome, TrainingEvent } from '@tabular-studio/engine-client';
+import type { TrainOutcome, TrainingEvent } from '@tabular-studio/engine-client';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { buildTrainingPipeline } from '../src/pipeline/build';
 import { setColumnStep } from '../src/pipeline/prepare';
@@ -8,6 +8,7 @@ import {
   decimateEvents,
   diffRuns,
   finishedRecord,
+  inputHash,
   rankRuns,
   startedRecord,
   summaryOf,
@@ -26,17 +27,8 @@ import {
 import { useStorage } from '../src/state/persist';
 import { initialProject, type ProjectState } from '../src/state/project';
 import { memoryKv } from '../src/state/storage';
+import { col } from './helpers';
 
-const col = (name: string, dtype: ColumnProfile['dtype']): ColumnProfile => ({
-  name,
-  dtype,
-  missing: 0,
-  missingPct: 0,
-  unique: 100,
-  uniquePct: 0.1,
-  constant: false,
-  idLike: false,
-});
 const COLUMNS = [col('area', 'float'), col('age', 'float'), col('price', 'float')];
 
 function project(patch: Partial<ProjectState> = {}): ProjectState {
@@ -171,13 +163,27 @@ describe('comparing two runs', () => {
   });
 });
 
+describe('the data a model received', () => {
+  it('is the same for another model, and different after a change before the model', () => {
+    const of = (r: RunRecord): string | undefined => inputHash(r.pipelineSnapshot, r.nodeHashes);
+    const forest = record(project());
+    const ridge = record(project({ model: { algorithm: 'ridge', params: {}, preset: null } }));
+    const tidied = record(
+      project({ tidy: { dropDuplicates: false, dropMissingTarget: false, dropColumns: ['age'] } }),
+    );
+    expect(of(forest)).toBeDefined();
+    expect(of(ridge)).toBe(of(forest));
+    expect(of(tidied)).not.toBe(of(forest));
+  });
+});
+
 describe('what the rules see of a run', () => {
   it('carries the curves, how the fit ended and the model hash', () => {
     const r = record(project({ model: { algorithm: 'mlp', params: {}, preset: null } }), {
       algorithm: 'mlp',
       fit: { trainLoss: [3, 2], valLoss: [3, 2.5], stopped: 'max_epochs' },
     });
-    const s = summaryOf(r, ['linear_regression']);
+    const s = summaryOf(r);
     expect(s).toMatchObject({
       algorithm: 'mlp',
       baseline: false,
@@ -189,7 +195,7 @@ describe('what the rules see of a run', () => {
       trainScore: 1,
     });
     expect(s.nodeHash).toBe(r.modelHash);
-    expect(summaryOf(r, ['mlp']).baseline).toBe(true);
+    expect(summaryOf({ ...r, algorithm: 'linear_regression' }).baseline).toBe(true);
   });
 
   it('reports a failed run with its error code', () => {
@@ -198,7 +204,7 @@ describe('what the rules see of a run', () => {
       error: { code: 'E_NAN_LOSS', message: 'x', hint: 'y' },
       validation: null,
     });
-    expect(summaryOf(r, [])).toMatchObject({ status: 'failed', errorCode: 'E_NAN_LOSS' });
+    expect(summaryOf(r)).toMatchObject({ status: 'failed', errorCode: 'E_NAN_LOSS' });
   });
 });
 
