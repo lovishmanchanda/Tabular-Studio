@@ -1,17 +1,33 @@
 import type { TrainOutcome } from '@tabular-studio/engine-client';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { friendlyError } from '../src/engine/errors';
 import { fileBytes, fileStem } from '../src/finish/files';
-import { FIRST_REASON, otherTestedRuns, runFinalTest, testWasUsed } from '../src/finish/finalTest';
+import {
+  FIRST_REASON,
+  chooseCutoff,
+  otherTestedRuns,
+  runFinalTest,
+  testWasUsed,
+} from '../src/finish/finalTest';
 import { runPayload } from '../src/finish/info';
 import { compareScores } from '../src/finish/model';
 import { gapSentence } from '../src/screens/TestScreen';
 import { buildTrainingPipeline } from '../src/pipeline/build';
-import { finishedRecord, startedRecord, summaryOf, type RunRecord } from '../src/runs/records';
+import {
+  finishedRecord,
+  scoresInUse,
+  startedRecord,
+  summaryOf,
+  type ChosenCutoff,
+  type RunRecord,
+} from '../src/runs/records';
 import { useRuns } from '../src/runs/store';
+import { getEngine } from '../src/state/engine';
 import { blockedReason } from '../src/state/gates';
 import { initialProject, type ProjectState } from '../src/state/project';
 import { col } from './helpers';
+
+vi.mock('../src/state/engine', () => ({ getEngine: vi.fn() }));
 
 function project(): ProjectState {
   return {
@@ -92,6 +108,68 @@ describe('opening the test rows for a second model', () => {
     await expect(runFinalTest(b)).rejects.toThrow(/already opened/);
     await expect(runFinalTest(b, '   ')).rejects.toThrow(/already opened/);
     useRuns.setState({ runs: [], loaded: true });
+  });
+});
+
+describe('a chosen cut-off', () => {
+  const cutoff: ChosenCutoff = {
+    value: 0.3,
+    kind: 'probability',
+    positive: 'yes',
+    scores: { f1: 0.7, recall: 0.9 },
+  };
+  const saved = (): RunRecord | undefined => useRuns.getState().runs[0];
+  const engine = () => {
+    const finalTest = vi
+      .fn()
+      .mockResolvedValue({ test: { f1: 0.6 }, rows: 15, interval: null, metric: 'f1' });
+    vi.mocked(getEngine).mockReturnValue({
+      hasRun: () => Promise.resolve(true),
+      finalTest,
+    } as unknown as ReturnType<typeof getEngine>);
+    return finalTest;
+  };
+  afterEach(() => useRuns.setState({ runs: [], loaded: true }));
+
+  it('is kept with the run, and the final test is scored at it', async () => {
+    const finalTest = engine();
+    useRuns.setState({ runs: [record()], loaded: true });
+    await chooseCutoff(record(), cutoff);
+    expect(saved()?.cutoff).toEqual(cutoff);
+    expect(finalTest).not.toHaveBeenCalled();
+    await runFinalTest(saved() as RunRecord);
+    expect(finalTest).toHaveBeenCalledWith('run_1', ['rmse', 'r2', 'f1', 'recall'], '', 0.3);
+  });
+
+  it('needs a reason once the test rows are open, and is then tested again and logged', async () => {
+    const finalTest = engine();
+    const tested = record({ testAccess: [{ at: '2026-11-10T10:00:00Z', reason: FIRST_REASON }] });
+    useRuns.setState({ runs: [tested], loaded: true });
+    await expect(chooseCutoff(tested, cutoff)).rejects.toThrow(/already opened/);
+    expect(saved()?.cutoff).toBeUndefined();
+    await chooseCutoff(tested, cutoff, 'misses cost more');
+    expect(finalTest).toHaveBeenCalledWith(
+      'run_1',
+      ['rmse', 'r2', 'f1', 'recall'],
+      'misses cost more',
+      0.3,
+    );
+    expect(saved()?.cutoff).toEqual(cutoff);
+    expect(saved()?.testAccess.at(-1)?.reason).toBe('misses cost more');
+  });
+
+  it('changes the validation scores a test is held against, and no others', () => {
+    const plain = record({
+      primaryMetric: 'f1',
+      metrics: { ...record().metrics, validation: { f1: 0.8, roc_auc: 0.95 } },
+    });
+    expect(scoresInUse(plain)).toEqual({ f1: 0.8, roc_auc: 0.95 });
+    expect(summaryOf(plain).cutoffScore).toBeUndefined();
+    const chosen = { ...plain, cutoff };
+    expect(scoresInUse(chosen)).toMatchObject({ f1: 0.7, roc_auc: 0.95 });
+    expect(summaryOf(chosen)).toMatchObject({ validationScore: 0.8, cutoffScore: 0.7 });
+    expect(runPayload(chosen, project())).toMatchObject({ cutoff });
+    expect(runPayload(plain, project())).toMatchObject({ cutoff: null });
   });
 });
 

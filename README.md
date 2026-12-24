@@ -58,6 +58,7 @@ What it does and cannot do today, with the full model list, is in **[docs/capabi
 - **Try several models in one click**, ranked on validation rows, with a constant guess as the bar to beat.
 - **Searching for good settings:** grid, random and Bayesian search, scored by cross-validation on the training rows only.
 - **Your own Python** for the table (to oversample a rare class, say) in three modes that cannot leak test rows, with the data shown after every step and a version history you can go back to.
+- **A cut-off you can move** for yes/no models: see false alarms and missed rows change at once, or let the cost of each mistake suggest one. The final test, the predictions and the exports follow it.
 - **Graphs:** spread, scatter, correlation grid and per-class boxes before training; mistakes, ROC and precision-recall curves, and per-class scores after it.
 - **Light and dark themes**, keyboard use, and an accessibility check on every screen.
 

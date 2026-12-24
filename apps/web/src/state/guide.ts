@@ -151,7 +151,7 @@ export const TIPS: Record<ScreenId, Tip> = {
   },
   explain: {
     about:
-      'The longest bar is the column the model relies on most. Ask yourself whether that makes sense.',
+      'The longest bar is the column the model relies on most. Ask yourself whether that makes sense. With two classes, you can also move the cut-off to trade missed rows for false alarms.',
   },
   test: {
     about:

@@ -111,6 +111,15 @@ input[type='number'] {
   border-radius: var(--radius);
 }
 
+.field textarea {
+  font: inherit;
+  color: inherit;
+  padding: var(--space-2);
+  background: var(--surface-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+}
+
 .seg {
   display: inline-flex;
   border: 1px solid var(--border-strong);
@@ -1651,6 +1660,21 @@ tr.primary-row td {
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
   gap: var(--space-4);
   align-items: start;
+}
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+}
+.figures dt {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.figures dd {
+  margin: 0;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
 }
 .chips {
   display: flex;

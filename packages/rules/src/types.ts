@@ -97,6 +97,8 @@ export interface RunSummary {
   classRecall?: Record<string, { recall: number; support: number; share: number }> | null;
   /** The score on the test rows, once the final test has been run for this run. */
   testScore?: number | null;
+  /** The validation score at the cut-off the test used, when the user chose one. */
+  cutoffScore?: number | null;
 }
 
 export interface RuleSettings {

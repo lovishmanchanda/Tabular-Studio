@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 
 const next = (page: Page) => page.getByRole('button', { name: 'Next', exact: true });
@@ -13,6 +14,11 @@ const mark = (label: string): void =>
 async function toModelScreen(page: Page): Promise<void> {
   await page.goto('/');
   await page.getByRole('button', { name: /Home prices/ }).click();
+  await throughPreparation(page);
+}
+
+/** From the Target screen of an opened sample to the Model screen, with the suggested choices. */
+async function throughPreparation(page: Page): Promise<void> {
   await expect(heading(page)).toHaveText('Target');
   for (const screen of ['Tidy', 'Split', 'Explore', 'Missing values']) {
     await next(page).click();
@@ -76,6 +82,80 @@ test('from a sample to a tested, exported model', async ({ page }) => {
   // new rows can come from a spreadsheet, though the model learned from a CSV
   await page.getByLabel('New data file').setInputFiles(WORKBOOK);
   await expect(page.getByText(/Predicted 600 rows from samples\.xlsx/)).toBeVisible();
+});
+
+test('a chosen cut-off changes the counts, the final test and the exports', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Is a home expensive/ }).click();
+  await throughPreparation(page);
+  await page.getByRole('radio', { name: /^Logistic regression/ }).click();
+  await next(page).click();
+  await page.getByRole('button', { name: 'Start training' }).click();
+  await expect(page.getByText(/Finished in/)).toBeVisible();
+  await next(page).click();
+  await page.getByRole('button', { name: 'Choose', exact: true }).first().click();
+  await next(page).click();
+  await expect(heading(page)).toHaveText('Explain');
+
+  const card = page.getByRole('region', { name: 'Right and wrong calls' });
+  const slider = card.getByRole('slider');
+  const figure = async (name: string): Promise<number> =>
+    Number(await card.locator('dt', { hasText: name }).locator('+ dd').innerText());
+  const matrix = (): Promise<string[]> =>
+    card.getByRole('table').first().getByRole('cell').allInnerTexts();
+  await expect(slider).toHaveValue('0.5');
+  const [missed, recall, before] = [await figure('Missed'), await figure('Recall'), await matrix()];
+  expect(await figure('False alarms')).toBe(Number(before[1]));
+
+  // a lower line misses fewer, and the matrix, the figures and the table of classes agree
+  await slider.fill('0.1');
+  expect(await figure('Missed')).toBeLessThan(missed);
+  expect(await figure('Recall')).toBeGreaterThan(recall);
+  const moved = await matrix();
+  expect([await figure('False alarms'), await figure('Missed')]).toEqual(
+    [moved[1], moved[2]].map(Number),
+  );
+  await expect(card.getByRole('row').last()).toContainText((await figure('F1')).toFixed(3));
+
+  // costs suggest a cut-off, and moving there changes nothing until it is kept
+  await card.getByText('Suggest one from what mistakes cost').click();
+  await card.getByLabel('One false alarm costs').fill('1');
+  await card.getByLabel('One missed row costs').fill('8');
+  await card.getByRole('button', { name: 'Move it there' }).click();
+  await expect(card.getByText('the model’s own cut-off, 0.5')).toBeVisible();
+  await slider.fill('0.1');
+  await card.getByRole('button', { name: 'Use this cut-off' }).click();
+  await expect(card.getByText(/called “1” when its probability is above 0.1\./)).toBeVisible();
+  const kept = (await figure('Recall')).toFixed(3);
+
+  // the final test is scored at it, next to the validation score at the same cut-off
+  await next(page).click();
+  await expect(page.getByText(/With the cut-off you chose/)).toBeVisible();
+  await page.getByRole('button', { name: 'Run the final test' }).click();
+  const recallRow = page.getByRole('region', { name: 'Test result' }).getByRole('row', {
+    name: /^Recall/,
+  });
+  await expect(recallRow.getByRole('cell').nth(1)).toHaveText(kept);
+  const tested = await recallRow.getByRole('cell').nth(2).innerText();
+
+  // changing it now is another look at the test rows: a reason, a new score and a line in the log
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(slider).toHaveValue('0.1');
+  await slider.fill('0.9');
+  await card.getByRole('button', { name: 'Use this cut-off' }).click();
+  await expect(card.getByRole('button', { name: 'Unlock and test again' })).toBeDisabled();
+  await card.getByLabel('Reason').fill('False alarms turned out to be expensive');
+  await card.getByRole('button', { name: 'Unlock and test again' }).click();
+  await expect(card.getByText(/above 0.9\./)).toBeVisible();
+  await next(page).click();
+  await expect(page.getByText(/False alarms turned out to be expensive/)).toBeVisible();
+  await expect(recallRow.getByRole('cell').nth(2)).not.toHaveText(tested);
+
+  await next(page).click();
+  await expect(page.getByText(/Your cut-off goes with it/)).toBeVisible();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download the script' }).click();
+  expect(await readFile(await (await download).path(), 'utf8')).toContain('CUTOFF = 0.9 ');
 });
 
 test('a spreadsheet opens on its first table, and another sheet can be chosen', async ({

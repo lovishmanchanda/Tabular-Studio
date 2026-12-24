@@ -2,6 +2,7 @@ import type { Explanation } from '@tabular-studio/engine-client';
 import { useEffect, useState } from 'react';
 import { ExplainGraphs } from '../components/ExplainGraphs';
 import { ConfusionMatrix } from '../components/finish/ConfusionMatrix';
+import { CutOff, useCutoff } from '../components/finish/CutOff';
 import { Scatter } from '../components/finish/Scatter';
 import { Bars } from '../components/train/Bars';
 import { Notice, count, percent } from '../components/ui';
@@ -17,7 +18,7 @@ const explanations = new Map<string, Explanation>();
 const shown = (v: unknown): string =>
   typeof v === 'number' ? (Math.abs(v) >= 100 ? v.toFixed(0) : v.toFixed(2)) : String(v);
 
-function WhatIf({ runId }: { runId: string }) {
+function WhatIf({ runId, cutoff }: { runId: string; cutoff: number | undefined }) {
   const project = useProject();
   const profile = project.dataset?.profile;
   const columns = (profile?.columns ?? []).filter(
@@ -41,6 +42,8 @@ function WhatIf({ runId }: { runId: string }) {
   } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // An answer given at another cut-off may no longer hold
+  useEffect(() => setAnswer(null), [cutoff]);
 
   const ask = async (): Promise<void> => {
     setBusy(true);
@@ -54,7 +57,7 @@ function WhatIf({ runId }: { runId: string }) {
           return [c.name, v];
         }),
       );
-      setAnswer(await getEngine().predictRow(runId, payload));
+      setAnswer(await getEngine().predictRow(runId, payload, cutoff));
     } catch (e) {
       setProblem(e instanceof Error ? e.message : 'The prediction failed.');
     } finally {
@@ -142,6 +145,7 @@ export function ExplainScreen() {
   const preparing = useFinish((s) => s.preparing);
   const [explanation, setExplanation] = useState<Explanation | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const { tried, view } = useCutoff(run, explanation);
 
   useEffect(() => {
     if (!run) return;
@@ -170,7 +174,7 @@ export function ExplainScreen() {
 
   if (!run) return <Notice kind="info">Choose a run on the Compare screen first.</Notice>;
   if (problem) return <Notice kind="error">{problem}</Notice>;
-  if (!explanation)
+  if (!explanation || !view)
     return (
       <p className="muted" role="status">
         {preparing === run.runId
@@ -183,6 +187,10 @@ export function ExplainScreen() {
     explanation.partition === 'validation'
       ? `${count(explanation.rows)} validation rows`
       : `${count(explanation.rows)} training rows (the split kept no validation rows)`;
+
+  const matrix = view.confusion && (
+    <ConfusionMatrix classes={view.confusion.classes} matrix={view.confusion.matrix} />
+  );
 
   return (
     <div className="stack">
@@ -210,18 +218,21 @@ export function ExplainScreen() {
           />
         </section>
 
-        {explanation.confusion && (
+        {view.confusion && (
           <section className="card stack" aria-label="Right and wrong calls">
             <h2>Right and wrong calls</h2>
             <p className="muted">
               Each row is the true class. The shaded green cell is the share called right; the other
-              cells show what it was mistaken for. {percent(1 - (explanation.errorRate ?? 0))} of
-              rows were called correctly.
+              cells show what it was mistaken for. {percent(1 - (view.errorRate ?? 0))} of rows were
+              called correctly.
             </p>
-            <ConfusionMatrix
-              classes={explanation.confusion.classes}
-              matrix={explanation.confusion.matrix}
-            />
+            {tried ? (
+              <CutOff key={run.runId} run={run} tried={tried}>
+                {matrix}
+              </CutOff>
+            ) : (
+              matrix
+            )}
             <div
               className="table-wrap"
               tabIndex={0}
@@ -241,7 +252,7 @@ export function ExplainScreen() {
                   </tr>
                 </thead>
                 <tbody>
-                  {explanation.confusion.perClass.map((c) => (
+                  {view.confusion.perClass.map((c) => (
                     <tr key={c.class}>
                       <td>{c.class}</td>
                       <td>{count(c.support)}</td>
@@ -276,7 +287,7 @@ export function ExplainScreen() {
         )}
       </div>
 
-      <ExplainGraphs explanation={explanation} />
+      <ExplainGraphs explanation={view} />
 
       <section className="card stack" aria-label="Where it fails">
         <h2>Where it fails</h2>
@@ -286,6 +297,7 @@ export function ExplainScreen() {
             : 'The rows with the biggest mistakes.'}{' '}
           Each row is shown as it is in your file, and below it as the model saw it, after filling
           and scaling.
+          {view !== explanation && ' These are its answers at its own cut-off, not at yours.'}
         </p>
         {explanation.worst.length === 0 ? (
           <p className="muted">No wrong calls at all on these rows.</p>
@@ -345,7 +357,7 @@ export function ExplainScreen() {
         )}
       </section>
 
-      <WhatIf runId={run.runId} />
+      <WhatIf runId={run.runId} cutoff={run.cutoff?.value} />
     </div>
   );
 }

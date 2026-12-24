@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 
 from .context import Ctx, Data
+from .cutoff import positive_scores, rows_to_count
 
 MAX_ROWS = 1500  # rows used for the importance estimate: enough for a stable ranking, quick to run
 REPEATS = 3
@@ -172,9 +173,11 @@ def explain(model: Any, data: Data, ctx: Ctx, cancelled: Callable[[], bool] = la
             for i, c in indices
         ]
         out["errorRate"] = float(np.mean(truth.to_numpy() != predicted))
-        curves = _curves(model, frame, truth)
+        scores = positive_scores(model, frame)
+        curves = _curves(model, truth, scores)
         if curves is not None:
             out["curves"] = curves
+        out["cutoff"] = rows_to_count(model, truth, scores) if partition == "validation" else None
     else:
         error = predicted - truth.to_numpy()
         order = np.argsort(-np.abs(error))[:WORST_ROWS]
@@ -205,22 +208,16 @@ def _thin(values: np.ndarray, limit: int = 120) -> list[float]:
     return [round(float(values[i]), 5) for i in keep]
 
 
-def _curves(model: Any, frame: pd.DataFrame, truth: pd.Series) -> dict[str, Any] | None:
+def _curves(model: Any, truth: pd.Series, scores: np.ndarray | None) -> dict[str, Any] | None:
     """The ROC and precision-recall curves of a two-class model, or None for any other model.
 
     The second class (in sorted order) is the one counted as positive. A curve needs a score for
     each row: a probability, or failing that a distance from the boundary."""
     from sklearn import metrics as skm
 
-    classes = model.classes
-    if classes is None or len(classes) != 2:
-        return None
-    scores = model.scores(frame)
     if scores is None:
         return None
-    scores = np.asarray(scores)
-    if scores.ndim == 2:
-        scores = scores[:, 1]
+    classes = model.classes
     positive = (truth.to_numpy() == classes[1]).astype(int)
     if positive.min() == positive.max() or not np.isfinite(scores).all():
         return None

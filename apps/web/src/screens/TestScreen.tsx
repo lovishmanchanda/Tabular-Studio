@@ -1,10 +1,13 @@
 import { modelName } from '../pipeline/models';
 import { useState } from 'react';
+import { UnlockForm } from '../components/finish/UnlockForm';
 import { Notice, count } from '../components/ui';
 import { useCandidate } from '../finish/candidate';
+import { cutoffRule } from '../finish/cutoff';
 import { FIRST_REASON, otherTestedRuns, runFinalTest, testWasUsed } from '../finish/finalTest';
 import { useFinish } from '../finish/model';
 import { formatScore, isBetter, metricInfo } from '../runs/metrics';
+import { scoresInUse } from '../runs/records';
 import { useRuns } from '../runs/store';
 import { useProject } from '../state/project';
 
@@ -25,51 +28,6 @@ export function gapSentence(
   return gap > 0.1
     ? 'The test score is clearly worse than the validation score. Expect new data to score nearer the test score.'
     : 'The test score is a little worse than the validation score. That is normal: the model was chosen because it did well on the validation rows.';
-}
-
-function UnlockForm({
-  busy,
-  warning,
-  button,
-  onGo,
-  onCancel,
-}: {
-  busy: boolean;
-  warning: string;
-  button: string;
-  onGo: (reason: string) => void;
-  onCancel?: () => void;
-}) {
-  const [reason, setReason] = useState('');
-  return (
-    <div className="stack">
-      <Notice kind="warn">{warning}</Notice>
-      <label className="field">
-        <span className="field-label">Reason</span>
-        <textarea
-          rows={2}
-          value={reason}
-          onChange={(e) => setReason(e.target.value)}
-          placeholder="For example: the file was corrected and the model trained again"
-        />
-      </label>
-      <div className="row">
-        <button
-          type="button"
-          className="primary"
-          disabled={busy || reason.trim().length < 5}
-          onClick={() => onGo(reason)}
-        >
-          {busy ? 'Working…' : button}
-        </button>
-        {onCancel && (
-          <button type="button" onClick={onCancel}>
-            Cancel
-          </button>
-        )}
-      </div>
-    </div>
-  );
 }
 
 export function TestScreen() {
@@ -107,7 +65,10 @@ export function TestScreen() {
     }
   };
 
-  const names = Object.keys(run.metrics.validation ?? {});
+  const validation = scoresInUse(run);
+  const atCutoff = run.cutoff && (
+    <p className="muted">With the cut-off you chose, {cutoffRule(run.cutoff)}.</p>
+  );
   return (
     <div className="stack">
       {!used && (
@@ -125,9 +86,10 @@ export function TestScreen() {
           </p>
           <p className="muted">
             You are about to test <strong>{run.label}</strong> ({modelName(run.algorithm)}
-            ), which scored {formatScore(run.metrics.validation?.[run.primaryMetric])} {info.label}{' '}
-            on validation rows.
+            ), which scored {formatScore(validation[run.primaryMetric])} {info.label} on validation
+            rows.
           </p>
+          {atCutoff}
           {others.length === 0 ? (
             <div className="row">
               <button
@@ -164,10 +126,11 @@ export function TestScreen() {
           <p>
             {gapSentence(
               run.primaryMetric,
-              run.metrics.validation?.[run.primaryMetric],
+              validation[run.primaryMetric],
               run.metrics.test[run.primaryMetric],
             )}
           </p>
+          {atCutoff}
           <div
             className="table-wrap"
             tabIndex={0}
@@ -183,13 +146,13 @@ export function TestScreen() {
                 </tr>
               </thead>
               <tbody>
-                {names.map((n) => (
+                {Object.keys(validation).map((n) => (
                   <tr key={n} className={n === run.primaryMetric ? 'chosen' : ''}>
                     <td>
                       {metricInfo(n).label}
                       {n === run.primaryMetric && <span className="tag">main</span>}
                     </td>
-                    <td>{formatScore(run.metrics.validation?.[n])}</td>
+                    <td>{formatScore(validation[n])}</td>
                     <td className="strong">{formatScore(run.metrics.test?.[n])}</td>
                   </tr>
                 ))}

@@ -13,6 +13,7 @@ export function runPayload(run: RunRecord, project: ProjectState): Record<string
     dataset: run.dataset,
     metrics: run.metrics,
     testInterval: run.testInterval ?? null,
+    cutoff: run.cutoff ?? null,
     rows: project.splitResult?.rows ?? {},
   };
 }

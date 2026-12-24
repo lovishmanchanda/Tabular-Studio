@@ -1,6 +1,6 @@
 # Tabular Studio: the next ten features
 
-The plan for what is built after the first release of the site. Companion to [roadmap.md](roadmap.md) (what has been built) and [backlog.md](backlog.md) (every known limit). Status: **started, features 1 to 3 are built**.
+The plan for what is built after the first release of the site. Companion to [roadmap.md](roadmap.md) (what has been built) and [backlog.md](backlog.md) (every known limit). Status: **started, features 1 to 3 and 5 are built**.
 
 ## The order
 
@@ -10,7 +10,7 @@ The plan for what is built after the first release of the site. Companion to [ro
 | 2 | Excel files (**built**) | small | nothing |
 | 3 | A guided first project, with more samples (**built**) | medium | nothing |
 | 4 | Why this prediction? | medium | nothing |
-| 5 | An adjustable cut-off for yes/no models | medium | nothing |
+| 5 | An adjustable cut-off for yes/no models (**built**) | medium | nothing |
 | 6 | A report to share | medium | 4 and 5, so it can include them |
 | 7 | Live training views for more models | medium | nothing |
 | 8 | Finding groups (clustering) | large | nothing |
@@ -86,14 +86,22 @@ Each feature gets its own branch and pull request (6 and 9 get more than one if 
 
 ## 5. An adjustable cut-off for yes/no models
 
-**What the user sees.** A slider on Explain for two-class models. Moving it updates the confusion matrix, precision, recall and the number of false alarms at once. An optional cost for each kind of mistake suggests a cut-off.
+**Built.** For a two-class model, Explain has a slider under "Right and wrong calls". Moving it updates the confusion matrix, false alarms, missed rows, precision, recall and F1 at once. Giving each kind of mistake a cost suggests a cut-off.
 
-**How.**
-- The engine sends the validation scores once, and the page recalculates as the slider moves.
-- The chosen cut-off is saved with the run, and used by the final test, predictions, the bundle, the script and the model card.
-- It is chosen on validation rows only, and is locked in before the test rows are opened. Changing it afterwards counts as another look at the test rows and needs a written reason.
+- The engine sends the score and the true class of every validation row once (`cutoff.py`). The page sorts them and counts from there (`apps/web/src/finish/cutoff.ts`), so a move never waits for the engine.
+- "Use this cut-off" keeps it with the run. The final test, new predictions, the what-if form, the bundle, the script, the notebook and the model card then follow it. Tests compare the app with the script and the bundle at a chosen cut-off.
+- Without a chosen cut-off the model answers as it always did, and the exported code is the same as before, character for character.
+- It is chosen on validation rows only. When the split kept none, there is no slider.
+- Once the test rows were opened for a run, another cut-off needs a written reason. The run is then tested again at the new cut-off, and that goes into the log.
+- A support vector machine gives a distance and not a probability. The slider then says "score" and runs over that model's own range. Hard voting gives neither, so it has no slider.
 
-**Watch for.** Some models give a distance and not a probability. The slider then says "score" and shows that model's own range.
+**Added on the way.** With a chosen cut-off, the final test also shows precision and recall, and the validation scores beside it are the ones at the same cut-off.
+
+**Known limits.**
+- Compare still ranks every run at the model's own cut-off, so the models are judged alike.
+- "Where it fails" and the importance bars also describe the model at its own cut-off.
+- The slider moves in steps of 0.01, which is coarse when a class is so rare that every probability is close to 0.
+- A cut-off chosen on few validation rows is partly luck.
 
 ## 6. A report to share
 
