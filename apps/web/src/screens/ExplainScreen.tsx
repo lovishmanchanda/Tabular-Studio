@@ -1,23 +1,22 @@
-import type { Explanation } from '@tabular-studio/engine-client';
-import { useEffect, useState } from 'react';
+import type { ExplainAbout, Explanation, PredictRowResult } from '@tabular-studio/engine-client';
+import { Fragment, useEffect, useState } from 'react';
 import { ExplainGraphs } from '../components/ExplainGraphs';
 import { ConfusionMatrix } from '../components/finish/ConfusionMatrix';
 import { Scatter } from '../components/finish/Scatter';
+import { WhyThisAnswer } from '../components/finish/WhyThisAnswer';
 import { Bars } from '../components/train/Bars';
-import { Notice, count, percent } from '../components/ui';
+import { Notice, count, percent, readable } from '../components/ui';
 import { useCandidate } from '../finish/candidate';
 import { ensureModel, useFinish } from '../finish/model';
 import { formatScore } from '../runs/metrics';
+import type { RunRecord } from '../runs/records';
 import { getEngine } from '../state/engine';
 import { useProject } from '../state/project';
 
 /** Explanations are kept for this visit, so coming back to the screen is instant. */
 const explanations = new Map<string, Explanation>();
 
-const shown = (v: unknown): string =>
-  typeof v === 'number' ? (Math.abs(v) >= 100 ? v.toFixed(0) : v.toFixed(2)) : String(v);
-
-function WhatIf({ runId }: { runId: string }) {
+function WhatIf({ run }: { run: RunRecord }) {
   const project = useProject();
   const profile = project.dataset?.profile;
   const columns = (profile?.columns ?? []).filter(
@@ -35,16 +34,17 @@ function WhatIf({ runId }: { runId: string }) {
       ]),
     );
   const [values, setValues] = useState<Record<string, string>>(start);
-  const [answer, setAnswer] = useState<{
-    prediction: number | string;
-    scores: Record<string, number>;
-  } | null>(null);
+  const [answer, setAnswer] = useState<PredictRowResult | null>(null);
+  /** The values the answer is for. The form may have changed since. */
+  const [asked, setAsked] = useState<ExplainAbout | null>(null);
+  const [why, setWhy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const ask = async (): Promise<void> => {
     setBusy(true);
     setProblem(null);
+    setWhy(false);
     try {
       const payload = Object.fromEntries(
         columns.map((c) => {
@@ -54,7 +54,9 @@ function WhatIf({ runId }: { runId: string }) {
           return [c.name, v];
         }),
       );
-      setAnswer(await getEngine().predictRow(runId, payload));
+      await ensureModel(run);
+      setAnswer(await getEngine().predictRow(run.runId, payload));
+      setAsked({ values: payload });
     } catch (e) {
       setProblem(e instanceof Error ? e.message : 'The prediction failed.');
     } finally {
@@ -120,7 +122,7 @@ function WhatIf({ runId }: { runId: string }) {
       {problem && <Notice kind="error">{problem}</Notice>}
       {answer && (
         <div aria-live="polite">
-          <div className="answer">{shown(answer.prediction)}</div>
+          <div className="answer">{readable(answer.prediction)}</div>
           {Object.keys(answer.scores).length > 0 && (
             <div className="chips">
               {Object.entries(answer.scores).map(([k, v]) => (
@@ -131,8 +133,14 @@ function WhatIf({ runId }: { runId: string }) {
               ))}
             </div>
           )}
+          {!why && (
+            <button type="button" onClick={() => setWhy(true)}>
+              Why this answer?
+            </button>
+          )}
         </div>
       )}
+      {answer && why && asked && <WhyThisAnswer run={run} about={asked} />}
     </section>
   );
 }
@@ -141,6 +149,7 @@ export function ExplainScreen() {
   const run = useCandidate();
   const preparing = useFinish((s) => s.preparing);
   const [explanation, setExplanation] = useState<Explanation | null>(null);
+  const [asked, setAsked] = useState<{ row: number } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
 
   useEffect(() => {
@@ -151,6 +160,7 @@ export function ExplainScreen() {
       return;
     }
     let live = true;
+    setAsked(null);
     setExplanation(null);
     setProblem(null);
     void (async () => {
@@ -261,11 +271,12 @@ export function ExplainScreen() {
             <h2>Predicted against actual</h2>
             <p className="muted">
               Points near the line are close calls. On average the answer is off by{' '}
-              <strong>{shown(explanation.residuals.meanAbsoluteError)}</strong>, and for 9 rows in
-              10 by less than <strong>{shown(explanation.residuals.p90AbsoluteError)}</strong>.
+              <strong>{readable(explanation.residuals.meanAbsoluteError)}</strong>, and for 9 rows
+              in 10 by less than <strong>{readable(explanation.residuals.p90AbsoluteError)}</strong>
+              .
               {Math.abs(explanation.residuals.meanError) >
                 explanation.residuals.meanAbsoluteError * 0.3 &&
-                ` It tends to ${explanation.residuals.meanError > 0 ? 'guess too high' : 'guess too low'} (by ${shown(Math.abs(explanation.residuals.meanError))} on average).`}
+                ` It tends to ${explanation.residuals.meanError > 0 ? 'guess too high' : 'guess too low'} (by ${readable(Math.abs(explanation.residuals.meanError))} on average).`}
             </p>
             <Scatter
               actual={explanation.residuals.actual}
@@ -303,41 +314,69 @@ export function ExplainScreen() {
                   <th>Actual</th>
                   <th>Predicted</th>
                   <th>{explanation.task === 'classification' ? 'Sure' : 'Off by'}</th>
+                  <th>
+                    <span className="sr-only">Explain</span>
+                  </th>
                   <th>Main columns</th>
                 </tr>
               </thead>
               <tbody>
                 {explanation.worst.map((w) => (
-                  <tr key={w.position}>
-                    <td>{w.fileRow ?? w.position + 1}</td>
-                    <td>{shown(w.actual)}</td>
-                    <td>{shown(w.predicted)}</td>
-                    <td>
-                      {w.error !== undefined
-                        ? shown(w.error)
-                        : w.confidence !== undefined
-                          ? `${Math.round(w.confidence * 100)}%`
-                          : ''}
-                    </td>
-                    <td>
-                      {w.original && (
-                        <span className="chips" aria-label="As in your file">
-                          {Object.entries(w.original).map(([k, v]) => (
+                  <Fragment key={w.position}>
+                    <tr>
+                      <td>{w.fileRow ?? w.position + 1}</td>
+                      <td>{readable(w.actual)}</td>
+                      <td>{readable(w.predicted)}</td>
+                      <td>
+                        {w.error !== undefined
+                          ? readable(w.error)
+                          : w.confidence !== undefined
+                            ? `${Math.round(w.confidence * 100)}%`
+                            : ''}
+                      </td>
+                      <td>
+                        {w.row !== undefined && (
+                          <button
+                            type="button"
+                            aria-label={`Why row ${w.fileRow} got this answer`}
+                            aria-expanded={asked?.row === w.row}
+                            onClick={() =>
+                              setAsked(asked?.row === w.row ? null : { row: w.row as number })
+                            }
+                          >
+                            Why?
+                          </button>
+                        )}
+                      </td>
+                      <td>
+                        {w.original && (
+                          <span className="chips" aria-label="As in your file">
+                            {Object.entries(w.original).map(([k, v]) => (
+                              <span className="chip mono" key={k}>
+                                {k} {readable(v)}
+                              </span>
+                            ))}
+                          </span>
+                        )}
+                        <span className="chips muted" aria-label="As the model saw it">
+                          {Object.entries(w.values).map(([k, v]) => (
                             <span className="chip mono" key={k}>
-                              {k} {shown(v)}
+                              {k} {readable(v)}
                             </span>
                           ))}
                         </span>
-                      )}
-                      <span className="chips muted" aria-label="As the model saw it">
-                        {Object.entries(w.values).map(([k, v]) => (
-                          <span className="chip mono" key={k}>
-                            {k} {shown(v)}
-                          </span>
-                        ))}
-                      </span>
-                    </td>
-                  </tr>
+                      </td>
+                    </tr>
+                    {asked && asked.row === w.row && (
+                      <tr>
+                        <td colSpan={6}>
+                          <section aria-label="Why this answer">
+                            <WhyThisAnswer run={run} about={asked} />
+                          </section>
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
                 ))}
               </tbody>
             </table>
@@ -345,7 +384,7 @@ export function ExplainScreen() {
         )}
       </section>
 
-      <WhatIf runId={run.runId} />
+      <WhatIf run={run} />
     </div>
   );
 }

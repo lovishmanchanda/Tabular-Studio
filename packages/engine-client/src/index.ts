@@ -284,10 +284,33 @@ export interface Explanation {
     error?: number;
     confidence?: number;
     values: Record<string, number | string | null>;
-    /** The row number in the file (the header is row 1), when it can be told. */
+    /** The row's place in the file, counted from 0. It can be asked about with `explainAnswer`. */
+    row?: number;
+    /** The line of the file the row is on, as a spreadsheet counts them. */
     fileRow?: number;
     /** The same row as it was in the file, before filling, encoding or scaling. */
     original?: Record<string, number | string | null>;
+  }[];
+}
+
+/** The answer to explain: a row the explanation lists, or values typed into a form. */
+export type ExplainAbout = { row: number } | { values: Record<string, unknown> };
+
+/** Why the model gave one row its answer. The usual answer plus every push is the answer. */
+export interface AnswerExplanation {
+  /** What the numbers are: a predicted value, the chance of the predicted class, or its score. */
+  kind: 'value' | 'chance' | 'score';
+  answer: number;
+  /** The average for ordinary training rows. */
+  usual: number;
+  predicted: number | string | boolean;
+  /** Every column the model was given, biggest push first. */
+  columns: {
+    column: string;
+    value: number | string | boolean | null;
+    push: number;
+    /** How far the push could be off, because it is estimated from a sample. */
+    unsure: number;
   }[];
 }
 
@@ -381,6 +404,8 @@ export interface Engine {
   hasRun(runId: string): Promise<boolean>;
   /** What the model relies on and where it fails, on validation rows. */
   explain(runId: string): Promise<Explanation>;
+  /** How far each column pushed the answer for one row. */
+  explainAnswer(runId: string, about: ExplainAbout): Promise<AnswerExplanation>;
   /**
    * Scores the model on the test rows. The second look at the same model needs a written reason.
    * The page keeps the log; the engine only refuses a repeat without a reason.

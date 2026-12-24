@@ -1,0 +1,37 @@
+import type { AnswerExplanation } from '@tabular-studio/engine-client';
+import { percent, readable } from '../components/ui';
+
+/** An explanation of one answer, ready to show. */
+export interface Why {
+  /** This answer beside the usual one, in words. */
+  text: string;
+  /** The columns with a clear push, named with their value. */
+  items: { feature: string; value: number }[];
+  /** How many columns made no clear difference. */
+  rest: number;
+  /** A push with its sign, in the unit of the answer. */
+  format: (push: number) => string;
+}
+
+/** Puts an explanation into the words and units that fit the kind of model. */
+export function describeWhy(found: AnswerExplanation): Why {
+  const { kind, answer, usual, predicted, columns } = found;
+  const chance = kind === 'chance';
+  const about = kind === 'score' ? `The score for “${predicted}” is` : 'The answer is';
+  // A push no bigger than its own uncertainty says nothing, so it is counted and not drawn.
+  const clear = columns.filter((c) => Math.abs(c.push) > 2 * c.unsure);
+  return {
+    text: chance
+      ? `The model gives “${predicted}” a chance of ${percent(answer)}. For an ordinary row that chance is ${percent(usual)}.`
+      : `${about} ${readable(answer)}. For an ordinary row it is ${readable(usual)}.`,
+    items: clear.map((c) => ({
+      feature: `${c.column} = ${c.value === null ? 'empty' : readable(c.value)}`,
+      value: c.push,
+    })),
+    rest: columns.length - clear.length,
+    format: (push) => {
+      const size = Math.abs(push);
+      return `${push < 0 ? '−' : '+'}${chance ? `${(size * 100).toFixed(1)} points` : readable(size)}`;
+    },
+  };
+}

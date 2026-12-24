@@ -33,12 +33,14 @@ def prepared_nodes(pipeline: dict) -> list[dict]:
     return out
 
 
+def dropped_columns(pipeline: dict) -> set[str]:
+    """Columns a step removes before the model."""
+    return {c for node in prepared_nodes(pipeline) if node["type"] == "drop_columns" for c in resolve_params(node)["columns"]}
+
+
 def required_columns(pipeline: dict) -> list[str]:
     """Columns a new file must contain: the features that are not dropped before the model."""
-    dropped: set[str] = set()
-    for node in prepared_nodes(pipeline):
-        if node["type"] == "drop_columns":
-            dropped |= set(resolve_params(node)["columns"])
+    dropped = dropped_columns(pipeline)
     return [c["name"] for c in pipeline["dataset"]["columns"] if c["role"] == "feature" and c["name"] not in dropped]
 
 

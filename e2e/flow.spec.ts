@@ -47,7 +47,20 @@ test('from a sample to a tested, exported model', async ({ page }) => {
   await expect(heading(page)).toHaveText('Explain');
   mark('explain');
   await expect(page.getByRole('region', { name: 'What the model relies on' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Predict', exact: true })).toBeVisible();
+  // why one of the wrong rows got its answer, and why a typed row did
+  await page
+    .getByRole('button', { name: /^Why row \d+ got this answer$/ })
+    .first()
+    .click();
+  const why = page.getByRole('region', { name: 'Why this answer' });
+  await expect(why).toContainText(/The answer is .* For an ordinary row it is/);
+  await expect(why.getByRole('listitem').first()).toContainText('=');
+  await expect(why).toBeInViewport(); // it opens beside the button, not below a long table
+  const whatIf = page.getByRole('region', { name: 'What if' });
+  await whatIf.getByRole('button', { name: 'Predict', exact: true }).click();
+  await whatIf.getByRole('button', { name: 'Why this answer?' }).click();
+  await expect(whatIf.getByRole('listitem').first()).toBeVisible();
+  mark('why');
 
   await next(page).click();
   await expect(heading(page)).toHaveText('Final test');

@@ -16,14 +16,15 @@ import pandas as pd
 import base64
 
 from . import steps_data
-from .apply import predictions, prepare_new, read_new_file, row_frame
+from .apply import dropped_columns, predictions, prepare_new, read_new_file, required_columns, row_frame
 from .bundle import build_bundle, versions
 from .cache import NodeCache
 from .codegen import to_notebook, to_script
 from .context import Cancelled, Ctx, Data
-from .explain import class_recall, explain, interval
+from .explain import _plain, _rows, class_recall, explain, interval, split_rows
 from .modelcard import data_quality, model_card
 from .profile import profile
+from .registry import resolve_params
 from .runner import run_pipeline
 from .spreadsheet import is_spreadsheet, settle  # noqa: F401 - the worker asks is_spreadsheet before it opens a file
 
@@ -262,14 +263,57 @@ def explain_run(run_id: str) -> str:
     """Importance, errors and the worst-predicted rows, on validation rows."""
     held = _run(run_id)
     ctx = Ctx.from_pipeline(held["pipeline"], cancelled=_is_cancelled)
-    from .explain import _rows, original_rows
-
     partition, frame = _rows(held["data"])
+    original = None
     try:
-        original = original_rows(held["pipeline"], _require(), partition, len(frame))
+        rows = _file_rows(held)[partition]
+        if len(rows) == len(frame):
+            original = _require().drop(columns=list(dropped_columns(held["pipeline"]))).iloc[rows]
     except Exception:  # noqa: BLE001 - the original values are a convenience; the explanation does not depend on them
-        original = None
-    return _dump(explain(held["model"], held["data"], ctx, _is_cancelled, original))
+        pass
+    return _dump(explain(held["model"], held["data"], ctx, _is_cancelled, original, _first_row(held["pipeline"])))
+
+
+def _file_rows(held: dict[str, Any]) -> dict[str, Any]:
+    """Which rows of the file are in each part of a run, worked out once."""
+    if "rows" not in held:
+        held["rows"] = split_rows(held["pipeline"], _require())
+    return held["rows"]
+
+
+def _first_row(pipeline: dict) -> int:
+    """The line of the file the first row of data is on, counted as a spreadsheet does."""
+    load = resolve_params(pipeline["nodes"][0])
+    return 1 + bool(load["header"]) + (load["skipRows"] or 0)
+
+
+def explain_answer(run_id: str, about_json: str) -> str:
+    """How far each column pushed the answer for one row: a validation row of the file, by its place
+    in it (`{"row": 12}`), or values typed into the form (`{"values": {...}}`)."""
+    from .attribution import answer_of, pushes
+
+    held = _run(run_id)
+    pipeline, model, about = held["pipeline"], held["model"], json.loads(about_json)
+    rows, partition = _file_rows(held), _rows(held["data"])[0]
+    if "values" in about:
+        row = row_frame(pipeline, about["values"])
+    elif about["row"] in rows[partition]:
+        row = _require().iloc[[about["row"]]].reset_index(drop=True)
+    else:
+        raise ValueError("E_INVALID_PARAM: only rows the scores on this screen come from can be explained")
+    columns = required_columns(pipeline)
+
+    def prepared(frame: pd.DataFrame) -> pd.DataFrame:
+        return prepare_new(pipeline, held["fitted"], frame)
+
+    predicted = model.predict(prepared(row))[0]
+    kind, answer = answer_of(model, predicted)
+    found = pushes(lambda frame: answer(prepared(frame)), row, _require().iloc[rows["train"]], columns, pipeline["project"]["seed"])
+    listed = [{"column": c, "value": _plain(row[c].iloc[0]), "push": float(p), "unsure": float(u)} for c, p, u in zip(columns, found["push"], found["unsure"])]
+    return _dump({
+        "kind": kind, "answer": found["answer"], "usual": found["usual"],
+        "predicted": _plain(predicted), "columns": sorted(listed, key=lambda c: -abs(c["push"])),
+    })
 
 
 def test_run(run_id: str, metrics_json: str = "[]", unlock_reason: str = "") -> str:

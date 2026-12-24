@@ -1677,6 +1677,9 @@ tr.primary-row td {
 .compare-scores td:first-child {
   text-align: left;
 }
+.why .bars li {
+  grid-template-columns: minmax(90px, 240px) minmax(60px, 1fr) 90px;
+}
 .whatif {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));

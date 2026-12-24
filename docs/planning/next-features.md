@@ -1,6 +1,6 @@
 # Tabular Studio: the next ten features
 
-The plan for what is built after the first release of the site. Companion to [roadmap.md](roadmap.md) (what has been built) and [backlog.md](backlog.md) (every known limit). Status: **started, features 1 to 3 are built**.
+The plan for what is built after the first release of the site. Companion to [roadmap.md](roadmap.md) (what has been built) and [backlog.md](backlog.md) (every known limit). Status: **started, features 1 to 4 are built**.
 
 ## The order
 
@@ -9,7 +9,7 @@ The plan for what is built after the first release of the site. Companion to [ro
 | 1 | Train several models in one click (**built**) | medium | nothing |
 | 2 | Excel files (**built**) | small | nothing |
 | 3 | A guided first project, with more samples (**built**) | medium | nothing |
-| 4 | Why this prediction? | medium | nothing |
+| 4 | Why this prediction? (**built**) | medium | nothing |
 | 5 | An adjustable cut-off for yes/no models | medium | nothing |
 | 6 | A report to share | medium | 4 and 5, so it can include them |
 | 7 | Live training views for more models | medium | nothing |
@@ -75,14 +75,18 @@ Each feature gets its own branch and pull request (6 and 9 get more than one if 
 
 ## 4. Why this prediction?
 
-**What the user sees.** On Explain, picking a row (or filling in the what-if form) shows which columns pushed the answer up or down, and by how much.
+**Built.** On Explain, each row the model got most wrong has a "Why?" button, and the what-if form has one for its answer. Bars show how far each column pushed the answer up or down from the usual one.
 
-**How.**
-- The usual library for this (SHAP) is not in the browser engine. The same idea, Shapley values, is estimated by sampling: replace columns with values from training rows many times and average the change in the answer.
-- One method then works for all 19 models. XGBoost can calculate exact values itself, which gives the tests something to check the estimate against.
-- Encoded columns are joined back to the column in the file, so a person reads "city", not "city=Leeds".
+- `attribution.py` estimates Shapley values: it turns ordinary training rows into the chosen row one column at a time, in random orders, and averages how far the answer moves. The pushes always add up to the difference between this answer and the usual one.
+- It works in the columns of the file and sends the mixed rows through the same preparation as new rows. So one method covers every model, and encoded or combined columns need no mapping back.
+- It is tested against answers worked out exactly (a straight line, and every order of three columns that work together), and runs on every model in the app.
+- Only rows the scores on Explain come from can be asked about. The test rows stay sealed.
 
-**Watch for.** It shows what the model used, not what causes the result in real life. The screen says so.
+**Found on the way, and fixed.** After duplicate rows were removed, Explain could no longer tell which row of the file a mistake was, so it left out the original values. The line number was also wrong when rows above the column names were skipped.
+
+**Changed from the plan.** XGBoost's own exact values are not used as the check, because they answer a slightly different question. The exact cases above are used instead.
+
+**Known limits.** It shows what the model used, not what causes the result in real life, and the screen says so. A model with columns made from the rows above (lag, rolling average) is refused with the reason.
 
 ## 5. An adjustable cut-off for yes/no models
 

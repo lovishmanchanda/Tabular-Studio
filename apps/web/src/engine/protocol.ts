@@ -40,6 +40,7 @@ export type WorkerRequest =
 export type CallName =
   | 'has_run'
   | 'explain_run'
+  | 'explain_answer'
   | 'tune_search'
   | 'table_after'
   | 'chart_data'
