@@ -26,6 +26,7 @@ from sklearn.svm import SVC, SVR
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
 from .context import Ctx, Data
+from .cutoff import positive_scores
 from .training import TRAINERS
 
 NAN_SAFE = {"decision_tree", "random_forest", "extra_trees", "gradient_boosting", "hist_gradient_boosting", "lightgbm"}
@@ -227,6 +228,7 @@ class FittedModel:
     task: str
     labels: LabelEncoder | None = None
     centres: np.ndarray | None = None  # for clustering methods without their own predict
+    cutoff: float | None = None  # chosen by the user for a two-class model; None is the model's own
 
     def features(self, frame: pd.DataFrame) -> pd.DataFrame:
         return frame[self.columns]
@@ -243,6 +245,8 @@ class FittedModel:
             assert self.centres is not None
             distance = ((x.to_numpy()[:, None, :] - self.centres[None, :, :]) ** 2).sum(axis=2)
             return distance.argmin(axis=1)
+        if self.cutoff is not None:
+            return self.classes[(positive_scores(self, frame) > self.cutoff).astype(int)]
         raw = self.estimator.predict(x)
         return self.labels.inverse_transform(np.asarray(raw).astype(int)) if self.labels is not None else raw
 

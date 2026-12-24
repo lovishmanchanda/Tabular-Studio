@@ -23,7 +23,7 @@ Fourteen screens, in order. Each one unlocks when the one before it is done, and
 | 9 | Model | Choose a model and a preset (fast, balanced, accurate), or tick several to try | settings you can change in Expert mode |
 | 10 | Train | Press start and watch it learn | live pictures, a score on validation rows, run timings |
 | 11 | Compare | Rank runs, overlay curves, see what differs between two runs, choose one | a leaderboard that uses validation scores only |
-| 12 | Explain | See what the chosen model relies on and where it fails | importance, right and wrong calls, biggest mistakes, a what-if form |
+| 12 | Explain | See what the chosen model relies on and where it fails | importance, right and wrong calls, a cut-off to move (two classes), biggest mistakes, a what-if form |
 | 13 | Final test | Score the model once on the test rows | an honest score with a range, and a log of every time the test rows were opened |
 | 14 | Export | Download the model, the code and a model card; predict for new rows | files and predictions, all made on your computer |
 
@@ -91,6 +91,7 @@ There is also a **constant guess** (`DummyClassifier`, `DummyRegressor`), which 
 **Explain, test and export**
 - Why one answer: for a row the model got wrong, or a row typed into the what-if form, how far each column pushed the answer from the usual one, in the columns of the file. It is an estimate (Shapley values by sampling, up to 6,000 mixed rows), it works for all the models, and a push too small to tell from chance is not drawn. It shows what the model used, not what causes the result. A model with columns made from the rows above cannot be explained this way.
 - Explain: permutation importance, confusion matrix with per-class precision and recall (categories), predicted against actual with error sizes (numbers), the ten worst rows, a what-if form.
+- Cut-off (two-class models): a slider for how high a row must score before it is called the positive class (the second in sorted order), counted on the validation rows. The matrix, false alarms, missed rows, precision, recall and F1 follow it at once, and a cost for each kind of mistake suggests a value. The one you keep is saved with the run and used by the final test, the predictions and every export. Changing it after the final test needs a written reason and tests the run again. A support vector machine shows its own score instead of a probability; hard voting has no slider, and neither has a split without validation rows. Compare keeps ranking models at their own cut-off.
 - Final test: scores with a 95% range from resampling the test rows, next to validation scores, with a plain sentence on the gap.
 - Export: a model bundle (zip with the model, the preparation, a predict command, the model card, pinned library versions), a plain pandas and scikit-learn Python script that redoes every step and gives the same scores, a Jupyter notebook of the same code, and a model card. Predict for a new CSV or spreadsheet, or one typed row, on your computer.
 - Expert mode: copy the pipeline JSON, and check that the run reproduces (the model is trained again and the scores compared).

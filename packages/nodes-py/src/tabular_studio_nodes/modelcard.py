@@ -7,6 +7,7 @@ from typing import Any
 
 import pandas as pd
 
+from .cutoff import card_lines
 from .registry import load_registry, resolve_params
 
 SMALL_DATA = 500
@@ -78,7 +79,8 @@ def limits(pipeline: dict, run: dict, quality: dict | None, counts: dict[str, in
     for item in (quality or {}).get("columnsWithMissing", []):
         if item["share"] > MISSING_COLUMN:
             out.append(f"'{item['column']}' is empty in {item['share']:.0%} of the rows. Predictions for rows with that gap lean on the fill value.")
-    test, validation, metric = (run.get("metrics") or {}).get("test"), (run.get("metrics") or {}).get("validation"), run.get("primaryMetric")
+    test, metric = (run.get("metrics") or {}).get("test"), run.get("primaryMetric")
+    validation = {**((run.get("metrics") or {}).get("validation") or {}), **((run.get("cutoff") or {}).get("scores") or {})}
     if test and validation and metric in test and metric in validation and validation[metric]:
         a, b = test[metric], validation[metric]
         worse = (a > b) if metric in ("rmse", "mae", "mape", "log_loss") else (a < b)
@@ -133,6 +135,9 @@ def model_card(pipeline: dict, run: dict, quality: dict | None = None, counts: d
     spread = metrics.get("spread")
     if spread:
         lines += ["Across folds (mean and spread):", ""] + [f"- {_label(k)}: {_number(v.get('mean'))} ± {_number(v.get('std'))}" for k, v in spread.items()] + [""]
+    cutoff = run.get("cutoff")
+    if cutoff:
+        lines += card_lines(cutoff) + _scores("On validation rows, at the chosen cut-off", cutoff["scores"])
     if metrics.get("test"):
         lines += _scores("On test rows (the one-time final check)", metrics["test"])
         if run.get("testInterval"):

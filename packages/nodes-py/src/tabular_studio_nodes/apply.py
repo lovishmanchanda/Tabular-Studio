@@ -13,6 +13,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from .cutoff import score_kind
 from .steps_data import load_csv, load_params
 from .registry import resolve_params
 from .spreadsheet import settle
@@ -99,7 +100,7 @@ def predictions(model: Any, prepared: pd.DataFrame) -> pd.DataFrame:
     if model.task == "classification" and model.classes is not None:
         scores = model.scores(prepared)
         if scores is not None:
-            kind = "probability" if hasattr(model.estimator, "predict_proba") else "score"
+            kind = score_kind(model)
             if scores.ndim == 1:
                 out[f"{kind}_{model.classes[1]}"] = scores
             else:

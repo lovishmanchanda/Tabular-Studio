@@ -8,6 +8,10 @@ import pytest
 from helpers import HOUSING_COLUMNS, make_pipeline
 from tabular_studio_nodes import session
 from tabular_studio_nodes.codegen import to_notebook, to_script
+from tabular_studio_nodes.context import Ctx
+from tabular_studio_nodes.cutoff import with_cutoff
+from tabular_studio_nodes.steps_model import compute_metrics
+from test_finish import train
 from test_run_train import hashes_of
 
 CLASSIFY = [dict(c, role="exclude" if c["name"] == "price" else "target" if c["name"] == "expensive" else c["role"]) for c in HOUSING_COLUMNS]
@@ -23,15 +27,20 @@ def engine_scores(housing, pipeline):
     return outcome["validation"]
 
 
-def script_scores(tmp_path, housing, pipeline):
+def run_script(tmp_path, housing, source):
+    """What the generated script prints, as {title: scores}."""
     data = tmp_path / "data.csv"
     housing.to_csv(data, index=False)
     code = tmp_path / "run.py"
-    code.write_text(to_script(pipeline))
+    code.write_text(source)
     done = subprocess.run([sys.executable, str(code), str(data)], capture_output=True, text=True, cwd=tmp_path)
-    assert done.returncode == 0, done.stderr[-1500:] + "\n" + to_script(pipeline)
-    line = next(l for l in done.stdout.splitlines() if l.startswith("Validation scores"))
-    return json.loads(line[line.index("{"):])
+    assert done.returncode == 0, done.stderr[-1500:] + "\n" + source
+    lines = [line.partition(" {") for line in done.stdout.splitlines()]
+    return {title: json.loads(brace.strip() + rest) for title, brace, rest in lines if brace}
+
+
+def script_scores(tmp_path, housing, pipeline):
+    return next(scores for title, scores in run_script(tmp_path, housing, to_script(pipeline)).items() if title.startswith("Validation scores"))
 
 
 TEMPLATES = {t["id"]: t for t in json.loads((__import__("pathlib").Path(__file__).resolve().parents[3] / "packages/registry/data/code-templates.json").read_text())}
@@ -154,6 +163,23 @@ def test_the_script_gives_the_same_scores_as_the_app(name, housing, tmp_path):
             assert got[metric] is None, (metric, got, expected)
             continue
         assert got[metric] == pytest.approx(value, rel=1e-6, abs=1e-9), (metric, got, expected)
+
+
+@pytest.mark.parametrize("algorithm, cutoff", [("gradient_boosting", 0.12), ("svm", -0.7)])
+def test_the_script_gives_the_same_scores_at_a_chosen_cut_off(algorithm, cutoff, housing, tmp_path):
+    names = ["accuracy", "f1", "roc_auc"]
+    pipeline, outcome = train(housing, algorithm, "classification", split=("split", {"strategy": "stratified"}))
+    held = session._runs["r1"]
+    at = with_cutoff(held["model"], cutoff)
+    chosen = {"value": cutoff, "kind": "probability", "positive": 'a "quoted"\nname', "scores": {}}
+    source = to_script(pipeline, {"cutoff": chosen})
+    assert "RUN_FINAL_TEST = False" in source
+    got = run_script(tmp_path, housing, source.replace("RUN_FINAL_TEST = False", "RUN_FINAL_TEST = True"))
+    assert got["Validation scores"] == pytest.approx({n: outcome["validation"][n] for n in names}, rel=1e-6)  # still at the model's own
+    assert got["Scores at the cut-off"] == pytest.approx(compute_metrics(at, held["data"].parts["validation"], names, Ctx.from_pipeline(pipeline)), rel=1e-6)
+    assert got["Test scores"] == pytest.approx(json.loads(session.test_run("r1", json.dumps(names), cutoff_json=json.dumps(cutoff)))["test"], rel=1e-6)
+    assert got["Scores at the cut-off"]["f1"] != got["Validation scores"]["f1"]
+    session.reset()
 
 
 def test_the_notebook_is_valid_and_has_one_markdown_and_code_cell_per_section():

@@ -215,19 +215,39 @@ export class BrowserEngine implements Engine {
     return this.call<AnswerExplanation>('explain_answer', [runId, JSON.stringify(about)]);
   }
 
-  finalTest(runId: string, metrics: string[], unlockReason = ''): Promise<FinalTestResult> {
-    return this.call<FinalTestResult>('test_run', [runId, JSON.stringify(metrics), unlockReason]);
+  finalTest(
+    runId: string,
+    metrics: string[],
+    unlockReason = '',
+    cutoff: number | null = null,
+  ): Promise<FinalTestResult> {
+    return this.call<FinalTestResult>('test_run', [
+      runId,
+      JSON.stringify(metrics),
+      unlockReason,
+      JSON.stringify(cutoff),
+    ]);
   }
 
   predictFile(
     runId: string,
     file: { name: string; bytes: ArrayBuffer },
+    cutoff: number | null = null,
   ): Promise<PredictFileResult> {
-    return this.call<PredictFileResult>('predict_file', [runId, file.name], { file });
+    const args = [runId, file.name, JSON.stringify(cutoff)];
+    return this.call<PredictFileResult>('predict_file', args, { file });
   }
 
-  predictRow(runId: string, values: Record<string, unknown>): Promise<PredictRowResult> {
-    return this.call<PredictRowResult>('predict_row', [runId, JSON.stringify(values)]);
+  predictRow(
+    runId: string,
+    values: Record<string, unknown>,
+    cutoff: number | null = null,
+  ): Promise<PredictRowResult> {
+    return this.call<PredictRowResult>('predict_row', [
+      runId,
+      JSON.stringify(values),
+      JSON.stringify(cutoff),
+    ]);
   }
 
   async exportText(

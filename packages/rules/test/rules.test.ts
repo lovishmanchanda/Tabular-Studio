@@ -755,6 +755,16 @@ const CASES: Case[] = [
   },
   {
     rule: 'R11',
+    label: 'a test at a chosen cut-off is held against the validation score at that cut-off',
+    ctx: {
+      ...regression([num('a')], { model: 'random_forest' }),
+      runs: [run({ testScore: 1.5, cutoffScore: 1.45 })],
+      testUsed: true,
+    },
+    count: 0,
+  },
+  {
+    rule: 'R11',
     label: 'a gap just under 10% stays quiet',
     ctx: {
       ...regression([num('a')], { model: 'random_forest' }),

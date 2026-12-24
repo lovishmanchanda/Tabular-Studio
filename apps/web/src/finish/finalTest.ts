@@ -1,5 +1,5 @@
-import type { RunRecord } from '../runs/records';
-import { saveRun, useRuns } from '../runs/store';
+import { scoresInUse, type ChosenCutoff, type RunRecord } from '../runs/records';
+import { editRun, saveRun, useRuns } from '../runs/store';
 import { getEngine } from '../state/engine';
 import { ensureModel } from './model';
 
@@ -25,8 +25,8 @@ export async function runFinalTest(run: RunRecord, reason?: string): Promise<Run
       'The test rows were already opened for this project. Give a reason to unlock them.',
     );
   await ensureModel(run);
-  const metrics = Object.keys(run.metrics.validation ?? {});
-  const result = await getEngine().finalTest(run.runId, metrics, unlock);
+  const metrics = Object.keys(scoresInUse(run));
+  const result = await getEngine().finalTest(run.runId, metrics, unlock, run.cutoff?.value);
   const updated: RunRecord = {
     ...run,
     metrics: { ...run.metrics, test: result.test },
@@ -39,4 +39,18 @@ export async function runFinalTest(run: RunRecord, reason?: string): Promise<Run
   };
   await saveRun(updated);
   return updated;
+}
+
+/**
+ * Keeps a cut-off with the run, or goes back to the model's own (null). Once the test rows have
+ * been opened for the run, its test score belongs to the old cut-off, so they are scored again at
+ * the new one: another look, which needs a reason and goes into the log.
+ */
+export async function chooseCutoff(
+  run: RunRecord,
+  cutoff: ChosenCutoff | null,
+  reason?: string,
+): Promise<void> {
+  if (testWasUsed(run)) await runFinalTest({ ...run, cutoff }, reason);
+  else await editRun(run.runId, { cutoff });
 }

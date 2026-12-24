@@ -18,11 +18,13 @@ PREP = [("impute", {"columns": ["age"]}), ("encode", {"columns": ["city"]}), ("s
 ORDERED = ("split", {"shuffle": False})
 
 
-def train(housing, algorithm="random_forest", task="regression", extra=None, run_id="r1", split=ORDERED):
+def train(housing, algorithm="random_forest", task="regression", extra=None, run_id="r1", split=ORDERED, method="holdout"):
     session.reset()
     session.open_file(housing.to_csv(index=False).encode())
-    steps = [split, *PREP, ("model", {"algorithm": algorithm, **(extra or {})}), ("validate", {"method": "holdout"})]
+    steps = [split, *PREP, ("model", {"algorithm": algorithm, **(extra or {})}), ("validate", {"method": method})]
     pipeline = make_pipeline(steps, task=task, columns=CLASSIFY if task == "classification" else None)
+    if task == "classification":
+        pipeline["task"]["primaryMetric"] = "f1"
     outcome = json.loads(session.run_train(json.dumps(pipeline), json.dumps(hashes_of(pipeline)), run_id, "off", lambda _: None))
     assert outcome["status"] == "succeeded", outcome
     return pipeline, outcome
@@ -147,12 +149,16 @@ def test_the_script_the_notebook_and_the_card_are_made_without_a_model(housing):
     assert "The final test has not been run." in card
 
 
-@pytest.mark.parametrize("algorithm,extra", [("random_forest", {"n_estimators": 20}), ("gradient_boosting", {"n_estimators": 20}), ("mlp", {"epochs": 10, "hidden_layers": [4]})])
-def test_the_bundle_predicts_on_its_own_with_the_same_answers(housing, tmp_path, algorithm, extra):
-    train(housing, algorithm, extra=extra)
+@pytest.mark.parametrize("algorithm,extra,cutoff", [
+    ("random_forest", {"n_estimators": 20}, None), ("gradient_boosting", {"n_estimators": 20}, None), ("mlp", {"epochs": 10, "hidden_layers": [4]}, None),
+    ("gradient_boosting", {"n_estimators": 20}, 0.12), ("svm", {}, -0.7),
+])
+def test_the_bundle_predicts_on_its_own_with_the_same_answers(housing, tmp_path, algorithm, extra, cutoff):
+    train(housing, algorithm, "regression" if cutoff is None else "classification", extra)
     new = housing.tail(40)
-    inside = pd.read_csv(io.StringIO(json.loads(session.predict_file("r1", new.to_csv(index=False).encode()))["csv"]))
-    blob = json.loads(session.export_bundle("r1", json.dumps({"fileName": "demo", "name": "Demo", "metrics": {}})))["files"][0]
+    inside = pd.read_csv(io.StringIO(json.loads(session.predict_file("r1", new.to_csv(index=False).encode(), json.dumps(cutoff)))["csv"]))
+    chosen = cutoff and {"value": cutoff, "kind": "score" if algorithm == "svm" else "probability", "positive": "1", "scores": {}}
+    blob = json.loads(session.export_bundle("r1", json.dumps({"fileName": "demo", "name": "Demo", "metrics": {}, "cutoff": chosen})))["files"][0]
     import base64
 
     folder = tmp_path / "bundle"
@@ -163,6 +169,9 @@ def test_the_bundle_predicts_on_its_own_with_the_same_answers(housing, tmp_path,
     assert done.returncode == 0, done.stderr[-1500:]
     outside = pd.read_csv(tmp_path / "out.csv")
     assert outside["prediction"].to_numpy() == pytest.approx(inside["prediction"].to_numpy())
+    if cutoff is not None:
+        score = outside["score_1" if algorithm == "svm" else "probability_1"]
+        assert (outside["prediction"] == (score > cutoff)).all()
 
 
 def test_saved_cache_entries_bring_a_fresh_session_back_without_rerunning(housing):
