@@ -1,10 +1,12 @@
 import {
   CancelledError,
+  type AnswerExplanation,
   type Engine,
   type EarlyRunResult,
   type EngineProgress,
   type ExportFile,
   type ExportFormat,
+  type ExplainAbout,
   type Explanation,
   type FinalTestResult,
   type LoadSettings,
@@ -207,6 +209,10 @@ export class BrowserEngine implements Engine {
 
   explain(runId: string): Promise<Explanation> {
     return this.call<Explanation>('explain_run', [runId]);
+  }
+
+  explainAnswer(runId: string, about: ExplainAbout): Promise<AnswerExplanation> {
+    return this.call<AnswerExplanation>('explain_answer', [runId, JSON.stringify(about)]);
   }
 
   finalTest(runId: string, metrics: string[], unlockReason = ''): Promise<FinalTestResult> {

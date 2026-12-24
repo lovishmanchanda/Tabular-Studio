@@ -15,12 +15,14 @@ export function Bars({
   animate,
   limit = 12,
   label,
+  format = (value) => (Math.abs(value) >= 100 ? value.toFixed(0) : value.toFixed(3)),
 }: {
   items: Item[];
   signed: boolean;
   animate?: boolean;
   limit?: number;
   label: string;
+  format?: (value: number) => string;
 }) {
   const [grown, setGrown] = useState(!animate);
   useEffect(() => {
@@ -52,9 +54,7 @@ export function Bars({
                 }}
               />
             </span>
-            <span className="mono small">
-              {Math.abs(i.value) >= 100 ? i.value.toFixed(0) : i.value.toFixed(3)}
-            </span>
+            <span className="mono small">{format(i.value)}</span>
           </li>
         );
       })}

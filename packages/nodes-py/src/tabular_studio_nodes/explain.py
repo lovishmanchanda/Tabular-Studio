@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 
 from .context import Ctx, Data
+from .registry import resolve_params
 
 MAX_ROWS = 1500  # rows used for the importance estimate: enough for a stable ranking, quick to run
 REPEATS = 3
@@ -118,31 +119,36 @@ ORIGINAL_COLUMNS = 6
 ROW_MARK = "__tabular_studio_row__"
 
 
-def original_rows(pipeline: dict, source: pd.DataFrame, partition: str, rows: int) -> pd.DataFrame | None:
-    """The rows of the explained part as they were in the file, before any filling, encoding or scaling.
+def split_rows(pipeline: dict, source: pd.DataFrame) -> dict[str, np.ndarray]:
+    """Which rows of the file, counted from 0, are in each part.
 
     The steps up to the split are run again on a copy of the file that has each row's number added.
-    Rows keep their order after the split (only training rows are ever added or removed later), so
-    row i of the explained part is row i here. Returns None when that cannot be relied on.
+    Rows keep their order after the split, and only training rows are ever added or removed later,
+    so row i of the validation part is the i-th row listed here.
     """
     from .runner import run_pipeline
 
     nodes = pipeline["nodes"]
-    stop = next((i for i, n in enumerate(nodes) if n["type"] == "split"), None)
-    if stop is None:
-        return None
-    head = {"nodes": nodes[: stop + 1]}
-    marked = source.copy()
-    marked[ROW_MARK] = np.arange(len(marked))
-    result = run_pipeline({**pipeline, **head}, marked, want={nodes[stop]["id"]}, viz="off")
-    part = result.outputs[nodes[stop]["id"]].parts.get(partition)
-    if part is None or len(part) != rows or ROW_MARK not in part.columns:
-        return None
-    return part.reset_index(drop=True)
+    stop = next(i for i, n in enumerate(nodes) if n["type"] == "split")
+    marked = source.assign(**{ROW_MARK: np.arange(len(source))})
+    head, columns = [], list(source.columns)
+    for node in nodes[: stop + 1]:
+        if node["type"] == "drop_duplicates" and not resolve_params(node)["subset"]:
+            # The row numbers make every row different, so repeats are looked for in the other columns.
+            node = {**node, "params": {**node["params"], "subset": {"value": columns}}}
+        elif node["type"] == "drop_columns":
+            columns = [c for c in columns if c not in resolve_params(node)["columns"]]
+        head.append(node)
+    result = run_pipeline({**pipeline, "nodes": head}, marked, want={nodes[stop]["id"]}, viz="off")
+    return {name: part[ROW_MARK].to_numpy() for name, part in result.outputs[nodes[stop]["id"]].parts.items()}
 
 
-def explain(model: Any, data: Data, ctx: Ctx, cancelled: Callable[[], bool] = lambda: False, original: pd.DataFrame | None = None) -> dict[str, Any]:
-    """Importance, errors and the worst-predicted rows of a model, on rows it did not train on."""
+def explain(model: Any, data: Data, ctx: Ctx, cancelled: Callable[[], bool] = lambda: False, original: pd.DataFrame | None = None, first_row: int = 2) -> dict[str, Any]:
+    """Importance, errors and the worst-predicted rows of a model, on rows it did not train on.
+
+    `original` is the same rows as they are in the file, before any filling, encoding or scaling,
+    indexed by their place in it. `first_row` is the line of the file the first of them is on.
+    """
     partition, frame = _rows(data)
     frame = frame.reset_index(drop=True)
     if len(frame) == 0:
@@ -154,14 +160,15 @@ def explain(model: Any, data: Data, ctx: Ctx, cancelled: Callable[[], bool] = la
     shown = [c for g in top for c in feature_groups(model.columns).get(g, [])][:6]
     kept = None
     if original is not None:
-        names = [c for c in original.columns if c not in (ROW_MARK, ctx.target)]
+        names = [c for c in original.columns if c != ctx.target]
         kept = [c for c in top if c in names] + [c for c in names if c not in top]
         kept = kept[:ORIGINAL_COLUMNS]
 
     def as_in_the_file(i: int) -> dict[str, Any]:
         if original is None or kept is None:
             return {}
-        return {"fileRow": int(original[ROW_MARK].iloc[i]) + 2, "original": {k: _plain(original[k].iloc[i]) for k in kept}}
+        row = int(original.index[i])
+        return {"row": row, "fileRow": row + first_row, "original": {k: _plain(original[k].iloc[i]) for k in kept}}
 
     if model.task == "classification":
         out["confusion"] = _confusion(model, truth, predicted)

@@ -56,6 +56,7 @@ What it does and cannot do today, with the full model list, is in **[docs/capabi
 - **A guide for a first project** that explains each screen and outlines the one thing to press next. It works on your own data too.
 - **CSV and spreadsheets** (`.xlsx`, `.xlsb`, `.xls`, `.ods`): pick the sheet, and titles above the table are skipped for you.
 - **Try several models in one click**, ranked on validation rows, with a constant guess as the bar to beat.
+- **Why this prediction?** Pick a row, or type one, and see how far each column pushed its answer up or down. It works for every model.
 - **Searching for good settings:** grid, random and Bayesian search, scored by cross-validation on the training rows only.
 - **Your own Python** for the table (to oversample a rare class, say) in three modes that cannot leak test rows, with the data shown after every step and a version history you can go back to.
 - **Graphs:** spread, scatter, correlation grid and per-class boxes before training; mistakes, ROC and precision-recall curves, and per-class scores after it.

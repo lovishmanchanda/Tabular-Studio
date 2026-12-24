@@ -43,3 +43,11 @@ export function Bar({ value, label }: { value: number; label?: string }) {
 export const percent = (x: number | null | undefined): string =>
   x == null ? '' : `${Math.round(x * 1000) / 10}%`;
 export const count = (n: number): string => n.toLocaleString('en-GB');
+
+/** A value as a person would write it: whole from a hundred up, two decimals below that. */
+export function readable(value: unknown): string {
+  if (typeof value !== 'number') return String(value);
+  const size = Math.abs(value);
+  if (Number.isInteger(value) || size >= 100) return value.toFixed(0);
+  return size < 0.01 ? value.toPrecision(2) : value.toFixed(2);
+}
