@@ -14,12 +14,6 @@ from test_finish import PREP, train
 from test_run_train import ALL_MODELS, hashes_of
 
 
-@pytest.fixture(autouse=True)
-def clean():
-    yield
-    session.reset()
-
-
 def explained(about, run_id="r1"):
     return json.loads(session.explain_answer(run_id, json.dumps(about)))
 

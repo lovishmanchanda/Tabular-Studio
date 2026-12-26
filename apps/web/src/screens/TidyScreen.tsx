@@ -25,7 +25,10 @@ export function TidyScreen() {
         <div className="row-between">
           <p className="muted">
             These fixes do not learn anything from the data, so they are safe to do before the
-            split. Each one is optional.
+            split.{' '}
+            {fixes.some((fix) => fix.required)
+              ? 'Rows without a value to predict have to go. The rest is optional.'
+              : 'Each one is optional.'}
           </p>
           <button
             type="button"

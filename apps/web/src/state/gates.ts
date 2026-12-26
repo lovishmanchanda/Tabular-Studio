@@ -1,4 +1,5 @@
 import { targetProblem } from '../pipeline/guess';
+import { tidyFixes } from '../pipeline/tidy';
 import type { RunRecord } from '../runs/records';
 import { names, notReady, unfilled } from '../screens/shared';
 import type { ScreenId } from '../screens';
@@ -34,6 +35,10 @@ export function blockedReason(
       const problem = column ? targetProblem(p.goal, column) : null;
       if (problem) return problem;
       return features < 1 ? 'Keep at least 1 column to learn from.' : undefined;
+    }
+    case 'tidy': {
+      const needed = tidyFixes(p).find((fix) => fix.required && !fix.on);
+      return needed && `${needed.title}. Tick the box to remove them.`;
     }
     case 'split': {
       const [train, validation, test] = p.split.ratios;

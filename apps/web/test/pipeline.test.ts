@@ -217,6 +217,19 @@ describe('screen gates', () => {
       blockedReason('target', project({ goal: 'groups', roles: { a: 'feature', b: 'exclude' } })),
     ).toMatch(/at least 2/);
   });
+  it('needs the rows without a value to predict to go', () => {
+    const gaps = profile([col('a', 'int'), { ...col('y', 'category'), missing: 3 }]);
+    const p = project({
+      dataset: { name: 'x', source: 'file', settings: {}, profile: gaps },
+      goal: 'category',
+      roles: { a: 'feature', y: 'target' },
+    });
+    expect(blockedReason('tidy', p)).toMatch(/^3 rows have no value to predict/);
+    expect(
+      blockedReason('tidy', { ...p, tidy: { ...p.tidy, dropMissingTarget: true } }),
+    ).toBeUndefined();
+    expect(blockedReason('tidy', { ...p, roles: { a: 'target', y: 'feature' } })).toBeUndefined();
+  });
   it('checks the split settings', () => {
     expect(blockedReason('split', project())).toBeUndefined();
     expect(

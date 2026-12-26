@@ -9,6 +9,8 @@ export interface TidyFix {
   detail: string;
   /** Whether it is chosen now. */
   on: boolean;
+  /** Set when no model can be trained without it. */
+  required?: true;
   /** The choices with this fix switched on or off. */
   set: (tidy: TidyChoices, on: boolean) => TidyChoices;
 }
@@ -36,6 +38,7 @@ export function tidyFixes({ dataset, roles, goal, tidy }: ProjectState): TidyFix
       title: `${count(target.missing)} rows have no value to predict`,
       detail: `${percent(target.missingPct)} of the rows. A model cannot learn from a row with no answer.`,
       on: tidy.dropMissingTarget,
+      required: true,
       set: (t, on) => ({ ...t, dropMissingTarget: on }),
     });
 

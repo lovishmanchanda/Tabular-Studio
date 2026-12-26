@@ -15,6 +15,8 @@ HOUSING = [
 HOUSING_CLASSIFY = [(n, d, "exclude" if n == "price" else "target" if n == "expensive" else r) for n, d, r in HOUSING]
 CUSTOMERS = [("customer_id", "int", "exclude"), ("age", "float", "feature"), ("income", "float", "feature"), ("spend", "float", "feature"), ("segment", "category", "reference")]
 
+BOOKINGS = [("day", "datetime", "exclude"), ("guests", "int", "feature"), ("came", "category", "target")]
+
 
 def pipeline(task, columns, steps):
     nodes = [{"id": "n0", "type": "load_csv", "params": {}}]
@@ -34,6 +36,8 @@ PREP = [("impute", {"columns": ["age"]}), ("encode", {"columns": ["city"]}), ("s
 REG = [("split", {})] + PREP
 CLS = [("split", {"strategy": "stratified"})] + PREP
 EVAL = [("validate", {"method": "kfold", "k": 4}), ("test", {})]
+DATED = [("filter_rows", {"column": "came", "operator": "not_null"}), ("split", {"strategy": "time", "timeColumn": "day"}),
+         ("derive_feature", {"kind": "date_part", "newName": "month", "sourceColumns": ["day"], "datePart": "month"})]
 CLUSTER = [("split", {"strategy": "none", "ratios": [1, 0, 0]}), ("scale", {})]
 
 # tolerance is the allowed relative difference in a score between the two runtimes
@@ -43,6 +47,7 @@ CASES = {
     "classification-knn": ("housing_small.csv", 1e-6, pipeline("classification", HOUSING_CLASSIFY, CLS + [("model", {"algorithm": "knn"})] + EVAL)),
     "regression-random-forest": ("housing_small.csv", 0.03, pipeline("regression", HOUSING, REG + [("model", {"algorithm": "random_forest", "n_estimators": 50})] + EVAL)),
     "classification-xgboost": ("housing_small.csv", 0.03, pipeline("classification", HOUSING_CLASSIFY, CLS + [("model", {"algorithm": "gradient_boosting", "n_estimators": 60})] + EVAL)),
+    "classification-dates-yes-no": ("bookings_small.csv", 1e-4, pipeline("classification", BOOKINGS, DATED + [("model", {"algorithm": "logistic_regression"}), ("validate", {}), ("test", {})])),
     "clustering-kmeans": ("customers_small.csv", 0.05, pipeline("clustering", CUSTOMERS, CLUSTER + [("model", {"algorithm": "kmeans", "n_clusters": 4}), ("stability_check", {"runs": 4})])),
 }
 

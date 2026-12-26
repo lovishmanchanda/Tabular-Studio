@@ -17,7 +17,7 @@ from sklearn.preprocessing import LabelEncoder
 from .context import Ctx
 from .registry import load_registry, resolve_params
 from .runner import run_pipeline
-from .steps_model import CLUSTERING, DEFAULT_METRICS, FittedModel, _numeric_features, _xy, build_estimator, compute_metrics
+from .steps_model import CLUSTERING, DEFAULT_METRICS, FittedModel, _numeric_features, _xy, build_estimator, compute_metrics, fit_round, need_answers, rounds
 
 LOWER_IS_BETTER = {"rmse", "mae", "mape", "log_loss", "davies_bouldin"}
 MAX_TRIALS = 200
@@ -179,6 +179,7 @@ def search(pipeline: dict, source: pd.DataFrame, config: dict[str, Any], *, cach
         raise ValueError("tune: the data must be split first")
     train = data.parts["train"]
     columns = _numeric_features(train, ctx, algorithm)
+    need_answers(data, ctx)
     x, y = _xy(train, columns, ctx)
     encoder = LabelEncoder().fit(y) if task == "classification" else None
     target = pd.Series(encoder.transform(y), index=y.index) if encoder is not None else y
@@ -186,7 +187,7 @@ def search(pipeline: dict, source: pd.DataFrame, config: dict[str, Any], *, cach
         StratifiedKFold(folds, shuffle=True, random_state=ctx.seed) if task == "classification"
         else KFold(folds, shuffle=True, random_state=ctx.seed)
     )
-    splits = list(splitter.split(x, target))
+    splits = rounds(splitter, x, target)
 
     if not space:
         raise ValueError("tune: there is nothing to search. Choose at least one setting and a range")
@@ -218,11 +219,11 @@ def search(pipeline: dict, source: pd.DataFrame, config: dict[str, Any], *, cach
         began = time.perf_counter()
         for fit_idx, test_idx in splits:
             estimator = build_estimator(algorithm, params, ctx, early_stopping=False)
-            estimator.fit(x.iloc[fit_idx], target.iloc[fit_idx])
+            fit_round(estimator, x.iloc[fit_idx], target.iloc[fit_idx])
             held = FittedModel(algorithm, params, estimator, columns, task, encoder)
             value = compute_metrics(held, train.iloc[test_idx], [metric], ctx).get(metric)
-            if value is not None and np.isfinite(value):
-                scores.append(float(value))
+            if value is not None:
+                scores.append(value)
         if scores:
             history.append((settings, -float(np.mean(scores)) if higher else float(np.mean(scores))))
         rows.append({

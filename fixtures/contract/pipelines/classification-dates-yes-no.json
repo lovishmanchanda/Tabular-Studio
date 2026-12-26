@@ -1,0 +1,132 @@
+{
+  "schemaVersion": "0.1",
+  "project": {
+    "name": "contract",
+    "seed": 42,
+    "mode": "guided"
+  },
+  "dataset": {
+    "source": {
+      "kind": "local-file",
+      "name": "data.csv"
+    },
+    "columns": [
+      {
+        "name": "day",
+        "dtype": "datetime",
+        "role": "exclude"
+      },
+      {
+        "name": "guests",
+        "dtype": "int",
+        "role": "feature"
+      },
+      {
+        "name": "came",
+        "dtype": "category",
+        "role": "target"
+      }
+    ]
+  },
+  "task": {
+    "type": "classification",
+    "primaryMetric": "rmse"
+  },
+  "nodes": [
+    {
+      "id": "n0",
+      "type": "load_csv",
+      "params": {}
+    },
+    {
+      "id": "n1",
+      "type": "filter_rows",
+      "inputs": [
+        "n0"
+      ],
+      "params": {
+        "column": {
+          "value": "came",
+          "source": "user"
+        },
+        "operator": {
+          "value": "not_null",
+          "source": "user"
+        }
+      }
+    },
+    {
+      "id": "n2",
+      "type": "split",
+      "inputs": [
+        "n1"
+      ],
+      "params": {
+        "strategy": {
+          "value": "time",
+          "source": "user"
+        },
+        "timeColumn": {
+          "value": "day",
+          "source": "user"
+        }
+      }
+    },
+    {
+      "id": "n3",
+      "type": "derive_feature",
+      "inputs": [
+        "n2"
+      ],
+      "params": {
+        "kind": {
+          "value": "date_part",
+          "source": "user"
+        },
+        "newName": {
+          "value": "month",
+          "source": "user"
+        },
+        "sourceColumns": {
+          "value": [
+            "day"
+          ],
+          "source": "user"
+        },
+        "datePart": {
+          "value": "month",
+          "source": "user"
+        }
+      }
+    },
+    {
+      "id": "n4",
+      "type": "model",
+      "inputs": [
+        "n3"
+      ],
+      "params": {
+        "algorithm": {
+          "value": "logistic_regression",
+          "source": "user"
+        }
+      }
+    },
+    {
+      "id": "n5",
+      "type": "validate",
+      "inputs": [
+        "n4"
+      ],
+      "params": {}
+    },
+    {
+      "id": "n6",
+      "type": "test",
+      "inputs": [
+        "n5"
+      ],
+      "params": {}
+    }
+  ]
+}

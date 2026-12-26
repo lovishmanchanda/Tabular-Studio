@@ -9,6 +9,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from .context import finite
+
 MAX_POINTS = 800
 MAX_MATRIX = 14
 MAX_GROUPS = 8
@@ -24,7 +26,7 @@ def _numeric(frame: pd.DataFrame, name: str) -> pd.Series:
 
 
 def _number(value: Any) -> float | None:
-    return None if value is None or not np.isfinite(value) else round(float(value), 6)
+    return finite(value, 6)
 
 
 def scatter(frame: pd.DataFrame, config: dict[str, Any], seed: int) -> dict[str, Any]:
@@ -52,7 +54,7 @@ def scatter(frame: pd.DataFrame, config: dict[str, Any], seed: int) -> dict[str,
         "rows": int(len(frame)),
         "used": int(used),
         "shown": int(len(both)),
-        "correlation": _number(corr) if corr is not None else None,
+        "correlation": _number(corr),
     }
 
 

@@ -47,7 +47,7 @@ Every option shows the name of what it runs in its library (`StandardScaler`, `O
 - Extreme values: leave, pull in to the usual range (IQR, standard deviations or percentiles), mark or remove rows that look unusual across all number columns together (`IsolationForest` or `LocalOutlierFactor`, Expert mode). Removing only ever touches training rows.
 - Text to numbers: one yes-or-no column per value (`OneHotEncoder`), a whole number per value (`OrdinalEncoder`), how often each value appears, binary digits, hashing into a few columns (`FeatureHasher`), the average answer for each value (`TargetEncoder`, with cross-fitting so a row's own answer never reaches its own encoding), or the words of a free-text column (`TfidfVectorizer`).
 - Scaling: standard, min-max, robust, max-abs, power (Yeo-Johnson or Box-Cox, `PowerTransformer`) or quantile (`QuantileTransformer`, even or bell-shaped), for all number columns or column by column (Expert mode).
-- Dates split into year, month, day, weekday or hour.
+- Dates split into year, month, day, weekday or hour. The whole column decides whether the day comes first (13/02/2026) or the month (02/13/2026), and new rows are read the same way. When nothing in the column tells, the month is taken to come first.
 - New columns (Expert mode): ratios, differences, products, logs, powers, equal-width ranges, sine and cosine of a repeating column, the value from some rows above (`shift`) and the average of the rows above. Dates are split into year, month, day, weekday or hour on their own screen section.
 - Drop constant columns. The engine also supports selecting columns by correlation, an importance cut, the best k (`SelectKBest`, also by mutual information), recursive elimination (`RFE`), and reducing columns with PCA.
 

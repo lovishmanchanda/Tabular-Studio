@@ -30,6 +30,12 @@
     "tolerance": 0.03
   },
   {
+    "name": "classification-dates-yes-no",
+    "pipeline": "pipelines/classification-dates-yes-no.json",
+    "data": "../data/bookings_small.csv",
+    "tolerance": 0.0001
+  },
+  {
     "name": "clustering-kmeans",
     "pipeline": "pipelines/clustering-kmeans.json",
     "data": "../data/customers_small.csv",

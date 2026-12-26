@@ -81,6 +81,16 @@ def deliveries(n: int = 700, seed: int = 33) -> pd.DataFrame:
     return pd.concat([frame, repeats]).sample(frac=1, random_state=seed)
 
 
+def bookings(n: int = 240, seed: int = 5) -> pd.DataFrame:
+    """Bookings in no order, with the day before the month in the dates and gaps in a yes/no answer."""
+    rng = np.random.default_rng(seed)
+    days = pd.Timestamp("2026-01-01") + pd.to_timedelta(rng.permutation(n), unit="D")
+    guests = rng.integers(1, 9, n)
+    came = pd.Series(guests + days.month + rng.normal(0, 2, n) > 11, dtype=object)
+    came[rng.random(n) < 0.1] = None
+    return pd.DataFrame({"day": days.strftime("%d/%m/%Y"), "guests": guests, "came": came})
+
+
 def workbook(path: Path) -> None:
     """The samples as a person might keep them: a cover sheet, and a title above each table."""
     import openpyxl
@@ -102,5 +112,6 @@ if __name__ == "__main__":
     customers().to_csv(OUT / "customers_small.csv", index=False)
     churn().to_csv(OUT / "churn.csv", index=False)
     deliveries().to_csv(OUT / "deliveries.csv", index=False)
+    bookings().to_csv(OUT / "bookings_small.csv", index=False)
     workbook(OUT / "samples.xlsx")
-    print("wrote housing_small.csv, customers_small.csv, churn.csv, deliveries.csv and samples.xlsx")
+    print("wrote housing_small.csv, customers_small.csv, churn.csv, deliveries.csv, bookings_small.csv and samples.xlsx")

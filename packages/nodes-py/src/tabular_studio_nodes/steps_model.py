@@ -25,8 +25,9 @@ from sklearn.preprocessing import LabelEncoder
 from sklearn.svm import SVC, SVR
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
-from .context import Ctx, Data
+from .context import Ctx, Data, finite
 from .cutoff import positive_scores, second_class
+from .explain import PREDICTION_METRICS, score_predictions
 from .training import TRAINERS
 
 NAN_SAFE = {"decision_tree", "random_forest", "extra_trees", "gradient_boosting", "hist_gradient_boosting", "lightgbm"}
@@ -207,7 +208,7 @@ def build_estimator(algorithm: str, p: dict[str, Any], ctx: Ctx, early_stopping:
         return pick(MLPClassifier, MLPRegressor)(
             hidden_layer_sizes=tuple(p["hidden_layers"]), activation=p["activation"], solver=p["optimizer"],
             learning_rate_init=p["learning_rate"], batch_size=p["batch_size"], max_iter=p["epochs"], alpha=p["l2"],
-            early_stopping=p["early_stopping"], n_iter_no_change=p.get("patience") or 10, random_state=seed, tol=p["tol"],
+            early_stopping=early_stopping and p["early_stopping"], n_iter_no_change=p.get("patience") or 10, random_state=seed, tol=p["tol"],
         )
     if algorithm == "kmeans":
         return KMeans(n_clusters=p["n_clusters"], init=p["init"], max_iter=p["max_iter"], n_init=p["n_init"],
@@ -269,6 +270,13 @@ def _numeric_features(frame: pd.DataFrame, ctx: Ctx, algorithm: str) -> list[str
     return columns
 
 
+def need_answers(data: Data, ctx: Ctx) -> None:
+    """Refuses rows whose value to predict is empty: they can neither teach nor check a model."""
+    empty = sum(int(part[ctx.target].isna().sum()) for part in data.parts.values() if ctx.target in part.columns)
+    if empty:
+        raise ValueError(f"{empty} of the rows have no value for '{ctx.target}', the column to predict. Remove them on the Tidy screen")
+
+
 def _xy(model_frame: pd.DataFrame, columns: list[str], ctx: Ctx) -> tuple[pd.DataFrame, pd.Series]:
     if ctx.target is None:
         raise ValueError("model: this task needs a target column")
@@ -299,8 +307,11 @@ def model(data: Data, p: dict[str, Any], ctx: Ctx, node_id: str) -> Data:
         result = {"internal": cluster_metrics(x.to_numpy(), labels, estimator), "sizes": _sizes(labels)}
         ctx.emit("cluster_summary", {"node": node_id, **result})
     else:
+        need_answers(data, ctx)
         x, y = _xy(train, columns, ctx)
         encoder = LabelEncoder().fit(y) if ctx.task == "classification" else None
+        if encoder is not None and len(encoder.classes_) < 2:
+            raise ValueError("The training rows all have the same answer, so there is nothing to tell apart. Use more rows, or a split that keeps the share of each class")
         target = encoder.transform(y) if encoder is not None else y
         fit_args: dict[str, Any] = {}
         validation = data.parts["validation"]
@@ -309,7 +320,10 @@ def model(data: Data, p: dict[str, Any], ctx: Ctx, node_id: str) -> Data:
             if len(validation) > 0:
                 vx, vy = _xy(validation, columns, ctx)
                 known = vy.isin(encoder.classes_) if encoder is not None else pd.Series(True, index=vy.index)
-                vx, vt = vx[known], (encoder.transform(vy[known]) if encoder is not None else vy[known])
+                if known.any():
+                    vx, vt = vx[known], (encoder.transform(vy[known]) if encoder is not None else vy[known])
+                else:
+                    vx = None
             if algorithm == "gradient_boosting" and p["early_stopping_rounds"] and vx is None:
                 estimator = build_estimator(algorithm, p, ctx, early_stopping=False)
             fit_info = TRAINERS[algorithm](estimator, x, target, vx, vt, p, ctx, node_id)
@@ -365,33 +379,24 @@ def compute_metrics(m: FittedModel, frame: pd.DataFrame, names: list[str], ctx: 
 
 def _score(name: str, m: FittedModel, frame: pd.DataFrame, y_true: pd.Series, y_pred: np.ndarray) -> float | None:
     try:
-        if m.task != "classification":
-            return float(
-                {"rmse": lambda: np.sqrt(skm.mean_squared_error(y_true, y_pred)), "mae": lambda: skm.mean_absolute_error(y_true, y_pred),
-                 "r2": lambda: skm.r2_score(y_true, y_pred), "mape": lambda: skm.mean_absolute_percentage_error(y_true, y_pred)}[name]()
-            )
+        if name in PREDICTION_METRICS:
+            return score_predictions(m.task, name, y_true, y_pred, m.classes)
         classes = m.classes
-        assert classes is not None
+        if classes is None:  # a score for classes, asked of a model that predicts a number
+            return None
         binary = len(classes) == 2
-        average = "binary" if binary else "macro"
-        extra = {"pos_label": classes[1]} if binary else {}
-        if name == "accuracy":
-            return float(skm.accuracy_score(y_true, y_pred))
-        if name in ("f1", "precision", "recall"):
-            fn = {"f1": skm.f1_score, "precision": skm.precision_score, "recall": skm.recall_score}[name]
-            return float(fn(y_true, y_pred, average=average, zero_division=0, **extra))
         scores = m.scores(frame)
         if scores is None:
             return None
         if name == "roc_auc":
             if binary:
-                return float(skm.roc_auc_score(y_true == classes[1], second_class(scores)))
-            return float(skm.roc_auc_score(y_true, scores, multi_class="ovr", labels=classes))
+                return finite(skm.roc_auc_score(y_true == classes[1], second_class(scores)))
+            return finite(skm.roc_auc_score(y_true, scores, multi_class="ovr", labels=classes))
         if name == "pr_auc" and binary:
-            return float(skm.average_precision_score(y_true == classes[1], second_class(scores)))
+            return finite(skm.average_precision_score(y_true == classes[1], second_class(scores)))
         if name == "log_loss":
-            return float(skm.log_loss(y_true, scores, labels=classes))
-    except (ValueError, KeyError):
+            return finite(skm.log_loss(y_true, scores, labels=classes))
+    except (ValueError, KeyError, IndexError):  # an IndexError: this round's training rows held one class only
         return None
     return None
 
@@ -408,6 +413,24 @@ def _summary(rows: list[dict[str, float | None]]) -> dict[str, dict[str, float |
         values = [r[name] for r in rows if r[name] is not None]
         out[name] = {"mean": float(np.mean(values)) if values else None, "std": float(np.std(values)) if values else None}
     return out
+
+
+def rounds(folds: Any, x: pd.DataFrame, target: pd.Series) -> list[tuple[np.ndarray, np.ndarray]]:
+    """The rows to learn from and to check on, for each round of checking."""
+    try:
+        return list(folds.split(x, target))
+    except ValueError as error:
+        raise ValueError("There are too few training rows, or too few of each class, for this many rounds of checking. Choose fewer rounds, or use more rows") from error
+
+
+def fit_round(estimator: Any, x: pd.DataFrame, target: pd.Series) -> None:
+    """Trains a model for one round of checking."""
+    try:
+        estimator.fit(x, target)
+    except ValueError as error:
+        if target.nunique() > 1:
+            raise
+        raise ValueError("In one round of checking, all the rows to learn from have the same answer, and this model needs at least two. Check with one validation set, or use more rows") from error
 
 
 def validate(data: Data, p: dict[str, Any], ctx: Ctx, node_id: str) -> Data:
@@ -444,10 +467,10 @@ def validate(data: Data, p: dict[str, Any], ctx: Ctx, node_id: str) -> Data:
             else KFold(k, shuffle=p["shuffle"], random_state=seed if p["shuffle"] else None)
         )
         rows = []
-        for i, (fit_idx, test_idx) in enumerate(folds.split(x, target)):
+        for i, (fit_idx, test_idx) in enumerate(rounds(folds, x, target)):
             ctx.check_cancel()
             est = build_estimator(fitted.algorithm, fitted.params, ctx, early_stopping=False)
-            est.fit(x.iloc[fit_idx], target.iloc[fit_idx])
+            fit_round(est, x.iloc[fit_idx], target.iloc[fit_idx])
             fold_model = FittedModel(fitted.algorithm, fitted.params, est, fitted.columns, ctx.task, encoder)
             rows.append(compute_metrics(fold_model, train.iloc[test_idx], names, ctx))
             ctx.emit("fold_finished", {"fold": i + 1, "scores": rows[-1]})

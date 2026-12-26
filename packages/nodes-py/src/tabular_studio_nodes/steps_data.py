@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 
 from .context import Ctx, Data
+from .dates import time_order
 from .registry import resolve_params
 from .spreadsheet import sheet_text
 
@@ -98,6 +99,10 @@ def split(data: Data, p: dict[str, Any], ctx: Ctx, node_id: str) -> Data:
     if data.is_split:
         raise ValueError("The data is already split")
     frame = data.parts["all"]
+    if ctx.target in frame.columns:
+        # True and False among empty cells are read as mixed objects. Once the empty rows are gone they are
+        # a yes/no column again, which the scores need.
+        frame = frame.assign(**{ctx.target: frame[ctx.target].infer_objects()})
     strategy, ratios = p["strategy"], p["ratios"]
     rng = np.random.default_rng(ctx.seed)
 
@@ -107,7 +112,7 @@ def split(data: Data, p: dict[str, Any], ctx: Ctx, node_id: str) -> Data:
 
     if strategy in ("random", "time"):
         if strategy == "time":
-            order = np.argsort(frame[p["timeColumn"]].to_numpy(), kind="stable")
+            order = np.argsort(time_order(frame[p["timeColumn"]], ctx.day_first(p["timeColumn"])).to_numpy(), kind="stable")
         else:
             order = rng.permutation(len(frame)) if p["shuffle"] else np.arange(len(frame))
         parts = _take(frame, order, ratios)
