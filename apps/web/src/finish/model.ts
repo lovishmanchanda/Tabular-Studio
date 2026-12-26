@@ -1,6 +1,9 @@
+import { canonicalJson, effectiveParams, type PipelineNode } from '@tabular-studio/schema';
 import { create } from 'zustand';
+import { loadStepParams } from '../pipeline/build';
 import type { RunRecord } from '../runs/records';
 import { getEngine } from '../state/engine';
+import { useProject } from '../state/project';
 import { getDataKey } from '../state/run';
 
 /** How a model trained again compares with the saved scores of the same run. */
@@ -14,9 +17,15 @@ export interface Reproduction {
 interface FinishState {
   /** Whether the model of a run is being trained again (after a reload it is no longer in memory). */
   preparing: string | null;
+  /** Whether a model is being scored on the test rows, on any screen. */
+  testing: boolean;
   reproduction: Record<string, Reproduction>;
 }
-export const useFinish = create<FinishState>(() => ({ preparing: null, reproduction: {} }));
+export const useFinish = create<FinishState>(() => ({
+  preparing: null,
+  testing: false,
+  reproduction: {},
+}));
 
 /** Scores this close count as identical: the same code and seed give the same numbers to the last digits. */
 const SAME = 1e-9;
@@ -34,6 +43,24 @@ export function compareScores(
   return worst;
 }
 
+/** Refuses a run when the file open now is another one, or is read in another way than for the run. */
+export async function requireRunFile({ dataset, pipelineSnapshot }: RunRecord): Promise<void> {
+  if (dataset.fingerprint !== (await getDataKey()))
+    throw new Error(
+      'The file open now is not the one this model was trained on. Open the original file.',
+    );
+  const load = pipelineSnapshot.nodes.find((n) => n.type === 'load_csv') as PipelineNode;
+  const settings = (params: PipelineNode['params']): string =>
+    canonicalJson(effectiveParams({ ...load, params }, pipelineSnapshot.task.type));
+  if (
+    settings(load.params) !==
+    settings(loadStepParams(useProject.getState().dataset?.settings ?? {}))
+  )
+    throw new Error(
+      'The file is now read in another way than for this model. Undo that change, or train the model again.',
+    );
+}
+
 /**
  * Makes sure the model of a run is in the engine's memory. After a reload it is not, so it is
  * trained again from the run's own saved pipeline, seed and file; the scores are compared with the
@@ -41,12 +68,10 @@ export function compareScores(
  */
 export async function ensureModel(run: RunRecord, force = false): Promise<Reproduction | null> {
   const engine = getEngine();
-  if (!force && (await engine.hasRun(run.runId))) return null;
-  const fingerprint = await getDataKey();
-  if (run.dataset.fingerprint !== fingerprint)
-    throw new Error(
-      'The file open now is not the one this model was trained on, so it cannot be trained again. Open the original file.',
-    );
+  // Asked first: a file that is being opened is open by the time the engine answers.
+  const held = await engine.hasRun(run.runId);
+  await requireRunFile(run);
+  if (held && !force) return null;
   useFinish.setState({ preparing: run.runId });
   try {
     const outcome = await engine.train(

@@ -296,6 +296,9 @@ export function CodeWindow() {
           </li>
           <li>Return the table. In the first two modes the target column must stay.</li>
           <li>
+            Keep the rows in their order. If you sort them, keep their row numbers (the index).
+          </li>
+          <li>
             Your code is written into the exported script and notebook as it is, and runs on new
             rows when you predict.
           </li>

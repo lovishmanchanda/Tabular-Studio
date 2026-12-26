@@ -1,4 +1,9 @@
-import type { ExplainAbout, Explanation, PredictRowResult } from '@tabular-studio/engine-client';
+import type {
+  ColumnProfile,
+  ExplainAbout,
+  Explanation,
+  PredictRowResult,
+} from '@tabular-studio/engine-client';
 import { Fragment, useEffect, useState } from 'react';
 import { ExplainGraphs } from '../components/ExplainGraphs';
 import { ConfusionMatrix } from '../components/finish/ConfusionMatrix';
@@ -9,42 +14,44 @@ import { Bars } from '../components/train/Bars';
 import { Notice, count, percent, readable } from '../components/ui';
 import { useCandidate } from '../finish/candidate';
 import { cutoffRule } from '../finish/cutoff';
-import { ensureModel, useFinish } from '../finish/model';
+import { ensureModel, requireRunFile, useFinish } from '../finish/model';
 import { formatScore } from '../runs/metrics';
 import type { RunRecord } from '../runs/records';
+import { findRun } from '../runs/store';
 import { getEngine } from '../state/engine';
 import { useProject } from '../state/project';
 
 /** Explanations are kept for this visit, so coming back to the screen is instant. */
 const explanations = new Map<string, Explanation>();
 
-function WhatIf({ run }: { run: RunRecord }) {
+/** An ordinary value to start from. For a date, the latest one, without a time of midnight. */
+export function startValue(c: ColumnProfile): string {
+  if (c.dtype === 'int' || c.dtype === 'float')
+    return String(Math.round((c.median ?? c.mean ?? 0) * 100) / 100);
+  if (c.dtype === 'datetime') return String(c.max ?? '').replace('T00:00:00', '');
+  const common = c.top?.[0]?.value ?? '';
+  return c.dtype === 'bool' ? common.toLowerCase() : common; // the engine writes True, the form true
+}
+
+/** An answer, with the values and the cut-off it was given for. Both may have changed since. */
+interface Given {
+  answer: PredictRowResult;
+  about: Extract<ExplainAbout, { values: unknown }>;
+}
+
+function WhatIf({ run, needs }: { run: RunRecord; needs: string[] }) {
   const cutoff = run.cutoff?.value;
-  const project = useProject();
-  const profile = project.dataset?.profile;
-  const columns = (profile?.columns ?? []).filter(
-    (c) =>
-      (project.roles[c.name] ?? 'feature') === 'feature' &&
-      !project.tidy.dropColumns.includes(c.name),
-  );
+  const profile = useProject((s) => s.dataset?.profile);
+  const columns = (profile?.columns ?? []).filter((c) => needs.includes(c.name));
   const start = (): Record<string, string> =>
-    Object.fromEntries(
-      columns.map((c) => [
-        c.name,
-        c.dtype === 'int' || c.dtype === 'float'
-          ? String(Math.round((c.median ?? c.mean ?? 0) * 100) / 100)
-          : (c.top?.[0]?.value ?? ''),
-      ]),
-    );
+    Object.fromEntries(columns.map((c) => [c.name, startValue(c)]));
   const [values, setValues] = useState<Record<string, string>>(start);
-  const [answer, setAnswer] = useState<PredictRowResult | null>(null);
-  /** The values the answer is for. The form may have changed since. */
-  const [asked, setAsked] = useState<ExplainAbout | null>(null);
+  const [given, setGiven] = useState<Given | null>(null);
   const [why, setWhy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   // An answer given at another cut-off may no longer hold
-  useEffect(() => setAnswer(null), [cutoff]);
+  const shown = given?.about.cutoff === cutoff ? given : null;
 
   const ask = async (): Promise<void> => {
     setBusy(true);
@@ -60,8 +67,8 @@ function WhatIf({ run }: { run: RunRecord }) {
         }),
       );
       await ensureModel(run);
-      setAnswer(await getEngine().predictRow(run.runId, payload, cutoff));
-      setAsked({ values: payload, cutoff });
+      const answer = await getEngine().predictRow(run.runId, payload, cutoff);
+      setGiven({ answer, about: { values: payload, cutoff } });
     } catch (e) {
       setProblem(e instanceof Error ? e.message : 'The prediction failed.');
     } finally {
@@ -98,6 +105,7 @@ function WhatIf({ run }: { run: RunRecord }) {
               >
                 <option value="true">yes</option>
                 <option value="false">no</option>
+                <option value="">unknown</option>
               </select>
             ) : (
               <input
@@ -118,19 +126,19 @@ function WhatIf({ run }: { run: RunRecord }) {
           type="button"
           onClick={() => {
             setValues(start());
-            setAnswer(null);
+            setGiven(null);
           }}
         >
           Reset
         </button>
       </div>
       {problem && <Notice kind="error">{problem}</Notice>}
-      {answer && (
+      {shown && (
         <div aria-live="polite">
-          <div className="answer">{readable(answer.prediction)}</div>
-          {Object.keys(answer.scores).length > 0 && (
+          <div className="answer">{readable(shown.answer.prediction)}</div>
+          {Object.keys(shown.answer.scores).length > 0 && (
             <div className="chips">
-              {Object.entries(answer.scores).map(([k, v]) => (
+              {Object.entries(shown.answer.scores).map(([k, v]) => (
                 <span className="chip" key={k}>
                   {k.replace('probability_', 'chance of ').replace('score_', 'score for ')}{' '}
                   {k.startsWith('probability') ? `${Math.round(v * 100)}%` : v.toFixed(2)}
@@ -146,13 +154,15 @@ function WhatIf({ run }: { run: RunRecord }) {
           )}
         </div>
       )}
-      {answer && why && asked && <WhyThisAnswer run={run} about={asked} />}
+      {shown && why && <WhyThisAnswer runId={run.runId} about={shown.about} />}
     </section>
   );
 }
 
 export function ExplainScreen() {
   const run = useCandidate();
+  const runId = run?.runId;
+  const dataset = useProject((s) => s.dataset);
   const preparing = useFinish((s) => s.preparing);
   const [explanation, setExplanation] = useState<Explanation | null>(null);
   const [asked, setAsked] = useState<{ row: number } | null>(null);
@@ -160,21 +170,22 @@ export function ExplainScreen() {
   const { tried, view } = useCutoff(run, explanation);
 
   useEffect(() => {
-    if (!run) return;
-    const cached = explanations.get(run.runId);
-    if (cached) {
-      setExplanation(cached);
-      return;
-    }
+    // Looked up here, so that editing the run (its name, its cut-off) does not start this again.
+    const asking = runId ? findRun(runId) : undefined;
+    if (!asking) return;
     let live = true;
     setAsked(null);
     setExplanation(null);
     setProblem(null);
     void (async () => {
       try {
-        await ensureModel(run);
-        const result = await getEngine().explain(run.runId);
-        explanations.set(run.runId, result);
+        await requireRunFile(asking);
+        let result = explanations.get(asking.runId);
+        if (!result) {
+          await ensureModel(asking);
+          result = await getEngine().explain(asking.runId);
+          explanations.set(asking.runId, result);
+        }
         if (live) setExplanation(result);
       } catch (e) {
         if (live) setProblem(e instanceof Error ? e.message : 'The explanation could not be made.');
@@ -183,7 +194,7 @@ export function ExplainScreen() {
     return () => {
       live = false;
     };
-  }, [run]);
+  }, [runId, dataset]); // the file can be read in another way while this screen is open
 
   if (!run) return <Notice kind="info">Choose a run on the Compare screen first.</Notice>;
   if (problem) return <Notice kind="error">{problem}</Notice>;
@@ -196,6 +207,8 @@ export function ExplainScreen() {
       </p>
     );
 
+  // The engine gives a row its place in the file only when it is sure of it
+  const inFile = explanation.worst.every((w) => w.row !== undefined);
   const where =
     explanation.partition === 'validation'
       ? `${count(explanation.rows)} validation rows`
@@ -309,8 +322,9 @@ export function ExplainScreen() {
           {explanation.task === 'classification'
             ? 'The wrong calls it was most sure about.'
             : 'The rows with the biggest mistakes.'}{' '}
-          Each row is shown as it is in your file, and below it as the model saw it, after filling
-          and scaling.
+          {inFile
+            ? 'Each row is shown as it is in your file, and below it as the model saw it, after filling and scaling.'
+            : 'These rows could not be matched to the lines of your file, so they are shown only as the model saw them.'}
           {view !== explanation && ' These are its answers at its own cut-off, not at yours.'}
         </p>
         {explanation.worst.length === 0 ? (
@@ -339,7 +353,7 @@ export function ExplainScreen() {
                 {explanation.worst.map((w) => (
                   <Fragment key={w.position}>
                     <tr>
-                      <td>{w.fileRow ?? w.position + 1}</td>
+                      <td>{inFile && w.fileRow}</td>
                       <td>{readable(w.actual)}</td>
                       <td>{readable(w.predicted)}</td>
                       <td>
@@ -350,7 +364,7 @@ export function ExplainScreen() {
                             : ''}
                       </td>
                       <td>
-                        {w.row !== undefined && (
+                        {inFile && (
                           <button
                             type="button"
                             aria-label={`Why row ${w.fileRow} got this answer`}
@@ -386,7 +400,7 @@ export function ExplainScreen() {
                       <tr>
                         <td colSpan={6}>
                           <section aria-label="Why this answer">
-                            <WhyThisAnswer run={run} about={asked} />
+                            <WhyThisAnswer runId={run.runId} about={asked} />
                           </section>
                         </td>
                       </tr>
@@ -399,7 +413,7 @@ export function ExplainScreen() {
         )}
       </section>
 
-      <WhatIf run={run} />
+      <WhatIf run={run} needs={explanation.needs} />
     </div>
   );
 }

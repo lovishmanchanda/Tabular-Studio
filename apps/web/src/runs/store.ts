@@ -47,11 +47,14 @@ export async function loadRuns(): Promise<void> {
   }
 }
 
+/** The newest record of a run. A copy taken earlier may miss what was edited since. */
+export const findRun = (id: string): RunRecord | undefined =>
+  useRuns.getState().runs.find((r) => r.runId === id);
+
 /** Saves a record, adding it to the list if it is new. */
 export async function saveRun(record: RunRecord, events?: TrainingEvent[]): Promise<void> {
   const kv = getKv();
-  const known = useRuns.getState().runs.some((r) => r.runId === record.runId);
-  const runs = known
+  const runs = findRun(record.runId)
     ? useRuns.getState().runs.map((r) => (r.runId === record.runId ? record : r))
     : [...useRuns.getState().runs, record];
   useRuns.setState({ runs });
@@ -92,7 +95,7 @@ export async function editRun(
   id: string,
   change: Partial<Pick<RunRecord, 'label' | 'notes' | 'kept' | 'cutoff'>>,
 ): Promise<void> {
-  const run = useRuns.getState().runs.find((r) => r.runId === id);
+  const run = findRun(id);
   if (run) await saveRun({ ...run, ...change });
 }
 

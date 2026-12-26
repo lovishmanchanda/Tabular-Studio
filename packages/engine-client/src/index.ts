@@ -264,6 +264,8 @@ export interface Explanation {
   partition: 'validation' | 'train';
   rows: number;
   task: 'regression' | 'classification';
+  /** The columns of the file the model needs, in the order of the file. */
+  needs: string[];
   /** How much the score drops when one feature is shuffled, largest first. */
   importance: { feature: string; importance: number; spread: number }[];
   confusion?: {

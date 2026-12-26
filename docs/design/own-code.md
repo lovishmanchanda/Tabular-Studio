@@ -18,6 +18,8 @@ The step always runs after the split, before encoding or at the end (the person 
 
 What the code learned is saved with the model, so a bundle can prepare new rows. The compiled functions are not saved: they are rebuilt from the code.
 
+Code may sort the rows. To put each answer beside its own row, a prediction runs the code once more with a numbered extra column and reads from it how the rows moved; if that column does not come back unchanged, the row numbers (the index) are used. Code that sorts, numbers the rows again (`ignore_index=True`, `reset_index()`) **and** returns only chosen columns or changes every number column cannot be followed, so the Code window asks people to keep the row numbers.
+
 The exported script and notebook contain the code as it was written, in a function, so the script gives the same scores as the app. A test runs every template and checks that.
 
 ### Code in a project file

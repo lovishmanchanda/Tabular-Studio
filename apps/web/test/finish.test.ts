@@ -1,5 +1,5 @@
-import type { TrainOutcome } from '@tabular-studio/engine-client';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { LoadSettings, TrainOutcome } from '@tabular-studio/engine-client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { friendlyError } from '../src/engine/errors';
 import { fileBytes, fileStem } from '../src/finish/files';
 import {
@@ -10,7 +10,8 @@ import {
   testWasUsed,
 } from '../src/finish/finalTest';
 import { runPayload } from '../src/finish/info';
-import { compareScores } from '../src/finish/model';
+import { compareScores, ensureModel, requireRunFile, useFinish } from '../src/finish/model';
+import { startValue } from '../src/screens/ExplainScreen';
 import { gapSentence } from '../src/screens/TestScreen';
 import { buildTrainingPipeline } from '../src/pipeline/build';
 import {
@@ -21,13 +22,19 @@ import {
   type ChosenCutoff,
   type RunRecord,
 } from '../src/runs/records';
-import { useRuns } from '../src/runs/store';
+import { deleteRun, editRun, useRuns } from '../src/runs/store';
 import { getEngine } from '../src/state/engine';
 import { blockedReason } from '../src/state/gates';
-import { initialProject, type ProjectState } from '../src/state/project';
+import { initialProject, useProject, type ProjectState } from '../src/state/project';
+import type * as RunModule from '../src/state/run';
 import { col } from './helpers';
 
 vi.mock('../src/state/engine', () => ({ getEngine: vi.fn() }));
+// The file that is open is the one the runs below were trained on
+vi.mock('../src/state/run', async (original) => ({
+  ...(await original<typeof RunModule>()),
+  getDataKey: () => Promise.resolve('abc'),
+}));
 
 function project(): ProjectState {
   return {
@@ -171,6 +178,110 @@ describe('a chosen cut-off', () => {
     expect(runPayload(chosen, project())).toMatchObject({ cutoff });
     expect(runPayload(plain, project())).toMatchObject({ cutoff: null });
   });
+});
+
+describe('the file a run belongs to', () => {
+  const train = vi.fn();
+  const openWith = (settings: LoadSettings): void => {
+    useProject.setState({ dataset: { ...project().dataset!, settings } });
+  };
+  beforeEach(() => {
+    train.mockReset();
+    vi.mocked(getEngine).mockReturnValue({
+      hasRun: () => Promise.resolve(true),
+      train,
+    } as unknown as ReturnType<typeof getEngine>);
+  });
+  afterEach(() => useProject.setState(initialProject()));
+
+  const another = { dataset: { name: 'y.csv', fingerprint: 'xyz', rows: 100 } };
+
+  it.each([
+    ['another file', another, {}, /not the one/],
+    ['another separator', {}, { delimiter: ';' }, /read in another way/],
+    ['rows skipped', {}, { skipRows: 2 }, /read in another way/],
+    ['other missing markers', {}, { missingMarkers: ['?'] }, /read in another way/],
+  ])('refuses %s, though the engine still holds the model', async (_, run, settings, message) => {
+    openWith(settings);
+    for (const force of [false, true])
+      await expect(ensureModel(record(run), force)).rejects.toThrow(message);
+    await expect(requireRunFile(record(run))).rejects.toThrow(message);
+    expect(train).not.toHaveBeenCalled();
+  });
+
+  it('takes a default that is written out as no difference', async () => {
+    openWith({ delimiter: ',', header: true, encoding: 'utf-8', skipRows: 0 });
+    await expect(ensureModel(record())).resolves.toBeNull();
+  });
+});
+
+describe('edits made while the final test runs', () => {
+  const chosen: ChosenCutoff = { value: 0.3, kind: 'probability', positive: 'yes', scores: {} };
+  const result = { test: { rmse: 12 }, rows: 15, interval: null, metric: 'rmse' };
+  /** Starts a final test that stays open until the engine is made to answer. */
+  async function testing() {
+    let answer!: (value: typeof result) => void;
+    let fail!: (reason: Error) => void;
+    const finalTest = vi.fn(
+      () => new Promise<typeof result>((...settle) => void ([answer, fail] = settle)),
+    );
+    vi.mocked(getEngine).mockReturnValue({
+      hasRun: () => Promise.resolve(true),
+      finalTest,
+    } as unknown as ReturnType<typeof getEngine>);
+    useRuns.setState({ runs: [record({ cutoff: chosen })], loaded: true });
+    expect(useFinish.getState().testing).toBe(false);
+    const done = runFinalTest(record({ cutoff: chosen }));
+    await vi.waitFor(() => expect(finalTest).toHaveBeenCalled());
+    expect(useFinish.getState().testing).toBe(true);
+    return { done, answer: () => answer(result), fail };
+  }
+  afterEach(() => useRuns.setState({ runs: [], loaded: true }));
+
+  it('keeps a new name and note, and saves the cut-off that was tested', async () => {
+    const run = await testing();
+    await editRun('run_1', { label: 'the good one', notes: 'keep', cutoff: null });
+    run.answer();
+    await run.done;
+    expect(useRuns.getState().runs).toMatchObject([
+      { label: 'the good one', notes: 'keep', cutoff: chosen, metrics: { test: result.test } },
+    ]);
+    expect(useFinish.getState().testing).toBe(false);
+  });
+
+  it('leaves a deleted run deleted', async () => {
+    const run = await testing();
+    await deleteRun('run_1');
+    run.answer();
+    await run.done;
+    expect(useRuns.getState().runs).toEqual([]);
+  });
+
+  it('is over when the test fails', async () => {
+    const run = await testing();
+    run.fail(new Error('no'));
+    await expect(run.done).rejects.toThrow('no');
+    expect(useFinish.getState().testing).toBe(false);
+  });
+});
+
+describe('the value a what-if box starts with', () => {
+  const top = (value: string) => ({ top: [{ value, count: 3 }] });
+  it.each([
+    ['a number', col('a', 'float', { median: 3.14159 }), '3.14'],
+    ['a whole number without a median', col('a', 'int', { mean: 7 }), '7'],
+    ['a date', col('d', 'datetime', { max: '2026-03-07T00:00:00' }), '2026-03-07'],
+    [
+      'a date with a time',
+      col('d', 'datetime', { max: '2026-03-07T23:39:00' }),
+      '2026-03-07T23:39:00',
+    ],
+    ['yes or no', col('b', 'bool', top('True')), 'true'],
+    ['a category', col('c', 'category', top('True')), 'True'],
+    ['an empty number', col('a', 'float', { median: null, mean: null }), '0'],
+    ['an empty date', col('d', 'datetime', { max: null }), ''],
+    ['an empty category', col('c', 'category', { top: [] }), ''],
+  ])('for %s', (_, column, value) => expect(startValue(column)).toBe(value));
 });
 
 describe('the gap between validation and test', () => {

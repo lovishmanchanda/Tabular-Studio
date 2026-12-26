@@ -28,6 +28,23 @@ describe('why the model gave an answer', () => {
     expect(describeWhy(found()).rest).toBe(2);
   });
 
+  it.each([
+    [12, 0, 0],
+    [13, 1, -1],
+    [15, 3, -3],
+  ])('draws 12 of %i clear columns and adds up the other %i', (clear, count, push) => {
+    const columns = Array.from({ length: clear }, (_, i) => ({
+      column: `c${i}`,
+      value: 1,
+      push: i < 12 ? 2 : -1,
+      unsure: 0,
+    }));
+    const why = describeWhy(found({ columns }));
+    expect(why.items).toHaveLength(12);
+    expect(why.more).toEqual({ count, push });
+    expect(why.rest).toBe(0);
+  });
+
   it('speaks of chances for a category, and of scores when a model has no chances', () => {
     const chance = describeWhy(
       found({ kind: 'chance', answer: 0.92, usual: 0.171, predicted: 'yes' }),

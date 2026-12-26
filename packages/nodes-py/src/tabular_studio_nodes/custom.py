@@ -28,6 +28,7 @@ import pandas as pd
 
 FILENAME = "<your code>"
 MODES = ("each", "train", "learn")
+ROW_MARK = "__tabular_studio_row__"
 
 
 class CustomCodeError(ValueError):
@@ -154,6 +155,28 @@ class CustomStep:
         copy = frame.copy()
         out = self._call("transform", copy, self.state) if self.mode == "learn" else self._call("transform", copy)
         return self._checked(frame, out, part)
+
+    def places(self, before: pd.DataFrame, after: pd.DataFrame) -> np.ndarray:
+        """Where each row of `after`, this step's result for `before`, stood in `before`, counted from 0.
+
+        The code runs once more on the same rows with a number for each in an extra column. If every
+        number comes back as it was, they tell how the rows moved. If not, the index tells, if it was
+        kept. If neither does, the rows are taken to be where they were."""
+        here = np.arange(len(before))
+        if len(before) < 2 or self.mode == "train":
+            return here
+        first = 10 ** len(str(len(before)))  # high, so that no ranking or labelling of the rows looks like these numbers
+        try:
+            marked = self.transform(before.assign(**{ROW_MARK: here + first}), "predict")
+            if marked.index.equals(after.index) and np.array_equal(np.sort(marked[ROW_MARK]), here + first):
+                return marked[ROW_MARK].to_numpy(dtype=int) - first
+        except Exception:  # noqa: BLE001 - the extra column may be too much for the code
+            pass
+        if before.index.is_unique and after.index.name == before.index.name:
+            found = before.index.get_indexer(after.index)
+            if np.array_equal(np.sort(found), here):
+                return found
+        return here
 
     def _checked(self, before: pd.DataFrame, after: Any, part: str) -> pd.DataFrame:
         if not isinstance(after, pd.DataFrame):

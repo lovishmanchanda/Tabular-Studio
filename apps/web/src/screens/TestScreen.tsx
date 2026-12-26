@@ -34,7 +34,7 @@ export function TestScreen() {
   const run = useCandidate();
   const goal = useProject((s) => s.goal);
   const preparing = useFinish((s) => s.preparing);
-  const [busy, setBusy] = useState(false);
+  const busy = useFinish((s) => s.testing);
   const [problem, setProblem] = useState<string | null>(null);
   const [unlocking, setUnlocking] = useState(false);
   const runs = useRuns((r) => r.runs);
@@ -53,15 +53,12 @@ export function TestScreen() {
   const others = otherTestedRuns(run, runs);
   const info = metricInfo(run.primaryMetric);
   const go = async (why?: string): Promise<void> => {
-    setBusy(true);
     setProblem(null);
     try {
       await runFinalTest(run, why);
       setUnlocking(false);
     } catch (e) {
       setProblem(e instanceof Error ? e.message : 'The test could not be run.');
-    } finally {
-      setBusy(false);
     }
   };
 

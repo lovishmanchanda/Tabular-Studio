@@ -1,12 +1,17 @@
 import type { AnswerExplanation } from '@tabular-studio/engine-client';
 import { percent, readable } from '../components/ui';
 
+/** The most columns drawn for one answer. */
+const DRAWN = 12;
+
 /** An explanation of one answer, ready to show. */
 export interface Why {
   /** This answer beside the usual one, in words. */
   text: string;
-  /** The columns with a clear push, named with their value. */
+  /** The columns that pushed it most, named with their value. */
   items: { feature: string; value: number }[];
+  /** The columns with a clear push that are not drawn: how many, and their push together. */
+  more: { count: number; push: number };
   /** How many columns made no clear difference. */
   rest: number;
   /** A push with its sign, in the unit of the answer. */
@@ -20,14 +25,16 @@ export function describeWhy(found: AnswerExplanation): Why {
   const about = kind === 'score' ? `The score for “${predicted}” is` : 'The answer is';
   // A push no bigger than its own uncertainty says nothing, so it is counted and not drawn.
   const clear = columns.filter((c) => Math.abs(c.push) > 2 * c.unsure);
+  const left = clear.slice(DRAWN);
   return {
     text: chance
       ? `The model gives “${predicted}” a chance of ${percent(answer)}. For an ordinary row that chance is ${percent(usual)}.`
       : `${about} ${readable(answer)}. For an ordinary row it is ${readable(usual)}.`,
-    items: clear.map((c) => ({
+    items: clear.slice(0, DRAWN).map((c) => ({
       feature: `${c.column} = ${c.value === null ? 'empty' : readable(c.value)}`,
       value: c.push,
     })),
+    more: { count: left.length, push: left.reduce((sum, c) => sum + c.push, 0) },
     rest: columns.length - clear.length,
     format: (push) => {
       const size = Math.abs(push);

@@ -22,6 +22,11 @@ def score_kind(model: Any) -> str:
     return "probability" if hasattr(model.estimator, "predict_proba") else "score"
 
 
+def second_class(scores: np.ndarray) -> np.ndarray:
+    """The second class's score for each row. Some models give a column for each class, others one number."""
+    return scores[:, 1] if scores.ndim == 2 else scores
+
+
 def positive_scores(model: Any, frame: pd.DataFrame) -> np.ndarray | None:
     """How strongly each row points to the second class. None unless there are two classes and scores.
 
@@ -32,8 +37,7 @@ def positive_scores(model: Any, frame: pd.DataFrame) -> np.ndarray | None:
     scores = model.scores(frame)
     if scores is None:
         return None
-    scores = np.asarray(scores, dtype="float64")
-    return scores[:, 1] if scores.ndim == 2 else scores
+    return second_class(np.asarray(scores, dtype="float64"))
 
 
 def with_cutoff(model: Any, cutoff: float | None) -> Any:
