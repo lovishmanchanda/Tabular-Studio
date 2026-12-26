@@ -50,7 +50,7 @@ def pushes(answer: Answer, row: pd.DataFrame, ordinary: pd.DataFrame, columns: l
     answers = np.asarray(answer(mixed), dtype=float).reshape(len(orders), width + 1)
     alone = float(answer(row)[0])
     if not np.allclose(answers[:, -1], alone, rtol=1e-4, atol=1e-6):
-        raise ValueError("E_INVALID_PARAM: this model uses columns made from the rows around each row, so one row cannot be explained on its own")
+        raise ValueError("E_INVALID_PARAM: this model moves the rows, or uses columns made from the rows around each row, so one row cannot be explained on its own")
     moves = np.take_along_axis(np.diff(answers, axis=1), turn, axis=1)
     return {
         "answer": alone,

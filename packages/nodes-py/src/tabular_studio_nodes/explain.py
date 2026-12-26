@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 
 from .context import Ctx, Data
+from .custom import ROW_MARK
 from .cutoff import positive_scores, rows_to_count
 from .registry import resolve_params
 
@@ -117,15 +118,14 @@ def _worst_classification(model: Any, frame: pd.DataFrame, truth: pd.Series, pre
 
 
 ORIGINAL_COLUMNS = 6
-ROW_MARK = "__tabular_studio_row__"
 
 
 def split_rows(pipeline: dict, source: pd.DataFrame) -> dict[str, np.ndarray]:
     """Which rows of the file, counted from 0, are in each part.
 
     The steps up to the split are run again on a copy of the file that has each row's number added.
-    Rows keep their order after the split, and only training rows are ever added or removed later,
-    so row i of the validation part is the i-th row listed here.
+    Row i of a part is the i-th row listed here, unless the user's own code moved, added or removed
+    rows after the split.
     """
     from .runner import run_pipeline
 

@@ -1,7 +1,7 @@
 import { scoresInUse, type ChosenCutoff, type RunRecord } from '../runs/records';
-import { editRun, saveRun, useRuns } from '../runs/store';
+import { editRun, findRun, saveRun, useRuns } from '../runs/store';
 import { getEngine } from '../state/engine';
-import { ensureModel } from './model';
+import { ensureModel, useFinish } from './model';
 
 export const FIRST_REASON = 'First final test';
 
@@ -24,21 +24,30 @@ export async function runFinalTest(run: RunRecord, reason?: string): Promise<Run
     throw new Error(
       'The test rows were already opened for this project. Give a reason to unlock them.',
     );
-  await ensureModel(run);
-  const metrics = Object.keys(scoresInUse(run));
-  const result = await getEngine().finalTest(run.runId, metrics, unlock, run.cutoff?.value);
-  const updated: RunRecord = {
-    ...run,
-    metrics: { ...run.metrics, test: result.test },
-    testInterval: result.interval,
-    testRows: result.rows,
-    testAccess: [
-      ...run.testAccess,
-      { at: new Date().toISOString(), reason: unlock || FIRST_REASON },
-    ],
-  };
-  await saveRun(updated);
-  return updated;
+  useFinish.setState({ testing: true });
+  try {
+    await ensureModel(run);
+    const metrics = Object.keys(scoresInUse(run));
+    const result = await getEngine().finalTest(run.runId, metrics, unlock, run.cutoff?.value);
+    // The name, the notes and the kept mark may have been edited during the wait.
+    const newest = findRun(run.runId);
+    const base = newest ?? run;
+    const updated: RunRecord = {
+      ...base,
+      cutoff: run.cutoff ?? null,
+      metrics: { ...base.metrics, test: result.test },
+      testInterval: result.interval,
+      testRows: result.rows,
+      testAccess: [
+        ...base.testAccess,
+        { at: new Date().toISOString(), reason: unlock || FIRST_REASON },
+      ],
+    };
+    if (newest) await saveRun(updated); // a run deleted during the wait stays deleted
+    return updated;
+  } finally {
+    useFinish.setState({ testing: false });
+  }
 }
 
 /**

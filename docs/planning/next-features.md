@@ -86,6 +86,13 @@ Each feature gets its own branch and pull request (6 and 9 get more than one if 
 
 **Changed from the plan.** XGBoost's own exact values are not used as the check, because they answer a slightly different question. The exact cases above are used instead.
 
+**Fixed after the release.**
+- A date that was split into parts and then left out had no bar, so the usual answer was wrong as well. The columns that a preparation step reads now count: in "Why?", in the what-if form, and in what a new file must have.
+- "Why?" could explain a row of another file, opened after the model was trained. A model is now only used with its own file, read in the same way.
+- Your own code that sorts rows put answers beside the wrong rows, in predictions, the bundle and "Why?". The app now follows where each row went ([own-code.md](../design/own-code.md)).
+- The what-if form showed "yes" but sent "no" for yes/no columns, and did not know the values of a yes/no column with empty cells.
+- More than 12 clear columns: the ones not drawn are now counted, with their push together.
+
 **Known limits.** It shows what the model used, not what causes the result in real life, and the screen says so. A model with columns made from the rows above (lag, rolling average) is refused with the reason.
 
 ## 5. An adjustable cut-off for yes/no models
@@ -99,6 +106,8 @@ Each feature gets its own branch and pull request (6 and 9 get more than one if 
 - It is chosen on validation rows only. When the split kept none, there is no slider.
 - Once the test rows were opened for a run, another cut-off needs a written reason. The run is then tested again at the new cut-off, and that goes into the log.
 - A support vector machine gives a distance and not a probability. The slider then says "score" and runs over that model's own range. Hard voting gives neither, so it has no slider.
+
+**Fixed after the release.** A cut-off, name or note saved while the final test was running was overwritten when it finished. A what-if answer still on its way could appear under a new cut-off's rule.
 
 **Added on the way.** With a chosen cut-off, the final test also shows precision and recall, and the validation scores beside it are the ones at the same cut-off.
 

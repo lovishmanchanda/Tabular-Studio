@@ -42,6 +42,8 @@ Everything that is known to be unfinished, imperfect or untested, in one place, 
 | B25 | **Reproducibility across engines:** the reproduce check exists (Expert mode on Export) and counts scores equal to nine digits as identical, but a run moved from the browser to the companion is `approx`, so that tolerance needs choosing. The dataset hash is SHA-256, and its speed on a 1 GB file is unknown. | v1.1 (companion) |
 | B27 | **Phase 4 on other machines and files:** Explain, the final test, the exports and predictions were only run on the Mac in Chrome, on the 600-row samples. Nothing was timed on a big file (permutation importance, the bundle and the code export all grow with size), the downloads were captured rather than saved, and Firefox, Safari and Windows were not tried. | 5 |
 | B26 | **Accessibility:** an axe run found and fixed six problems; every screen is clean in light and dark themes (Expert mode on Data and Model too). Not done: a screen-reader pass on the live training status, and checking text contrast on the live charts. | 6 |
+| B48 | **Dates with the day first** (13/02/2026) can make training fail when they are split into parts. | Common outside the US. | next |
+| B49 | **Opening another file while several models train** can, if both files have the same columns, save a model trained on the new file under the old one. Found by reading the code, not reproduced. | Rare, but the record would be wrong. | next |
 
 ## 3. Later phases, already in the roadmap
 

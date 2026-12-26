@@ -26,7 +26,7 @@ from sklearn.svm import SVC, SVR
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
 from .context import Ctx, Data
-from .cutoff import positive_scores
+from .cutoff import positive_scores, second_class
 from .training import TRAINERS
 
 NAN_SAFE = {"decision_tree", "random_forest", "extra_trees", "gradient_boosting", "hist_gradient_boosting", "lightgbm"}
@@ -385,12 +385,10 @@ def _score(name: str, m: FittedModel, frame: pd.DataFrame, y_true: pd.Series, y_
             return None
         if name == "roc_auc":
             if binary:
-                s = scores[:, 1] if scores.ndim == 2 else scores
-                return float(skm.roc_auc_score(y_true == classes[1], s))
+                return float(skm.roc_auc_score(y_true == classes[1], second_class(scores)))
             return float(skm.roc_auc_score(y_true, scores, multi_class="ovr", labels=classes))
         if name == "pr_auc" and binary:
-            s = scores[:, 1] if scores.ndim == 2 else scores
-            return float(skm.average_precision_score(y_true == classes[1], s))
+            return float(skm.average_precision_score(y_true == classes[1], second_class(scores)))
         if name == "log_loss":
             return float(skm.log_loss(y_true, scores, labels=classes))
     except (ValueError, KeyError):

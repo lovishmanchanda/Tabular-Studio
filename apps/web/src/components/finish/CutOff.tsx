@@ -2,6 +2,7 @@ import type { CutoffRows, Explanation } from '@tabular-studio/engine-client';
 import { type ReactNode, useMemo, useState } from 'react';
 import {
   type Calls,
+  type SliderRange,
   cheapest,
   costOf,
   counter,
@@ -11,6 +12,7 @@ import {
   sliderRange,
 } from '../../finish/cutoff';
 import { chooseCutoff, testWasUsed } from '../../finish/finalTest';
+import { useFinish } from '../../finish/model';
 import { formatScore } from '../../runs/metrics';
 import type { RunRecord } from '../../runs/records';
 import { Field, Notice, count as grouped } from '../ui';
@@ -18,6 +20,8 @@ import { UnlockForm } from './UnlockForm';
 
 interface Tried {
   rows: CutoffRows;
+  /** The cut-off the run answers at: the one saved with it, or the model's own. */
+  inUse: number;
   /** Where the slider is. It is saved with the run only when the user says so. */
   value: number;
   move: (value: number) => void;
@@ -36,22 +40,22 @@ export function useCutoff(
   const rows = explanation?.cutoff;
   const count = useMemo(() => (rows ? counter(rows) : null), [rows]);
   if (!run || !explanation || !rows || !count) return { tried: null, view: explanation };
-  const value = moved?.runId === run.runId ? moved.value : (run.cutoff?.value ?? rows.own);
+  const inUse = run.cutoff?.value ?? rows.own;
+  const value = moved?.runId === run.runId ? moved.value : inUse;
   const move = (to: number): void => setMoved({ runId: run.runId, value: to });
   return {
-    tried: { rows, value, move, count },
+    tried: { rows, inUse, value, move, count },
     view: value === rows.own ? explanation : explanationAt(explanation, count(value)),
   };
 }
 
 /** Suggests a cut-off from what each kind of mistake costs. */
-function CostOfMistakes({ rows, value, move, count }: Tried) {
+function CostOfMistakes({ rows, value, move, count, range }: Tried & { range: SliderRange }) {
   const [falseAlarm, setFalseAlarm] = useState('');
   const [missed, setMissed] = useState('');
   const costs = { falseAlarm: Number(falseAlarm), missed: Number(missed) };
   const usable = costs.falseAlarm >= 0 && costs.missed >= 0 && costs.falseAlarm + costs.missed > 0;
-  const best =
-    usable && falseAlarm && missed ? cheapest(rows, sliderRange(rows), count, costs) : null;
+  const best = usable && falseAlarm && missed ? cheapest(rows, range, count, costs) : null;
   const total = (cutoff: number): string =>
     costOf(count(cutoff), costs).toLocaleString('en-GB', { maximumFractionDigits: 2 });
   return (
@@ -109,14 +113,14 @@ export function CutOff({
   tried: Tried;
   children: ReactNode;
 }) {
-  const { rows, value, move, count } = tried;
+  const { rows, inUse, value, move, count } = tried;
+  const testing = useFinish((s) => s.testing);
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const range = useMemo(() => sliderRange(rows), [rows]);
   const calls = count(value);
   const scores = scoresAt(calls);
-  const inUse = run.cutoff?.value ?? rows.own;
 
   const use = async (reason?: string): Promise<void> => {
     setBusy(true);
@@ -163,7 +167,7 @@ export function CutOff({
         ))}
       </dl>
       {children}
-      <CostOfMistakes {...tried} />
+      <CostOfMistakes {...tried} range={range} />
       <p className="muted small">
         {run.cutoff
           ? `In use: ${cutoffRule(run.cutoff)}. The final test, new predictions and every export follow it.`
@@ -172,7 +176,7 @@ export function CutOff({
       {problem && <Notice kind="error">{problem}</Notice>}
       {asking && value !== inUse ? (
         <UnlockForm
-          busy={busy}
+          busy={busy || testing}
           warning="The test rows were already opened for this run. Another cut-off means scoring them again, which makes the test score less trustworthy. Write why you need to; it is saved with the run."
           button="Unlock and test again"
           onGo={(why) => void use(why)}
@@ -183,7 +187,7 @@ export function CutOff({
           <button
             type="button"
             className="primary"
-            disabled={busy || value === inUse}
+            disabled={busy || testing || value === inUse}
             onClick={() => (testWasUsed(run) ? setAsking(true) : void use())}
           >
             Use this cut-off
@@ -191,6 +195,11 @@ export function CutOff({
           <button type="button" disabled={value === rows.own} onClick={() => move(rows.own)}>
             Back to the model’s own
           </button>
+          {testing && !busy && (
+            <span className="muted small" role="status">
+              The final test is running. You can change the cut-off when it is done.
+            </span>
+          )}
         </div>
       )}
     </div>

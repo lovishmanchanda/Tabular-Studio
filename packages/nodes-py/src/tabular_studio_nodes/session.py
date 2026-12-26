@@ -16,7 +16,7 @@ import pandas as pd
 import base64
 
 from . import steps_data
-from .apply import dropped_columns, predictions, prepare_new, read_new_file, required_columns, row_frame
+from .apply import dropped_columns, predictions, prepare_new, prepare_rows, read_new_file, required_columns, row_frame
 from .bundle import build_bundle, versions
 from .cache import NodeCache
 from .codegen import to_notebook, to_script
@@ -52,6 +52,7 @@ def open_file(source: Any, settings_json: str = "{}") -> str:
     source = _as_file(source)
     settings, sheets = settle(source, json.loads(settings_json))
     _frame = steps_data.load_csv(source, steps_data.load_params(settings))
+    _runs.clear()  # they were trained on the file that was open before
     return _dump({"profile": profile(_frame), "settings": settings, "sheets": sheets})
 
 
@@ -261,18 +262,18 @@ def _run(run_id: str) -> dict[str, Any]:
 
 
 def explain_run(run_id: str) -> str:
-    """Importance, errors and the worst-predicted rows, on validation rows."""
+    """Importance, errors and the worst-predicted rows, on validation rows, and the columns the model needs."""
     held = _run(run_id)
     ctx = Ctx.from_pipeline(held["pipeline"], cancelled=_is_cancelled)
-    partition, frame = _rows(held["data"])
     original = None
     try:
-        rows = _file_rows(held)[partition]
-        if len(rows) == len(frame):
-            original = _require().drop(columns=list(dropped_columns(held["pipeline"]))).iloc[rows]
+        rows = _scored_rows(held)
+        if rows is not None:
+            original = _require().iloc[rows].drop(columns=list(dropped_columns(held["pipeline"])))
     except Exception:  # noqa: BLE001 - the original values are a convenience; the explanation does not depend on them
         pass
-    return _dump(explain(held["model"], held["data"], ctx, _is_cancelled, original, _first_row(held["pipeline"])))
+    found = explain(held["model"], held["data"], ctx, _is_cancelled, original, _first_row(held["pipeline"]))
+    return _dump({**found, "needs": required_columns(held["pipeline"])})
 
 
 def _file_rows(held: dict[str, Any]) -> dict[str, Any]:
@@ -280,6 +281,21 @@ def _file_rows(held: dict[str, Any]) -> dict[str, Any]:
     if "rows" not in held:
         held["rows"] = split_rows(held["pipeline"], _require())
     return held["rows"]
+
+
+def _scored_rows(held: dict[str, Any]) -> Any:
+    """The rows of the file the explanations are measured on, in the order of that part. Worked out once.
+
+    None when they cannot be told: the training rows, used when no others were kept back, may have been
+    changed by a step that new rows skip."""
+    if "scored" not in held:
+        partition, frame = _rows(held["data"])
+        rows = _file_rows(held)[partition]
+        again, places = prepare_rows(held["pipeline"], held["fitted"], _require().iloc[rows])
+        target = Ctx.from_pipeline(held["pipeline"]).target
+        expected, found = (f[target].reset_index(drop=True).astype(object) for f in (frame, again))
+        held["scored"] = rows[places] if found.equals(expected) else None
+    return held["scored"]
 
 
 def _first_row(pipeline: dict) -> int:
@@ -297,13 +313,15 @@ def explain_answer(run_id: str, about_json: str) -> str:
     held = _run(run_id)
     pipeline, about = held["pipeline"], json.loads(about_json)
     model = with_cutoff(held["model"], about.get("cutoff"))
-    rows, partition = _file_rows(held), _rows(held["data"])[0]
     if "values" in about:
-        row = row_frame(pipeline, about["values"])
-    elif about["row"] in rows[partition]:
-        row = _require().iloc[[about["row"]]].reset_index(drop=True)
+        row = row_frame(pipeline, about["values"], _require())
     else:
-        raise ValueError("E_INVALID_PARAM: only rows the scores on this screen come from can be explained")
+        rows = _scored_rows(held)
+        if rows is None:
+            raise ValueError("E_INVALID_PARAM: the training rows were changed after the split, so this one cannot be found in the file")
+        if about["row"] not in rows:
+            raise ValueError("E_INVALID_PARAM: only rows the scores on this screen come from can be explained")
+        row = _require().iloc[[about["row"]]].reset_index(drop=True)
     columns = required_columns(pipeline)
 
     def prepared(frame: pd.DataFrame) -> pd.DataFrame:
@@ -311,7 +329,7 @@ def explain_answer(run_id: str, about_json: str) -> str:
 
     predicted = model.predict(prepared(row))[0]
     kind, answer = answer_of(model, predicted)
-    found = pushes(lambda frame: answer(prepared(frame)), row, _require().iloc[rows["train"]], columns, pipeline["project"]["seed"])
+    found = pushes(lambda frame: answer(prepared(frame)), row, _require().iloc[_file_rows(held)["train"]], columns, pipeline["project"]["seed"])
     listed = [{"column": c, "value": _plain(row[c].iloc[0]), "push": float(p), "unsure": float(u)} for c, p, u in zip(columns, found["push"], found["unsure"])]
     return _dump({
         "kind": kind, "answer": found["answer"], "usual": found["usual"],
@@ -352,7 +370,7 @@ def predict_file(run_id: str, source: Any, cutoff_json: str = "null") -> str:
 def predict_row(run_id: str, values_json: str, cutoff_json: str = "null") -> str:
     """One answer for one row of values typed into a form."""
     held = _run(run_id)
-    raw = row_frame(held["pipeline"], json.loads(values_json))
+    raw = row_frame(held["pipeline"], json.loads(values_json), _require())
     prepared = prepare_new(held["pipeline"], held["fitted"], raw)
     answers = predictions(with_cutoff(held["model"], json.loads(cutoff_json)), prepared)
     row = answers.iloc[0]

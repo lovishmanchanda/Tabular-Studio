@@ -1,3 +1,4 @@
+import type { LoadSettings } from '@tabular-studio/engine-client';
 import { NODE_INFO } from '@tabular-studio/registry';
 import { rankOfStep } from '@tabular-studio/rules';
 import {
@@ -28,6 +29,18 @@ export interface Built {
   issues: Issue[];
 }
 
+/** The settings of the loading step, for a file read this way. */
+export function loadStepParams(s: LoadSettings): Params {
+  const load: Params = {};
+  if (s.delimiter !== undefined && s.delimiter !== ',') load['delimiter'] = user(s.delimiter);
+  if (s.header === false) load['header'] = user(false);
+  if (s.encoding !== undefined && s.encoding !== 'utf-8') load['encoding'] = user(s.encoding);
+  if (s.missingMarkers !== undefined) load['missingMarkers'] = user(s.missingMarkers);
+  if (s.sheet) load['sheet'] = user(s.sheet);
+  if (s.skipRows) load['skipRows'] = user(s.skipRows);
+  return load;
+}
+
 /**
  * Turns the choices made on the first five screens into a pipeline file.
  * Steps that learn nothing from the data come first, then the split. The screens are not the
@@ -48,15 +61,7 @@ export function buildEarlyPipeline(project: ProjectState): Built {
     );
   };
 
-  const load: Params = {};
-  const s = dataset.settings;
-  if (s.delimiter !== undefined && s.delimiter !== ',') load['delimiter'] = user(s.delimiter);
-  if (s.header === false) load['header'] = user(false);
-  if (s.encoding !== undefined && s.encoding !== 'utf-8') load['encoding'] = user(s.encoding);
-  if (s.missingMarkers !== undefined) load['missingMarkers'] = user(s.missingMarkers);
-  if (s.sheet) load['sheet'] = user(s.sheet);
-  if (s.skipRows) load['skipRows'] = user(s.skipRows);
-  add('load_csv', load);
+  add('load_csv', loadStepParams(dataset.settings));
 
   if (tidy.dropMissingTarget && target)
     add('filter_rows', { column: user(target), operator: user('not_null') });

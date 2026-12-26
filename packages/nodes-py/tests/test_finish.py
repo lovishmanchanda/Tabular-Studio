@@ -1,15 +1,19 @@
 """Explaining, testing, predicting and exporting a trained model."""
 
+import base64
 import io
 import json
 import subprocess
 import sys
 import zipfile
 
+import numpy as np
 import pandas as pd
 import pytest
 from helpers import HOUSING_COLUMNS, make_pipeline
 from tabular_studio_nodes import session
+from tabular_studio_nodes.apply import required_columns
+from test_custom import code_step
 from test_run_train import hashes_of
 
 CLASSIFY = [dict(c, role="exclude" if c["name"] == "price" else "target" if c["name"] == "expensive" else c["role"]) for c in HOUSING_COLUMNS]
@@ -18,11 +22,11 @@ PREP = [("impute", {"columns": ["age"]}), ("encode", {"columns": ["city"]}), ("s
 ORDERED = ("split", {"shuffle": False})
 
 
-def train(housing, algorithm="random_forest", task="regression", extra=None, run_id="r1", split=ORDERED, method="holdout"):
+def train(housing, algorithm="random_forest", task="regression", extra=None, run_id="r1", split=ORDERED, method="holdout", prep=PREP, columns=None):
     session.reset()
     session.open_file(housing.to_csv(index=False).encode())
-    steps = [split, *PREP, ("model", {"algorithm": algorithm, **(extra or {})}), ("validate", {"method": method})]
-    pipeline = make_pipeline(steps, task=task, columns=CLASSIFY if task == "classification" else None)
+    steps = [split, *prep, ("model", {"algorithm": algorithm, **(extra or {})}), ("validate", {"method": method})]
+    pipeline = make_pipeline(steps, task=task, columns=columns or (CLASSIFY if task == "classification" else None))
     if task == "classification":
         pipeline["task"]["primaryMetric"] = "f1"
     outcome = json.loads(session.run_train(json.dumps(pipeline), json.dumps(hashes_of(pipeline)), run_id, "off", lambda _: None))
@@ -128,6 +132,129 @@ def test_a_new_file_missing_a_column_is_refused_in_plain_words(housing):
         session.predict_file("r1", housing.drop(columns=["area"]).to_csv(index=False).encode())
 
 
+def unpacked(folder, chosen=None):
+    """The exported bundle, unzipped into `folder`."""
+    blob = json.loads(session.export_bundle("r1", json.dumps({"fileName": "demo", "name": "Demo", "metrics": {}, "cutoff": chosen})))["files"][0]
+    zipfile.ZipFile(io.BytesIO(base64.b64decode(blob["content"]))).extractall(folder)
+    return folder
+
+
+def bundle_answers(folder, new):
+    """What the bundle's own predict.py says about these rows."""
+    new.to_csv(folder / "new.csv", index=False)
+    done = subprocess.run([sys.executable, "predict.py", "new.csv", "out.csv"], cwd=folder, capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr[-1500:]
+    return pd.read_csv(folder / "out.csv")
+
+
+def predicted(new, cutoff=None):
+    return pd.read_csv(io.StringIO(json.loads(session.predict_file("r1", new.to_csv(index=False).encode(), json.dumps(cutoff)))["csv"]))
+
+
+DATE_PART = ("derive_feature", {"kind": "date_part", "newName": "moved_year", "sourceColumns": ["moved_in"], "datePart": "year"})
+NEEDED = ["area", "rooms", "age", "income", "city"]
+
+
+def reading(expression, mode="each"):
+    state = "def fit(train):\n    return 0\n\n\n" if mode == "learn" else ""
+    return code_step(f"{state}def transform(df{', state' if state else ''}):\n    {expression}\n    return df\n", mode)
+
+
+def dropping(column):
+    return ("drop_columns", {"columns": [column]})
+
+
+@pytest.mark.parametrize("steps, extra", [
+    ([DATE_PART], ["moved_in"]),
+    ([DATE_PART, dropping("moved_in")], ["moved_in"]),  # removed only after it was read
+    ([dropping("moved_in"), DATE_PART], []),
+    ([reading("df['n'] = df['moved_in']")], ["moved_in"]),
+    ([reading("df['n'] = df['moved_in']", "learn")], ["moved_in"]),
+    ([reading("df['n'] = df['moved_in']", "train")], []),
+    ([reading("pass  # 'moved_in' and \"id\" are only spoken of")], []),
+    ([reading("df['n'] = df['price']")], []),  # the target is never asked for
+], ids=["date part", "read then dropped", "dropped then read", "own code", "own code that learns", "training rows only", "comment", "target"])
+def test_a_new_file_needs_every_column_a_step_reads(steps, extra):
+    wanted = [c["name"] for c in HOUSING_COLUMNS if c["name"] in NEEDED + extra]  # in the order of the file
+    assert required_columns(make_pipeline([("split", {}), *steps, ("model", {"algorithm": "ridge"})])) == wanted
+
+
+def test_a_date_that_was_split_and_left_out_is_still_asked_for(housing, tmp_path):
+    train(housing, "ridge", prep=[DATE_PART, *PREP])
+    wanted = [*NEEDED, "moved_in"]
+    out = json.loads(session.explain_run("r1"))
+    assert out["needs"] == wanted
+    why = json.loads(session.explain_answer("r1", json.dumps({"row": out["worst"][0]["row"]})))
+    assert [c["column"] for c in why["columns"]].count("moved_in") == 1
+    assert (unpacked(tmp_path) / "columns.txt").read_text().split() == wanted
+    with pytest.raises(ValueError, match="E_MISSING_COLUMNS.*'moved_in'"):
+        session.predict_file("r1", housing.drop(columns=["moved_in"]).to_csv(index=False).encode())
+
+
+def moving(*lines):
+    return code_step("def transform(df):\n" + "".join(f"    {line}\n" for line in lines))
+
+
+NUMBERS = "n = df.select_dtypes('number').columns.difference([TARGET])"
+MOVES = {
+    "sorted": [moving("return df.sort_values('area')")],
+    "sorted and numbered again": [moving("return df.sort_values('area', ignore_index=True)")],
+    "sorted within a sorted column": [moving("return df.sort_values(['rooms', 'area'], ignore_index=True)")],
+    "sorted, then numbered again": [moving("return df.sort_values('area')"), moving("return df.reset_index(drop=True)")],
+    "an index of its own": [moving("return df.set_index('id')")],
+    "only some columns": [moving("return df[[c for c in df if c in ('area', 'rooms', 'age', 'income', TARGET) or c.startswith('city')]].sort_values('area')")],
+    "lists in a column": [moving("df['moved_in'] = df['moved_in'].str.split('-')", "return df.sort_values('area')")],
+    "every number turned round": [moving(NUMBERS, "df[n] = -df[n]", "return df")],
+    "every number a wave": [moving(NUMBERS, "df[n] = np.sin(df[n])", "return df")],
+    "sorted, every number changed": [moving(NUMBERS, "df[n] = -df[n]", "return df.sort_values('area')")],
+    "another target": [moving("if TARGET in df:", "    df[TARGET] = np.log1p(df[TARGET])", "return df")],
+}
+
+
+@pytest.mark.parametrize("steps", MOVES.values(), ids=MOVES.keys())
+def test_answers_stay_with_their_rows_whatever_own_code_does_to_the_order(housing, tmp_path, steps):
+    """Each answer has to be the one the same row gets when it is asked about alone."""
+    # Equal targets cannot tell rows apart. The ids of the new rows count from 0, but not in the order of the rows.
+    homes = housing.assign(price=housing["price"].where(housing.index < 420, 200))
+    train(homes, "ridge", prep=[*PREP[:2], *steps])
+    new = housing.tail(40).sort_values("rooms").assign(id=np.random.default_rng(0).permutation(40))
+    alone = [predicted(new.iloc[[i]])["prediction"][0] for i in range(0, 40, 8)]
+    assert predicted(new)["prediction"][::8].tolist() == pytest.approx(alone)
+    assert bundle_answers(unpacked(tmp_path), new)["prediction"].to_numpy() == pytest.approx(predicted(new)["prediction"].to_numpy())
+    worst = json.loads(session.explain_run("r1"))["worst"]
+    assert worst and all(w["original"]["area"] == pytest.approx(homes["area"][w["row"]]) and w["fileRow"] == w["row"] + 2 for w in worst)
+    for w in worst[:3]:
+        assert json.loads(session.explain_answer("r1", json.dumps({"row": w["row"]})))["answer"] == pytest.approx(w["predicted"], rel=1e-4)
+
+
+def test_a_column_only_own_code_names_is_asked_for_but_not_insisted_on(housing):
+    train(housing, "ridge", prep=[*PREP, moving("return df.drop(columns=['id'], errors='ignore')")])
+    assert "id" in json.loads(session.explain_run("r1"))["needs"]
+    assert len(predicted(housing.tail(5).drop(columns=["id"]))) == 5
+
+
+def test_a_yes_or_no_column_with_empty_cells_can_be_typed_into_the_form(housing):
+    garage = pd.Series([(True, False, None)[i % 3] for i in range(len(housing))])
+    homes = housing.assign(garage=garage, price=housing["price"] + 100 * garage.eq(True))
+    columns = [*HOUSING_COLUMNS, {"name": "garage", "dtype": "category", "role": "feature"}]
+    train(homes, "ridge", prep=[*PREP[:1], ("encode", {"columns": ["city", "garage"]}), PREP[2]], columns=columns)
+    row = json.loads(homes.iloc[[0]].to_json(orient="records"))[0]
+    typed = {text: json.loads(session.predict_row("r1", json.dumps(row | {"garage": text})))["prediction"] for text in ("True", "False")}
+    in_file = predicted(homes.iloc[[0, 1]].assign(area=row["area"], rooms=row["rooms"], age=row["age"], income=row["income"], city=row["city"]))
+    assert [typed["True"], typed["False"]] == pytest.approx(in_file["prediction"].tolist())
+    assert typed["True"] - typed["False"] > 50
+
+
+@pytest.mark.parametrize("other, kept", [(b"a,b\n1,2\n3,4\n", False), (b"", True)], ids=["another file", "one that does not open"])
+def test_opening_another_file_forgets_the_models(housing, other, kept):
+    train(housing, "ridge")
+    try:
+        session.open_file(other)
+    except ValueError:
+        assert kept
+    assert session.has_run("r1") is kept
+
+
 def test_a_classifier_returns_a_share_for_each_class(housing):
     train(housing, "logistic_regression", "classification", split=("split", {"strategy": "stratified"}))
     out = json.loads(session.predict_file("r1", housing.head(5).to_csv(index=False).encode()))
@@ -156,18 +283,11 @@ def test_the_script_the_notebook_and_the_card_are_made_without_a_model(housing):
 def test_the_bundle_predicts_on_its_own_with_the_same_answers(housing, tmp_path, algorithm, extra, cutoff):
     train(housing, algorithm, "regression" if cutoff is None else "classification", extra)
     new = housing.tail(40)
-    inside = pd.read_csv(io.StringIO(json.loads(session.predict_file("r1", new.to_csv(index=False).encode(), json.dumps(cutoff)))["csv"]))
+    inside = predicted(new, cutoff)
     chosen = cutoff and {"value": cutoff, "kind": "score" if algorithm == "svm" else "probability", "positive": "1", "scores": {}}
-    blob = json.loads(session.export_bundle("r1", json.dumps({"fileName": "demo", "name": "Demo", "metrics": {}, "cutoff": chosen})))["files"][0]
-    import base64
-
-    folder = tmp_path / "bundle"
-    zipfile.ZipFile(io.BytesIO(base64.b64decode(blob["content"]))).extractall(folder)
+    folder = unpacked(tmp_path / "bundle", chosen)
     assert {"model.pkl", "predict.py", "MODEL_CARD.md", "README.md", "requirements.txt", "columns.txt", "registry.json"} <= {p.name for p in folder.iterdir()}
-    new.to_csv(tmp_path / "new.csv", index=False)
-    done = subprocess.run([sys.executable, "predict.py", str(tmp_path / "new.csv"), str(tmp_path / "out.csv")], cwd=folder, capture_output=True, text=True)
-    assert done.returncode == 0, done.stderr[-1500:]
-    outside = pd.read_csv(tmp_path / "out.csv")
+    outside = bundle_answers(folder, new)
     assert outside["prediction"].to_numpy() == pytest.approx(inside["prediction"].to_numpy())
     if cutoff is not None:
         score = outside["score_1" if algorithm == "svm" else "probability_1"]

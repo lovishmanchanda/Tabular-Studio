@@ -244,6 +244,25 @@ test('the guide can be switched on later, and copes with a messy file', async ({
   await page.getByRole('button', { name: 'Help' }).click();
   await page.getByRole('button', { name: 'Guide me step by step' }).click();
   await followGuide(page);
+
+  // the date the model got only in parts is still asked for in the form, and answered for
+  for (const screen of ['Final test', 'Explain']) {
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
+    await expect(heading(page)).toHaveText(screen);
+  }
+  const whatIf = page.getByRole('region', { name: 'What if' });
+  await expect(whatIf.getByLabel('ordered_at')).toHaveValue(/^\d{4}-\d\d-\d\d/);
+  await whatIf.getByRole('button', { name: 'Predict', exact: true }).click();
+  await whatIf.getByRole('button', { name: 'Why this answer?' }).click();
+  // every box of the form is drawn or counted, so none was left out of the reason
+  await expect(whatIf.locator('.why')).toBeVisible();
+  const counted = (await whatIf.locator('.why').innerText()).matchAll(
+    /(\d+) (?:more|other) columns?/g,
+  );
+  const drawn = await whatIf.locator('.why').getByRole('listitem').count();
+  expect([...counted].reduce((sum, m) => sum + Number(m[1]), drawn)).toBe(
+    await whatIf.locator('.whatif .field').count(),
+  );
 });
 
 test('several models train in one go and are ranked', async ({ page }) => {
