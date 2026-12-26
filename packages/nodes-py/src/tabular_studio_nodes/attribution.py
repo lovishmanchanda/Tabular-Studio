@@ -16,6 +16,8 @@ from typing import Any, Callable
 import numpy as np
 import pandas as pd
 
+from .cutoff import score_kind
+
 #: Mixed rows to predict for one answer. More makes the pushes steadier and takes longer.
 MIXED_ROWS = 6000
 CHAINS = (20, 200)  # the fewest and the most ordinary rows to start from
@@ -66,7 +68,7 @@ def answer_of(model: Any, predicted: Any) -> tuple[str, Callable[[pd.DataFrame],
     """
     if model.task != "classification":
         return "value", lambda frame: np.asarray(model.predict(frame), dtype=float)
-    kind = "chance" if hasattr(model.estimator, "predict_proba") else "score"
+    kind = "chance" if score_kind(model) == "probability" else "score"
     chosen = int(np.flatnonzero(model.classes == predicted)[0])
 
     def score(frame: pd.DataFrame) -> np.ndarray:

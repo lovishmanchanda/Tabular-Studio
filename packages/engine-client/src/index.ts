@@ -246,6 +246,19 @@ export interface SearchResult {
   seconds: number;
 }
 
+/** What is needed to count right and wrong calls at any cut-off: every validation row, once. */
+export interface CutoffRows {
+  /** A probability from 0 to 1, or a distance on the model's own scale. */
+  kind: 'probability' | 'score';
+  /** The cut-off the model uses by itself. A row above it is called the positive class. */
+  own: number;
+  /** The positive class: the second in sorted order. */
+  positive: string;
+  scores: number[];
+  /** 1 for a row that really is the positive class, 0 for one that is not. */
+  truth: number[];
+}
+
 /** What a trained model relies on and where it fails, computed on rows it did not learn from. */
 export interface Explanation {
   partition: 'validation' | 'train';
@@ -277,6 +290,8 @@ export interface Explanation {
     roc: { fpr: number[]; tpr: number[]; auc: number };
     pr: { recall: number[]; precision: number[]; average: number };
   };
+  /** Set for a two-class model that gives scores, when the split kept validation rows. */
+  cutoff?: CutoffRows | null;
   worst: {
     position: number;
     actual: number | string;
@@ -293,8 +308,12 @@ export interface Explanation {
   }[];
 }
 
-/** The answer to explain: a row the explanation lists, or values typed into a form. */
-export type ExplainAbout = { row: number } | { values: Record<string, unknown> };
+/**
+ * The answer to explain: a row the explanation lists, or values typed into a form, with the cut-off
+ * the answer was given at if one was chosen.
+ */
+export type ExplainAbout =
+  { row: number } | { values: Record<string, unknown>; cutoff?: number | undefined };
 
 /** Why the model gave one row its answer. The usual answer plus every push is the answer. */
 export interface AnswerExplanation {
@@ -408,16 +427,27 @@ export interface Engine {
   explainAnswer(runId: string, about: ExplainAbout): Promise<AnswerExplanation>;
   /**
    * Scores the model on the test rows. The second look at the same model needs a written reason.
-   * The page keeps the log; the engine only refuses a repeat without a reason.
+   * The page keeps the log; the engine only refuses a repeat without a reason. Like the two
+   * predictions below, it uses the chosen cut-off of a two-class model, or the model's own.
    */
-  finalTest(runId: string, metrics: string[], unlockReason?: string): Promise<FinalTestResult>;
+  finalTest(
+    runId: string,
+    metrics: string[],
+    unlockReason?: string,
+    cutoff?: number | null,
+  ): Promise<FinalTestResult>;
   /** Predicts for every row of a new CSV or spreadsheet. */
   predictFile(
     runId: string,
     file: { name: string; bytes: ArrayBuffer },
+    cutoff?: number | null,
   ): Promise<PredictFileResult>;
   /** Predicts for one row of values typed into a form. */
-  predictRow(runId: string, values: Record<string, unknown>): Promise<PredictRowResult>;
+  predictRow(
+    runId: string,
+    values: Record<string, unknown>,
+    cutoff?: number | null,
+  ): Promise<PredictRowResult>;
   /** The script, notebook and model card for a pipeline. No trained model is needed. */
   exportText(
     pipeline: string,

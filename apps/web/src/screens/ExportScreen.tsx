@@ -3,11 +3,13 @@ import type { ExportFile, PredictFileResult } from '@tabular-studio/engine-clien
 import { useRef, useState } from 'react';
 import { Notice } from '../components/ui';
 import { useCandidate } from '../finish/candidate';
+import { cutoffRule } from '../finish/cutoff';
 import { saveFile, saveText } from '../finish/files';
 import { runPayload } from '../finish/info';
 import { ensureModel, useFinish } from '../finish/model';
 import { testWasUsed } from '../finish/finalTest';
 import { formatScore, metricInfo } from '../runs/metrics';
+import { scoresInUse } from '../runs/records';
 import { DATA_FILES } from '../state/actions';
 import { getEngine } from '../state/engine';
 import { useProject } from '../state/project';
@@ -56,10 +58,11 @@ function Predict({ runId }: { runId: string }) {
     setResult(null);
     try {
       await ensureModel(run);
-      const out = await getEngine().predictFile(runId, {
-        name: file.name,
-        bytes: await file.arrayBuffer(),
-      });
+      const out = await getEngine().predictFile(
+        runId,
+        { name: file.name, bytes: await file.arrayBuffer() },
+        run.cutoff?.value,
+      );
       setResult({ ...out, from: file.name });
     } catch (e) {
       setProblem(e instanceof Error ? e.message : 'The predictions could not be made.');
@@ -199,11 +202,17 @@ export function ExportScreen() {
         <h2>{run.label}</h2>
         <p>
           {modelName(run.algorithm)}, {info.label}{' '}
-          {formatScore(run.metrics.validation?.[run.primaryMetric])} on validation rows
+          {formatScore(scoresInUse(run)[run.primaryMetric])} on validation rows
           {tested && run.metrics.test
             ? `, ${formatScore(run.metrics.test[run.primaryMetric])} on the test rows.`
             : '.'}
         </p>
+        {run.cutoff && (
+          <p className="muted">
+            Your cut-off goes with it: {cutoffRule(run.cutoff)}. The files and the predictions below
+            use it.
+          </p>
+        )}
         {!tested && (
           <Notice kind="warn">
             The final test has not been run. You can still export, and the model card will say the

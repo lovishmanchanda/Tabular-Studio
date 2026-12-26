@@ -427,7 +427,8 @@ export const R11: Rule = {
   evaluate(ctx) {
     if (!ctx.testUsed) return [];
     return currentRuns(ctx).flatMap(({ run }) => {
-      const { testScore: t, validationScore: v } = run;
+      const t = run.testScore;
+      const v = run.cutoffScore ?? run.validationScore;
       if (t == null || v === null) return [];
       const worse = run.higherIsBetter
         ? (v - t) / Math.max(Math.abs(v), eps)

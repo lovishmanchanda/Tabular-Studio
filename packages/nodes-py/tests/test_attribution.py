@@ -87,6 +87,19 @@ def test_values_from_the_form_give_the_same_answer_as_the_row_they_came_from(hou
     assert explained({"row": row}) == from_file  # asking twice gives the same pushes
 
 
+def test_a_typed_row_is_explained_at_the_cutoff_its_answer_was_given_at(housing):
+    train(housing, "logistic_regression", "classification", split=("split", {"strategy": "stratified"}))
+    values = {c["column"]: c["value"] for c in explained({"row": a_row()["row"]})["columns"]}
+    seen = set()
+    for cutoff in (None, 0.001, 0.999):
+        given = json.loads(session.predict_row("r1", json.dumps(values), json.dumps(cutoff)))
+        why = explained({"values": values, "cutoff": cutoff})
+        assert why["predicted"] == given["prediction"]
+        assert why["answer"] == pytest.approx(given["scores"][f"probability_{int(given['prediction'])}"], abs=1e-6)
+        seen.add(why["predicted"])
+    assert seen == {0, 1}
+
+
 def test_only_rows_the_screen_shows_can_be_asked_about(housing):
     train(housing)
     # with no shuffling, the last rows of the file are the sealed test rows and the first ones trained the model

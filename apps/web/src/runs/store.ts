@@ -87,10 +87,10 @@ export async function prune(limit = KEEP_RECENT): Promise<void> {
   }
 }
 
-/** Changes the fields a user may edit after a run: its name, notes and the kept mark. */
+/** Changes the fields a user may edit after a run: its name, notes, the kept mark and the cut-off. */
 export async function editRun(
   id: string,
-  change: Partial<Pick<RunRecord, 'label' | 'notes' | 'kept'>>,
+  change: Partial<Pick<RunRecord, 'label' | 'notes' | 'kept' | 'cutoff'>>,
 ): Promise<void> {
   const run = useRuns.getState().runs.find((r) => r.runId === id);
   if (run) await saveRun({ ...run, ...change });

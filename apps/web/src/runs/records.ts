@@ -1,9 +1,22 @@
-import type { RunError, Scores, TrainOutcome, TrainingEvent } from '@tabular-studio/engine-client';
+import type {
+  CutoffRows,
+  RunError,
+  Scores,
+  TrainOutcome,
+  TrainingEvent,
+} from '@tabular-studio/engine-client';
 import { nodeSpec, paramSpecs } from '@tabular-studio/registry';
 import { BASELINES, type RunSummary } from '@tabular-studio/rules';
 import { effectiveParams, type TabularStudioPipeline } from '@tabular-studio/schema';
 import { DROPPABLE } from '../training/events';
 import { isBetter, metricInfo } from './metrics';
+
+/** A cut-off the user chose for a two-class model, on its validation rows. */
+export interface ChosenCutoff extends Pick<CutoffRows, 'kind' | 'positive'> {
+  value: number;
+  /** The scores on the validation rows that change with the cut-off. */
+  scores: Scores;
+}
 
 /** One training run, as it is kept on this device. Results never change after the run ends. */
 export interface RunRecord {
@@ -45,6 +58,8 @@ export interface RunRecord {
   testRows?: number;
   /** Classification: recall, rows and share of each class on the validation rows. */
   classRecall?: Record<string, { recall: number; support: number; share: number }> | null;
+  /** Replaces the model's own cut-off in the final test, the predictions and the exports. */
+  cutoff?: ChosenCutoff | null;
   parentRunId: string | null;
   vizLevel: string;
   eventCount: number;
@@ -134,6 +149,11 @@ export function inputHash(
 
 export const validationScore = (r: RunRecord): number | null =>
   r.metrics.validation?.[r.primaryMetric] ?? null;
+/** The validation scores a test score can be held against: at the chosen cut-off, if there is one. */
+export const scoresInUse = (r: RunRecord): Scores => ({
+  ...r.metrics.validation,
+  ...r.cutoff?.scores,
+});
 export const trainScore = (r: RunRecord): number | null =>
   r.metrics.train?.[r.primaryMetric] ?? null;
 
@@ -175,6 +195,7 @@ export function summaryOf(r: RunRecord): RunSummary {
     nodeHash: r.modelHash,
     ...(r.classRecall ? { classRecall: r.classRecall } : {}),
     ...(r.metrics.test ? { testScore: r.metrics.test[r.primaryMetric] ?? null } : {}),
+    ...(r.cutoff ? { cutoffScore: scoresInUse(r)[r.primaryMetric] ?? null } : {}),
   };
 }
 

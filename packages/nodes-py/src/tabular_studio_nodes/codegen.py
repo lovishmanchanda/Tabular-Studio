@@ -13,6 +13,7 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
+from .cutoff import SCRIPT_HELPER, SCRIPT_SCORES
 from .registry import resolve_params
 
 
@@ -103,6 +104,7 @@ class Writer:
         self.imports: set[str] = {"import json", "import sys", "import numpy as np", "import pandas as pd"}
         self.split_done = False
         self.model_algorithm: str | None = None
+        self.cutoff = self.run.get("cutoff")
         self.metrics = ["rmse", "mae", "r2"] if self.task == "regression" else ["accuracy", "f1", "roc_auc"]
 
     # --- helpers ---------------------------------------------------------------------------
@@ -589,9 +591,12 @@ class Writer:
                 '        "r2": lambda: float(skm.r2_score(y_true, y_pred)),\n        "mape": lambda: float(skm.mean_absolute_percentage_error(y_true, y_pred)),\n    }\n'
                 '    return {name: table[name]() for name in names}', names=names)
         self.imports.add("from sklearn import metrics as skm")
+        answers = "encoder.inverse_transform(np.asarray(model.predict(frame[FEATURES])).astype(int))"
+        if self.cutoff:
+            answers += " if cutoff is None else answers_at(model, frame, cutoff)"
         return fill(
-            'METRICS = @names@\n\n\ndef evaluate(model, frame, names=METRICS):\n    """Scores of a model on the rows of a frame."""\n    y_true = frame[TARGET]\n'
-            '    y_pred = encoder.inverse_transform(np.asarray(model.predict(frame[FEATURES])).astype(int))\n    classes = encoder.classes_\n    binary = len(classes) == 2\n'
+            'METRICS = @names@\n\n\ndef evaluate(model, frame, names=METRICS@option@):\n    """Scores of a model on the rows of a frame."""\n    y_true = frame[TARGET]\n'
+            '    y_pred = @answers@\n    classes = encoder.classes_\n    binary = len(classes) == 2\n'
             '    average = "binary" if binary else "macro"\n    extra = {"pos_label": classes[1]} if binary else {}\n'
             '    if hasattr(model, "predict_proba"):\n        scores = model.predict_proba(frame[FEATURES])\n    elif hasattr(model, "decision_function"):\n        scores = model.decision_function(frame[FEATURES])\n    else:\n        scores = None\n'
             '    out = {}\n    for name in names:\n        try:\n            if name == "accuracy":\n                out[name] = float(skm.accuracy_score(y_true, y_pred))\n'
@@ -601,7 +606,8 @@ class Writer:
             '                    out[name] = float(skm.roc_auc_score(y_true == classes[1], s))\n                else:\n'
             '                    out[name] = float(skm.roc_auc_score(y_true, scores, multi_class="ovr", labels=classes))\n'
             '            elif name == "log_loss" and scores is not None:\n                out[name] = float(skm.log_loss(y_true, scores, labels=classes))\n'
-            '            else:\n                out[name] = None\n        except ValueError:\n            out[name] = None\n    return out', names=names)
+            '            else:\n                out[name] = None\n        except ValueError:\n            out[name] = None\n    return out',
+            names=names, answers=answers, option=", cutoff=None" if self.cutoff else "")
 
     def validate(self, node: dict, p: dict) -> None:
         names = p["metrics"] or self.metrics
@@ -631,13 +637,20 @@ class Writer:
                     "print(\"Validation scores (average over folds)\", json.dumps(validation_scores))")
         self.add("Check the model on rows it did not learn from", "The validation score is the one to compare models by. The test rows stay untouched here.", code)
 
+    def cut_off(self) -> None:
+        """The chosen cut-off, when there is one. The scores above it are at the model's own."""
+        if self.cutoff:
+            values = {name: lit(self.cutoff[name]) for name in ("value", "positive")}
+            self.add("The chosen cut-off", "Chosen on the validation rows. The final test uses it.",
+                     fill(f"{SCRIPT_HELPER}\n\n\n{SCRIPT_SCORES}", kind=self.cutoff["kind"], **values))
+
     def finish(self) -> None:
         names = self.metrics
         test_names = names
         self.add(
             "Final test (run once)",
             "The test rows have not been used for anything so far. Run this once, for the model you chose. Looking at the test score and then changing the model makes the score a poor guide.",
-            fill('RUN_FINAL_TEST = False  # switch to True for the single, final check\n\nif RUN_FINAL_TEST:\n    test_scores = evaluate(model, parts["test"], @names@)\n    print("Test scores", json.dumps(test_scores))\nelse:\n    print("Final test skipped. Set RUN_FINAL_TEST = True when you are ready.")', names=test_names),
+            fill('RUN_FINAL_TEST = False  # switch to True for the single, final check\n\nif RUN_FINAL_TEST:\n    test_scores = evaluate(model, parts["test"], @names@@option@)\n    print("Test scores", json.dumps(test_scores))\nelse:\n    print("Final test skipped. Set RUN_FINAL_TEST = True when you are ready.")', names=test_names, option=", cutoff=CUTOFF" if self.cutoff else ""),
         )
 
     # --- assemble --------------------------------------------------------------------------
@@ -653,6 +666,7 @@ class Writer:
                 getattr(self, kind)(node, p)
         if not any(s.title.startswith("Check the model") for s in self.sections):
             self.sections.append(Section("Check the model on rows it did not learn from", "", self.evaluation_helpers(self.metrics)))
+        self.cut_off()
         self.finish()
         return [self.prelude()] + self.sections
 
