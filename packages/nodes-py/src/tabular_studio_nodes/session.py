@@ -23,7 +23,7 @@ from .codegen import to_notebook, to_script
 from .context import Cancelled, Ctx, Data
 from .cutoff import with_cutoff
 from .explain import _plain, _rows, class_recall, explain, interval, split_rows
-from .modelcard import data_quality, model_card
+from .modelcard import data_quality, describe_steps, limits, model_card
 from .profile import profile
 from .registry import resolve_params
 from .runner import run_pipeline
@@ -66,6 +66,10 @@ def _require() -> pd.DataFrame:
     return _frame
 
 
+def _row_counts(data: Data) -> dict[str, int]:
+    return {name: len(part) for name, part in data.parts.items()}
+
+
 def run_early(pipeline_json: str, hashes_json: str = "{}") -> str:
     """Run a pipeline of data and preparation steps on the open file.
 
@@ -86,7 +90,7 @@ def run_early(pipeline_json: str, hashes_json: str = "{}") -> str:
     last = order[-1]
     final = result.outputs[last]
     target = result.ctx.target
-    out: dict[str, Any] = {"rows": {name: len(part) for name, part in final.parts.items()}}
+    out: dict[str, Any] = {"rows": _row_counts(final)}
     if final.is_split:
         out["trainProfile"] = profile(result.outputs[split_ids[0]].parts["train"], target)
         if last != split_ids[0]:
@@ -197,7 +201,7 @@ def run_train(pipeline_json: str, hashes_json: str, run_id: str, viz: str, send:
     record: dict[str, Any] = {"timings": result.timings, "ran": {"executed": result.executed, "reused": result.reused}}
     if model_id:
         trained = result.ctx.results[model_id]
-        record.update(modelNode=model_id, algorithm=result.ctx.models[model_id].algorithm, fit=trained.get("fit"), train=trained.get("train"))
+        record.update(modelNode=model_id, algorithm=result.ctx.models[model_id].algorithm, fit=trained.get("fit"), train=trained.get("train"), rows=_row_counts(result.outputs[model_id]))
         _runs[run_id] = {"pipeline": pipeline, "fitted": dict(result.ctx.fitted), "model": result.ctx.models[model_id], "data": result.outputs[model_id], "tested": False}
         while len(_runs) > KEEP_RUNS:
             _runs.pop(next(iter(_runs)))
@@ -382,8 +386,21 @@ def predict_row(run_id: str, values_json: str, cutoff_json: str = "null") -> str
 def _quality(pipeline: dict) -> dict[str, Any] | None:
     if _frame is None:
         return None
-    target = next((c["name"] for c in pipeline["dataset"]["columns"] if c["role"] == "target"), None)
-    return data_quality(_frame, target)
+    # The values of a number target belong to single rows. Only the names of classes may be shown.
+    classes = next((c["name"] for c in pipeline["dataset"]["columns"] if c["role"] == "target"), None) if pipeline["task"]["type"] == "classification" else None
+    return data_quality(_frame, classes)
+
+
+def run_facts(run_id: str, run_json: str) -> str:
+    """What the report says about a trained run, in the words of its model card."""
+    held = _run(run_id)
+    pipeline, rows = held["pipeline"], _row_counts(held["data"])
+    return _dump({
+        "rows": rows,
+        "steps": describe_steps(pipeline),
+        "limits": limits(pipeline, json.loads(run_json), _quality(pipeline), rows),
+        "libraries": versions(),
+    })
 
 
 def export_text(pipeline_json: str, run_json: str, formats_json: str) -> str:
@@ -406,7 +423,7 @@ def export_bundle(run_id: str, run_json: str) -> str:
     held = _run(run_id)
     run = json.loads(run_json)
     base = run.get("fileName") or "model"
-    card = model_card(held["pipeline"], run, _quality(held["pipeline"]), run.get("rows"), versions())
+    card = model_card(held["pipeline"], run, _quality(held["pipeline"]), _row_counts(held["data"]), versions())
     target = next((c["name"] for c in held["pipeline"]["dataset"]["columns"] if c["role"] == "target"), None)
     model = with_cutoff(held["model"], (run.get("cutoff") or {}).get("value"))
     blob = build_bundle(held["pipeline"], held["fitted"], model, card, run.get("name") or base, target)

@@ -14,6 +14,7 @@ export function runPayload(run: RunRecord, project: ProjectState): Record<string
     metrics: run.metrics,
     testInterval: run.testInterval ?? null,
     cutoff: run.cutoff ?? null,
-    rows: project.splitResult?.rows ?? {},
+    // Older records have no counts, and the split open now may be another one.
+    rows: run.rows ?? null,
   };
 }

@@ -121,6 +121,9 @@ export interface RunError {
   hint: string;
 }
 
+/** Rows in each part of the split. */
+export type RowCounts = Record<'train' | 'validation' | 'test', number>;
+
 /** What a training run produced. */
 export interface TrainOutcome {
   status: 'succeeded' | 'failed' | 'cancelled';
@@ -132,6 +135,8 @@ export interface TrainOutcome {
   fit?: Record<string, unknown> | null;
   train?: Scores | null;
   validation?: Scores | null;
+  /** Rows in each part of the split the model was trained with. */
+  rows?: RowCounts;
   method?: string;
   spread?: Record<string, { mean: number | null; std: number | null }> | null;
   folds?: Scores[] | null;
@@ -363,6 +368,18 @@ export interface ExportFile {
   content: string;
 }
 
+/** What the report says about a trained run, in the words of its model card. */
+export interface RunFacts {
+  /** Rows in each part of the split the model was trained with. */
+  rows: RowCounts;
+  /** The steps in the order they ran, one line each. */
+  steps: string[];
+  /** Where to be careful with the model. */
+  limits: string[];
+  /** The versions of the libraries it ran with. */
+  libraries: Record<string, string>;
+}
+
 export type ExportFormat = 'script' | 'notebook' | 'card';
 
 export interface TrainRequest {
@@ -456,6 +473,8 @@ export interface Engine {
     run: Record<string, unknown>,
     formats: ExportFormat[],
   ): Promise<ExportFile[]>;
+  /** The steps, row counts and limits of a trained run, for the report. */
+  runFacts(runId: string, run: Record<string, unknown>): Promise<RunFacts>;
   /** The model bundle (a zip) for a trained run. */
   exportBundle(runId: string, run: Record<string, unknown>): Promise<ExportFile[]>;
   /** Result cache: the keys held, one entry as bytes, and putting one back. */

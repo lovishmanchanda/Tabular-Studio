@@ -13,6 +13,7 @@ import {
   type OpenedFile,
   type PredictFileResult,
   type PredictRowResult,
+  type RunFacts,
   type SearchConfig,
   type ChartData,
   type ChartRequest,
@@ -261,6 +262,10 @@ export class BrowserEngine implements Engine {
       JSON.stringify(formats),
     ]);
     return out.files;
+  }
+
+  runFacts(runId: string, run: Record<string, unknown>): Promise<RunFacts> {
+    return this.call<RunFacts>('run_facts', [runId, JSON.stringify(run)]);
   }
 
   async exportBundle(runId: string, run: Record<string, unknown>): Promise<ExportFile[]> {

@@ -324,16 +324,18 @@ describe('files', () => {
     expect(fileStem('  ')).toBe('model');
   });
   it('gives the engine the facts the model card needs', () => {
-    const payload = runPayload(record(), {
-      ...project(),
-      splitResult: { rows: { train: 70, validation: 15, test: 15 } },
-    });
-    expect(payload).toMatchObject({
+    expect(runPayload(record(), project())).toMatchObject({
       name: 'Home Prices!',
       fileName: 'home-prices',
       algorithm: 'ridge',
-      rows: { test: 15 },
     });
+  });
+  it('counts the rows of the split the run was trained with, and never of the one open now', () => {
+    const now = { ...project(), splitResult: { rows: { train: 70, validation: 15, test: 15 } } };
+    expect(runPayload(record(), now)['rows']).toBeNull();
+    const rows = { train: 80, validation: 10, test: 10 };
+    const outcome: TrainOutcome = { status: 'succeeded', durationMs: 1, rows };
+    expect(runPayload(finishedRecord(record(), outcome, 0), now)).toMatchObject({ rows });
   });
 });
 

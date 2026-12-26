@@ -39,14 +39,6 @@ h3 {
 p {
   margin: 0;
 }
-code,
-.mono {
-  font-family: var(--font-mono);
-  font-size: 12px;
-}
-.muted {
-  color: var(--text-secondary);
-}
 .sr-only {
   position: absolute;
   width: 1px;
@@ -597,10 +589,6 @@ input[type='number'],
     animation: none !important;
   }
 }
-
-.small {
-  font-size: 12px;
-}
 .mark-train {
   fill: var(--logo-train);
 }
@@ -1008,62 +996,9 @@ button.large {
   border-radius: var(--radius);
   padding: var(--space-3) var(--space-4);
 }
-.table-wrap {
-  overflow-x: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background-color: var(--surface-1);
-  /* A soft shadow shows on a side only while there is more table to scroll to on that side. */
-  background-image:
-    linear-gradient(to right, var(--surface-1) 30%, transparent),
-    linear-gradient(to left, var(--surface-1) 30%, transparent),
-    radial-gradient(farthest-side at 0 50%, var(--scroll-shadow), transparent),
-    radial-gradient(farthest-side at 100% 50%, var(--scroll-shadow), transparent);
-  background-position:
-    0 0,
-    100% 0,
-    0 0,
-    100% 0;
-  background-repeat: no-repeat;
-  background-size:
-    40px 100%,
-    40px 100%,
-    16px 100%,
-    16px 100%;
-  background-attachment: local, local, scroll, scroll;
-}
 .data-table td select,
 .data-table td input[type='text'] {
   max-width: 240px;
-}
-.data-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-.data-table th {
-  text-align: left;
-  font-weight: 500;
-  color: var(--text-secondary);
-  padding: var(--space-2) var(--space-3);
-  border-bottom: 1px solid var(--border);
-  white-space: nowrap;
-}
-.data-table td {
-  padding: 6px var(--space-3);
-  border-bottom: 1px solid var(--border);
-}
-.data-table tr:last-child td {
-  border-bottom: 0;
-}
-.tag {
-  margin-left: var(--space-2);
-  font-family: var(--font-sans);
-  font-size: 11px;
-  padding: 1px 6px;
-  border-radius: var(--radius);
-  background: var(--warning-soft);
-  color: var(--warning-text);
 }
 .minibar {
   display: inline-block;
@@ -1404,69 +1339,6 @@ button.primary.danger {
   gap: var(--space-4);
   align-items: start;
 }
-.chart {
-  margin: 0;
-  background: var(--surface-1);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: var(--space-3);
-}
-.chart svg {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-.chart.empty {
-  display: grid;
-  place-items: center;
-  min-height: 140px;
-}
-.chart figcaption {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  align-items: center;
-  margin-top: var(--space-2);
-}
-.chart .grid {
-  stroke: var(--border);
-  stroke-width: 1;
-}
-.chart .axis {
-  fill: var(--text-muted);
-  font-size: 11px;
-}
-.chart .line {
-  stroke-width: 2;
-  stroke-linejoin: round;
-}
-.line.train,
-.legend.train::before {
-  stroke: var(--accent-fill);
-  background: var(--accent-fill);
-}
-.line.val,
-.legend.val::before {
-  stroke: var(--warning-text);
-  background: var(--warning-text);
-}
-.line.third,
-.legend.third::before {
-  stroke: var(--success-text);
-  background: var(--success-text);
-}
-.legend {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  font-size: 12px;
-}
-.legend::before {
-  content: '';
-  width: 14px;
-  height: 3px;
-  border-radius: 2px;
-}
 .edge.pos {
   stroke: var(--accent-fill);
 }
@@ -1514,45 +1386,6 @@ button.primary.danger {
 .scroll-x {
   overflow-x: auto;
 }
-.bars {
-  list-style: none;
-  margin: var(--space-2) 0;
-  padding: 0;
-  display: grid;
-  gap: 6px;
-}
-.bars li {
-  display: grid;
-  grid-template-columns: minmax(70px, 130px) 1fr 70px;
-  align-items: center;
-  gap: var(--space-2);
-}
-.bar-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.bar-track {
-  position: relative;
-  height: 10px;
-  background: var(--surface-0);
-  border-radius: 5px;
-  overflow: hidden;
-}
-.bar-track i {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  border-radius: 5px;
-  transition: width 0.5s ease;
-}
-.bar-track i.pos {
-  background: var(--accent-fill);
-}
-.bar-track i.neg {
-  background: var(--warning-text);
-}
 .strip {
   list-style: none;
   margin: 0;
@@ -1598,81 +1431,15 @@ input.inline:focus {
   border-color: var(--border-strong);
   background: var(--surface-1);
 }
-tr.chosen {
-  background: var(--accent-soft);
-}
-td.strong {
-  font-weight: 600;
-}
 tr.primary-row td {
   font-weight: 500;
 }
-.tag.good {
-  color: var(--success-text);
-  background: var(--success-soft);
-}
-@media (prefers-reduced-motion: reduce) {
-  .bar-track i {
-    transition: none;
-  }
-}
-
 /* Explain, Final test and Export */
-.confusion {
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
-}
-.confusion th,
-.confusion td {
-  padding: 6px 12px;
-  text-align: center;
-  border: 1px solid var(--border);
-}
-.confusion th.corner {
-  font-weight: 400;
-  color: var(--text-muted);
-  font-size: 12px;
-  text-align: left;
-}
-.confusion td.right {
-  background: color-mix(in srgb, var(--success-text) calc(var(--share) * 55%), transparent);
-}
-.confusion td.wrong {
-  background: color-mix(
-    in srgb,
-    var(--danger-text, var(--warning-text)) calc(var(--share) * 55%),
-    transparent
-  );
-}
-.chart .dot {
-  fill: var(--accent-fill);
-  fill-opacity: 0.55;
-}
-.chart .ideal {
-  stroke: var(--text-muted);
-  stroke-width: 1;
-  stroke-dasharray: 4 4;
-}
 .explain-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
   gap: var(--space-4);
   align-items: start;
-}
-.figures {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
-  gap: var(--space-2) var(--space-3);
-  margin: 0;
-}
-.figures dt {
-  color: var(--text-secondary);
-  font-size: 12px;
-}
-.figures dd {
-  margin: 0;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
 }
 .chips {
   display: flex;
@@ -1691,17 +1458,6 @@ tr.primary-row td {
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
-.compare-scores th,
-.compare-scores td {
-  text-align: right;
-}
-.compare-scores th:first-child,
-.compare-scores td:first-child {
-  text-align: left;
-}
-.why .bars li {
-  grid-template-columns: minmax(90px, 240px) minmax(60px, 1fr) 90px;
-}
 .whatif {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -1711,6 +1467,9 @@ tr.primary-row td {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   gap: var(--space-3);
+}
+.export-grid .wide {
+  grid-column: 1 / -1;
 }
 .export-grid .card {
   display: grid;
@@ -1917,48 +1676,6 @@ input[type='file']:hover::file-selector-button {
   flex: 1 1 16rem;
   margin: 0;
 }
-
-/* Graphs */
-.chart .bar-fill {
-  fill: var(--chart-1);
-  fill-opacity: 0.85;
-}
-.chart .bar-fill:hover {
-  fill-opacity: 1;
-}
-.chart .mark-median {
-  stroke: var(--chart-2);
-  stroke-width: 2;
-}
-.chart .mark-mean {
-  stroke: var(--chart-3);
-  stroke-width: 2;
-  stroke-dasharray: 5 4;
-}
-.chart .whisker {
-  stroke: var(--text-muted);
-  stroke-width: 1.5;
-}
-.chart .mean-dot {
-  fill: var(--surface-1);
-  stroke: var(--text-secondary);
-}
-.chart .cell-value {
-  fill: var(--text-primary);
-  font-size: 10px;
-}
-.legend.swatch::before {
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-  background: var(--swatch, var(--chart-1));
-}
-.legend.median::before {
-  background: var(--chart-2);
-}
-.legend.mean::before {
-  background: var(--chart-3);
-}
 .field.inline {
   flex-direction: row;
   align-items: center;
@@ -1967,11 +1684,6 @@ input[type='file']:hover::file-selector-button {
 .dimmed {
   opacity: 0.6;
   transition: opacity 0.15s;
-}
-.chart .reference {
-  stroke: var(--text-muted);
-  stroke-width: 1.5;
-  stroke-dasharray: 5 4;
 }
 
 /* A label and its choice on one line, even in a narrow column. */

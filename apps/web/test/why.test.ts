@@ -19,7 +19,7 @@ const found = (change: Partial<AnswerExplanation> = {}): AnswerExplanation => ({
 describe('why the model gave an answer', () => {
   it('sets the answer beside the usual one, in the unit of the target', () => {
     const why = describeWhy(found());
-    expect(why.text).toBe('The answer is 224. For an ordinary row it is 163.');
+    expect(why.text).toBe('The model answers 224. For an ordinary row it answers 163.');
     expect(why.items.map((i) => i.feature)).toEqual(['area = 99.94', 'age = empty']);
     expect(why.items.map((i) => why.format(i.value))).toEqual(['+48.20', '−3.46']);
   });

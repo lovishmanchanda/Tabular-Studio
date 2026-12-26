@@ -8,6 +8,25 @@ export const FIRST_REASON = 'First final test';
 /** Whether the test rows have been scored for this run already. */
 export const testWasUsed = (run: RunRecord): boolean => run.testAccess.length > 0;
 
+/** One look at the test rows: when, for which run, and why. */
+export interface TestOpening {
+  at: string;
+  run: string;
+  why: string;
+}
+
+/** Every time the test rows were opened for these runs, oldest first. */
+export const testOpenings = (runs: readonly RunRecord[]): TestOpening[] =>
+  runs
+    .flatMap((r) =>
+      r.testAccess.map(({ at, reason }) => ({
+        at,
+        run: r.label,
+        why: reason === FIRST_REASON ? 'first final test.' : `opened again: “${reason}”`,
+      })),
+    )
+    .sort((x, y) => x.at.localeCompare(y.at));
+
 /** Other runs whose test rows have been opened. Choosing between models by their test scores uses the test rows to choose. */
 export const otherTestedRuns = (run: RunRecord, runs: readonly RunRecord[]): RunRecord[] =>
   runs.filter((r) => r.runId !== run.runId && r.testAccess.length > 0);

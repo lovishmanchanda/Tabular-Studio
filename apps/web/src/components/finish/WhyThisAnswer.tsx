@@ -1,11 +1,10 @@
 import type { AnswerExplanation, ExplainAbout } from '@tabular-studio/engine-client';
 import { useEffect, useState } from 'react';
 import { ensureModel } from '../../finish/model';
-import { describeWhy } from '../../finish/why';
 import { findRun } from '../../runs/store';
 import { getEngine } from '../../state/engine';
-import { Bars } from '../train/Bars';
 import { Notice } from '../ui';
+import { AnswerPushes } from './Explained';
 
 /** Which columns pushed the model's answer for one row up or down, and how far. */
 export function WhyThisAnswer({ runId, about }: { runId: string; about: ExplainAbout }) {
@@ -38,28 +37,9 @@ export function WhyThisAnswer({ runId, about }: { runId: string; about: ExplainA
         Working out why…
       </p>
     );
-  const { text, items, more, rest, format } = describeWhy(found);
   return (
     <div className="why stack" aria-live="polite">
-      <p>
-        {text} The bars show how each column moved it from one to the other: to the right is up, to
-        the left is down.
-      </p>
-      <Bars
-        label="How far each column pushed the answer"
-        signed
-        limit={items.length}
-        format={format}
-        items={items}
-      />
-      <p className="muted small">
-        {more.count > 0 &&
-          `${more.count} more ${more.count === 1 ? 'column' : 'columns'} pushed it by ${format(more.push)}${more.count === 1 ? '' : ' together'}. `}
-        {rest > 0 &&
-          `${rest} other ${rest === 1 ? 'column' : 'columns'} made no clear difference. `}
-        This is what the model used, estimated from many mixed rows. It does not show what causes
-        the result in real life.
-      </p>
+      <AnswerPushes found={found} />
     </div>
   );
 }

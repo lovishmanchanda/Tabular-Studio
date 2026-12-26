@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import './styles/tokens.css';
+import './styles/charts.css';
 import './styles/app.css';
 import { applyTheme, useUi } from './state/ui';
 

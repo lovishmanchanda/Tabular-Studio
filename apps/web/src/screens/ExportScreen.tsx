@@ -15,9 +15,15 @@ import { getEngine } from '../state/engine';
 import { useProject } from '../state/project';
 import { useUi } from '../state/ui';
 
-type Kind = 'bundle' | 'script' | 'notebook' | 'card';
+type Kind = 'bundle' | 'script' | 'notebook' | 'card' | 'report';
 
 const CHOICES: { kind: Kind; title: string; text: string; button: string }[] = [
+  {
+    kind: 'report',
+    title: 'Report',
+    text: 'One file to share: the result, what the model relies on, the graphs, the final test, the limits and how it was made. It opens in any browser, and printing it from there makes a PDF.',
+    button: 'Download the report',
+  },
   {
     kind: 'bundle',
     title: 'Model bundle',
@@ -157,6 +163,7 @@ export function ExportScreen() {
   const [busy, setBusy] = useState<Kind | 'check' | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [made, setMade] = useState<string[]>([]);
+  const [withRows, setWithRows] = useState(false);
   const [copied, setCopied] = useState(false);
 
   if (!run) return <Notice kind="info">Choose a run on the Compare screen first.</Notice>;
@@ -172,6 +179,10 @@ export function ExportScreen() {
       if (kind === 'bundle') {
         await ensureModel(run);
         files = await getEngine().exportBundle(run.runId, payload);
+      } else if (kind === 'report') {
+        // Loaded only now: turning the page into text needs a large part of React nothing else uses
+        const { makeReport } = await import('../report/make');
+        files = [await makeReport(run, withRows)];
       } else {
         files = await getEngine().exportText(JSON.stringify(run.pipelineSnapshot), payload, [kind]);
       }
@@ -215,8 +226,8 @@ export function ExportScreen() {
         )}
         {!tested && (
           <Notice kind="warn">
-            The final test has not been run. You can still export, and the model card will say the
-            test is missing.
+            The final test has not been run. You can still export, and the model card and the report
+            will say the test is missing.
           </Notice>
         )}
         {preparing === run.runId && (
@@ -230,9 +241,34 @@ export function ExportScreen() {
 
       <div className="export-grid">
         {CHOICES.map((c) => (
-          <section className="card" key={c.kind} aria-label={c.title}>
+          <section
+            className={c.kind === 'report' ? 'card wide' : 'card'}
+            key={c.kind}
+            aria-label={c.title}
+          >
             <h3>{c.title}</h3>
             <p className="muted small">{c.text}</p>
+            {c.kind === 'report' && (
+              <div>
+                <label className="tick">
+                  <input
+                    type="checkbox"
+                    checked={withRows}
+                    disabled={busy === 'report'}
+                    aria-describedby="report-rows"
+                    onChange={(e) => {
+                      setWithRows(e.target.checked);
+                      setMade((m) => m.filter((k) => k !== 'report')); // the next one is another file
+                    }}
+                  />
+                  <span>Include values from my rows</span>
+                </label>
+                <p className="muted small" id="report-rows">
+                  Ticked, it also shows the rows it got most wrong, one answer explained, and graphs
+                  that draw single rows as dots. Not ticked, no value from any single row is in it.
+                </p>
+              </div>
+            )}
             <div className="row">
               <button
                 type="button"

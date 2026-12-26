@@ -51,3 +51,10 @@ export function readable(value: unknown): string {
   if (Number.isInteger(value) || size >= 100) return value.toFixed(0);
   return size < 0.01 ? value.toPrecision(2) : value.toFixed(2);
 }
+
+/** The value of a cell, which may have none. */
+export const cellText = (value: unknown): string => (value == null ? 'empty' : readable(value));
+
+/** A date as it is read out: 5 March 2026. */
+export const day = (at: string): string =>
+  new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });

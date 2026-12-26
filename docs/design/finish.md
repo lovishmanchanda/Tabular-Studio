@@ -44,7 +44,9 @@ Rule R11 fires after the test when the test score is more than 10% worse than th
 
 The script ends with the final test behind a switch (`RUN_FINAL_TEST = False`), so running it does not open the test rows by accident.
 
-Not built: ONNX export and an HTML or PDF report (after v1), and code export for clustering models.
+The report is made by the page and not by the engine: it is drawn with the same graphs as Explain and turned into one HTML file without scripts. What it holds, and what it leaves out, is in [next-features.md](../planning/next-features.md) (section 6).
+
+Not built: ONNX export, and code export for clustering models.
 
 ## Predicting for new rows
 

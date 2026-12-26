@@ -24,7 +24,7 @@ Tabular Studio does what people usually do in a notebook: load a CSV or Excel fi
 - **Suggestions come from rules you can read.** There are no hidden models deciding what to do next. Each of the 32 rules shows the numbers behind it, and you can preview, apply, undo or dismiss any suggestion. See [the rule engine](docs/design/rule-engine.md).
 - **Training is shown as it happens.** Neural-network layers, tree growth, forests and boosting each have a live view that matches what the algorithm really does.
 - **It is private by design.** The page cannot send your data anywhere: a strict content security policy allows connections to its own origin only.
-- **Nothing is a black box on the way out.** Export the trained model, a plain pandas and scikit-learn script that reproduces every step, a notebook, and a model card.
+- **Nothing is a black box on the way out.** Export the trained model, a plain pandas and scikit-learn script that reproduces every step, a notebook, a model card, and a one-file report to share.
 
 ## A tour
 
@@ -60,6 +60,7 @@ What it does and cannot do today, with the full model list, is in **[docs/capabi
 - **Searching for good settings:** grid, random and Bayesian search, scored by cross-validation on the training rows only.
 - **Your own Python** for the table (to oversample a rare class, say) in three modes that cannot leak test rows, with the data shown after every step and a version history you can go back to.
 - **A cut-off you can move** for yes/no models: see false alarms and missed rows change at once, or let the cost of each mistake suggest one. The final test, the predictions and the exports follow it.
+- **A report to share:** one HTML file with the data, the models tried, the graphs, the final score and the limits. Values from your rows stay out of it unless you ask for them.
 - **Graphs:** spread, scatter, correlation grid and per-class boxes before training; mistakes, ROC and precision-recall curves, and per-class scores after it.
 - **Light and dark themes**, keyboard use, and an accessibility check on every screen.
 
@@ -95,7 +96,7 @@ The first start downloads the Python packages the browser engine needs (about 40
 
 ## Quality
 
-- **Over 570 TypeScript tests** (types, rules, state, graphs, project files) and **over 310 Python tests** (every step, training, explaining, exporting), run on every pull request.
+- **Over 660 TypeScript tests** (types, rules, state, graphs, project files) and **over 420 Python tests** (every step, training, explaining, exporting), run on every pull request.
 - **Contract tests** run the same pipelines natively and inside Pyodide and compare the results.
 - **Browser tests** (Playwright) drive the whole flow from a sample to an exported model in Chromium, Firefox and WebKit. An accessibility check (axe) found and fixed problems on every screen.
 - **The rules were audited on real data:** five public datasets, which led to new rules and fixes. See [the rule audit](docs/research/rule-audit.md).

@@ -25,7 +25,7 @@ Fourteen screens, in order. Each one unlocks when the one before it is done, and
 | 11 | Compare | Rank runs, overlay curves, see what differs between two runs, choose one | a leaderboard that uses validation scores only |
 | 12 | Explain | See what the chosen model relies on and where it fails | importance, right and wrong calls, a cut-off to move (two classes), biggest mistakes, a what-if form |
 | 13 | Final test | Score the model once on the test rows | an honest score with a range, and a log of every time the test rows were opened |
-| 14 | Export | Download the model, the code and a model card; predict for new rows | files and predictions, all made on your computer |
+| 14 | Export | Download the model, the code, a model card and a report; predict for new rows | files and predictions, all made on your computer |
 
 ## Features
 
@@ -93,7 +93,8 @@ There is also a **constant guess** (`DummyClassifier`, `DummyRegressor`), which 
 - Explain: permutation importance, confusion matrix with per-class precision and recall (categories), predicted against actual with error sizes (numbers), the ten worst rows, a what-if form.
 - Cut-off (two-class models): a slider for how high a row must score before it is called the positive class (the second in sorted order), counted on the validation rows. The matrix, false alarms, missed rows, precision, recall and F1 follow it at once, and a cost for each kind of mistake suggests a value. The one you keep is saved with the run and used by the final test, the predictions and every export. Changing it after the final test needs a written reason and tests the run again. A support vector machine shows its own score instead of a probability; hard voting has no slider, and neither has a split without validation rows. Compare keeps ranking models at their own cut-off.
 - Final test: scores with a 95% range from resampling the test rows, next to validation scores, with a plain sentence on the gap.
-- Export: a model bundle (zip with the model, the preparation, a predict command, the model card, pinned library versions), a plain pandas and scikit-learn Python script that redoes every step and gives the same scores, a Jupyter notebook of the same code, and a model card. Predict for a new CSV or spreadsheet, or one typed row, on your computer.
+- Export: a model bundle (zip with the model, the preparation, a predict command, the model card, pinned library versions), a plain pandas and scikit-learn Python script that redoes every step and gives the same scores, a Jupyter notebook of the same code, a model card, and a report. Predict for a new CSV or spreadsheet, or one typed row, on your computer.
+- Report: one HTML file to share or print (printing makes the PDF) with the data, the steps, the models tried, what the model relies on, the graphs, the cut-off, the final test with its log, and the limits. It holds no scripts and loads nothing. Values from single rows are left out unless you tick a box; then it also has the biggest mistakes, one answer explained, and the graphs that draw each row as a dot. Names of columns and classes are always in it.
 - Expert mode: copy the pipeline JSON, and check that the run reproduces (the model is trained again and the scores compared).
 
 **Your own code, and the data window**
@@ -124,7 +125,7 @@ There is also a **constant guess** (`DummyClassifier`, `DummyRegressor`), which 
 | **A built-in SMOTE step** | the imbalanced-learn library is not in the browser engine. A SMOTE-style template for your own code is included, and class weights are suggested where a model has them |
 | **Very large files**: loading and profiling 1 million rows by 50 columns worked, but nothing larger was tried, and training time and memory are estimated, not measured on big files | an optional local companion (speed, GPU, big files) is designed, not built |
 | **GPU** | only through the companion |
-| **ONNX export, an HTML or PDF report, a fairness check** | after version 1 |
+| **ONNX export, a fairness check** | after version 1 |
 | **Sharing a project with run history**, or working together | the project file carries choices only; runs stay on the device |
 | **A canvas to draw the pipeline** | the wizard is first; the pipeline file already allows it |
 | **Firefox, phones and tablets** | built for Chrome and Edge on a computer; Safari's engine passes the automatic tests, Firefox and touch devices are not tested yet. On a phone the page works but asks you to use a computer |
