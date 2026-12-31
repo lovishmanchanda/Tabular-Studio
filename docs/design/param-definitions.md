@@ -169,7 +169,7 @@ Row-wise calculations only (no statistics across rows), so no `fit_on`. Bin edge
 | `strategy` | enum | `"random"` | `random`, `stratified`, `group`, `time` | basic |
 | `stratifyColumn` | column | `null` (target) | `when strategy == "stratified"` | advanced |
 | `groupColumn` | column | `null` | required `when strategy == "group"` | basic |
-| `timeColumn` | column | `null` | required `when strategy == "time"`. Splits in order, never shuffles. | basic |
+| `timeColumn` | column | `null` | required `when strategy == "time"`. Splits in order, never shuffles. Dates written as text are put in order of time, not of their letters. | basic |
 | `shuffle` | bool | `true` | forced `false` `when strategy == "time"` | advanced |
 
 The rule engine proposes `stratified` for imbalanced classification, `group` when a column looks like a repeated entity ID, and `time` when there is a datetime column.

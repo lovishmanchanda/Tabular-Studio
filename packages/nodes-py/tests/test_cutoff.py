@@ -9,7 +9,7 @@ from sklearn import metrics as skm
 from tabular_studio_nodes import session
 from tabular_studio_nodes.cutoff import positive_scores, with_cutoff
 from tabular_studio_nodes.modelcard import model_card
-from test_finish import clean, train  # noqa: F401 - `clean` empties the session after each test
+from test_finish import train
 
 STRATIFIED = ("split", {"strategy": "stratified"})
 CLASSIFIERS = {

@@ -15,6 +15,7 @@ import numpy as np
 import pandas as pd
 
 from .cutoff import score_kind
+from .dates import read_dates
 from .steps_data import load_csv, load_params
 from .registry import resolve_params
 from .spreadsheet import settle
@@ -109,7 +110,8 @@ def row_frame(pipeline: dict, values: dict[str, Any], file: pd.DataFrame) -> pd.
     """One row from a form. Empty entries are missing values; numbers typed as text are read as numbers.
 
     A form writes every category as text. `file`, the one the model was trained on, says what the text
-    stands for: a yes/no column with empty cells holds True and False, not their names."""
+    stands for: a yes/no column with empty cells holds True and False, not their names. A date stays
+    text, as it is in the file: the step that reads it knows how the file writes its dates."""
     row: dict[str, Any] = {}
     for column in pipeline["dataset"]["columns"]:
         name = column["name"]
@@ -126,8 +128,8 @@ def row_frame(pipeline: dict, values: dict[str, Any], file: pd.DataFrame) -> pd.
     for column in pipeline["dataset"]["columns"]:
         if column["dtype"] in ("int", "float"):
             frame[column["name"]] = pd.to_numeric(frame[column["name"]], errors="coerce")
-        elif column["dtype"] == "datetime":
-            frame[column["name"]] = pd.to_datetime(frame[column["name"]], errors="coerce")
+        elif pd.api.types.is_datetime64_any_dtype(file[column["name"]]):  # read as dates when the file was opened
+            frame[column["name"]] = read_dates(frame[column["name"]])
     return frame
 
 

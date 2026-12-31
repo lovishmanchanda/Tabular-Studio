@@ -5,7 +5,17 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
+import numpy as np
 import pandas as pd
+
+from .dates import day_comes_first
+
+
+def finite(value: Any, digits: int | None = None) -> float | None:
+    """A number as plain JSON can hold it: None when it could not be worked out (NaN) or is endless."""
+    if value is None or not np.isfinite(value):
+        return None
+    return float(value) if digits is None else round(float(value), digits)
 
 
 class Cancelled(Exception):
@@ -57,6 +67,8 @@ class Ctx:
     n_jobs: int = 1
     #: how much detail training events carry: off, light or full (docs/design/training-events.md)
     viz: str = "full"
+    #: the file as it was read, before any step
+    file: pd.DataFrame | None = None
     emit: Callable[[str, dict], None] = lambda event, data: None
     cancelled: Callable[[], bool] = lambda: False
 
@@ -84,6 +96,10 @@ class Ctx:
         if numeric_only:
             names = [c for c in names if pd.api.types.is_numeric_dtype(frame[c])]
         return names
+
+    def day_first(self, column: str) -> bool | None:
+        """Whether the file writes this column's dates with the day first. None for a column made by a step."""
+        return day_comes_first(self.file[column]) if self.file is not None and column in self.file.columns else None
 
     def check_cancel(self) -> None:
         if self.cancelled():

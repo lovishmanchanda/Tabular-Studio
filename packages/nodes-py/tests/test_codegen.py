@@ -4,6 +4,7 @@ import json
 import subprocess
 import sys
 
+import pandas as pd
 import pytest
 from helpers import HOUSING_COLUMNS, make_pipeline
 from tabular_studio_nodes import session
@@ -58,6 +59,7 @@ CASES = {
     "ridge-kfold": ([("split", {})] + PREP + [("model", {"algorithm": "ridge"}), ("validate", {"method": "kfold", "k": 4, "shuffle": True})], "regression", None),
     "boosting": ([("split", {})] + PREP + [("model", {"algorithm": "gradient_boosting", "n_estimators": 40}), ("validate", {"method": "holdout"})], "regression", None),
     "mlp": ([("split", {})] + PREP + [("model", {"algorithm": "mlp", "epochs": 30, "hidden_layers": [8]}), ("validate", {"method": "holdout"})], "regression", None),
+    "mlp-kfold": ([("split", {})] + PREP + [("model", {"algorithm": "mlp", "epochs": 30, "hidden_layers": [8]}), ("validate", {"method": "kfold", "k": 3})], "regression", None),
     "tree-classifier": ([("split", {"strategy": "stratified"})] + PREP + [("model", {"algorithm": "decision_tree", "max_depth": 4}), ("validate", {"method": "holdout"})], "classification", CLASSIFY),
     "logistic": ([("split", {"strategy": "stratified"})] + PREP + [("model", {"algorithm": "logistic_regression"}), ("validate", {"method": "stratified_kfold", "k": 3})], "classification", CLASSIFY),
     "elastic-net": ([("split", {})] + PREP + [("model", {"algorithm": "elastic_net", "alpha": 0.1, "l1_ratio": 0.3}), ("validate", {"method": "holdout"})], "regression", None),
@@ -163,6 +165,25 @@ def test_the_script_gives_the_same_scores_as_the_app(name, housing, tmp_path):
             assert got[metric] is None, (metric, got, expected)
             continue
         assert got[metric] == pytest.approx(value, rel=1e-6, abs=1e-9), (metric, got, expected)
+
+
+def test_the_script_reads_dates_yes_no_targets_and_single_rows_as_the_app_does(housing, tmp_path):
+    frame = housing.assign(moved_in=pd.to_datetime(housing["moved_in"]).dt.strftime("%d/%m/%Y"),
+                           expensive=[None if i % 9 == 0 else bool(v) for i, v in enumerate(housing["expensive"])])
+    month = ("derive_feature", {"kind": "date_part", "newName": "month", "sourceColumns": ["moved_in"], "datePart": "month"})
+    by_time = ("split", {"strategy": "time", "timeColumn": "moved_in"})
+    checked = [("model", {"algorithm": "logistic_regression"}), ("validate", {"method": "holdout"})]
+    known = ("filter_rows", {"column": "expensive", "operator": "not_null"})
+    early = [("derive_feature", {**month[1], "newName": "day", "datePart": "day"}), ("filter_rows", {"column": "day", "operator": "<=", "value": 12})]
+    for steps in ([known, month, by_time, *PREP, *checked], [known, *early, by_time, month, *PREP, *checked]):
+        pipeline = make_pipeline(steps, "classification", CLASSIFY)
+        assert script_scores(tmp_path, frame, pipeline) == pytest.approx(engine_scores(frame, pipeline), rel=1e-6)
+    # a round for each training row: a single row has no R2
+    few = make_pipeline([("split", {}), *PREP, ("model", {"algorithm": "ridge"}), ("validate", {"method": "kfold", "k": 6})])
+    expected = engine_scores(housing.head(8), few)
+    assert expected["r2"] is None
+    got = script_scores(tmp_path, housing.head(8), few)
+    assert got["r2"] is None and got["rmse"] == pytest.approx(expected["rmse"], rel=1e-6)
 
 
 @pytest.mark.parametrize("algorithm, cutoff", [("gradient_boosting", 0.12), ("svm", -0.7)])

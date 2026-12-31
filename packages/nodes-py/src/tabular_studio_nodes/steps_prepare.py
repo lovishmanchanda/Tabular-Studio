@@ -8,7 +8,9 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+
 from .context import Ctx, Data
+from .dates import read_dates
 
 # scikit-learn is imported inside the steps that use it, so that opening a file and running the
 # early steps does not have to load it.
@@ -430,6 +432,9 @@ def reduce_dimensions(data: Data, p: dict[str, Any], ctx: Ctx, node_id: str) -> 
 class Deriver(_Picklable):
     """Builds one new column. The bin edges are the only thing it learns, from the training rows."""
 
+    #: How the file writes the dates, so that new rows are read the same way. None: each table tells for itself.
+    day_first: bool | None = None
+
     def __init__(self, p: dict[str, Any]):
         self.p = p
         self.edges: np.ndarray | None = None
@@ -449,7 +454,7 @@ class Deriver(_Picklable):
         a = frame[sources[0]]
         b = frame[sources[1]] if len(sources) > 1 else None
         if kind == "date_part":
-            dates = pd.to_datetime(a)
+            dates = read_dates(a, self.day_first)
             value = {"year": dates.dt.year, "month": dates.dt.month, "day": dates.dt.day,
                      "weekday": dates.dt.dayofweek, "hour": dates.dt.hour}[p["datePart"]]
         elif kind in ("ratio", "difference", "product"):
@@ -488,5 +493,7 @@ def derive_feature(data: Data, p: dict[str, Any], ctx: Ctx, node_id: str) -> Dat
     deriver = Deriver(p)
     if p["kind"] == "bin":  # the bin edges come from the training rows, so this kind needs the split first
         deriver.fit(data.fit_frame("derive_feature (bin)"))
+    elif p["kind"] == "date_part":
+        deriver.day_first = ctx.day_first(p["sourceColumns"][0])
     ctx.fitted[node_id] = deriver
     return data.map(lambda part, frame: deriver.transform(frame, part))

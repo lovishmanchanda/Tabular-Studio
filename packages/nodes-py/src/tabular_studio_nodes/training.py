@@ -16,7 +16,8 @@ import numpy as np
 import pandas as pd
 from sklearn import metrics as skm
 
-from .context import Ctx
+from .context import Ctx, finite
+from .explain import score_predictions
 
 LIVE_ALGORITHMS = {"mlp", "random_forest", "extra_trees", "elastic_net", "gradient_boosting", "logistic_regression", "linear_regression", "ridge", "lasso", "decision_tree"}
 WEIGHT_CAP = 16  # the weight matrices sent for the picture are at most this wide and tall
@@ -26,15 +27,13 @@ TREE_NODE_CAP = 200
 
 
 def _round(value: Any, digits: int = 5) -> float | None:
-    number = float(value)
-    return None if not np.isfinite(number) else round(number, digits)
+    return finite(value, digits)
 
 
 def _score(classification: bool, y_true: Any, predicted: Any) -> float | None:
     try:
-        if classification:
-            return _round(skm.accuracy_score(y_true, predicted))
-        return _round(skm.r2_score(y_true, predicted))
+        task, name = ("classification", "accuracy") if classification else ("regression", "r2")
+        return _round(score_predictions(task, name, y_true, predicted))
     except ValueError:
         return None
 

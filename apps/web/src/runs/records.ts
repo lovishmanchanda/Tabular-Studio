@@ -8,7 +8,7 @@ import type {
 } from '@tabular-studio/engine-client';
 import { nodeSpec, paramSpecs } from '@tabular-studio/registry';
 import { BASELINES, type RunSummary } from '@tabular-studio/rules';
-import { effectiveParams, type TabularStudioPipeline } from '@tabular-studio/schema';
+import { ENGINE_EPOCH, effectiveParams, type TabularStudioPipeline } from '@tabular-studio/schema';
 import { DROPPABLE } from '../training/events';
 import { isBetter, metricInfo } from './metrics';
 
@@ -102,7 +102,12 @@ export function startedRecord(i: RunInputs): RunRecord {
     modelHash: i.nodeHashes[i.modelNode] ?? '',
     dataset: i.dataset,
     seed: i.pipeline.project.seed,
-    engine: { backend: 'browser', engineEpoch: '1', device: 'cpu', deterministic: 'exact' },
+    engine: {
+      backend: 'browser',
+      engineEpoch: ENGINE_EPOCH,
+      device: 'cpu',
+      deterministic: 'exact',
+    },
     primaryMetric: i.primaryMetric,
     durationMs: 0,
     timings: {},

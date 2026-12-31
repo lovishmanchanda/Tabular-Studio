@@ -6,12 +6,14 @@ Everything returned is plain JSON data: no NaN, no numpy types.
 
 from __future__ import annotations
 
-import math
 import re
 from typing import Any
 
 import numpy as np
 import pandas as pd
+
+from .context import finite
+from .dates import read_dates
 
 DATE_PATTERNS = (
     re.compile(r"^\d{4}-\d{1,2}-\d{1,2}([ T]\d{1,2}:\d{2}(:\d{2})?)?"),
@@ -28,8 +30,7 @@ def _clean(value: Any) -> Any:
     if isinstance(value, (np.integer,)):
         return int(value)
     if isinstance(value, (np.floating, float)):
-        number = float(value)
-        return None if math.isnan(number) or math.isinf(number) else number
+        return finite(value)
     if isinstance(value, (np.bool_,)):
         return bool(value)
     if isinstance(value, pd.Timestamp):
@@ -136,7 +137,7 @@ def profile_column(series: pd.Series, name: str, rows: int) -> dict[str, Any]:
             if markers:
                 info["markers"] = markers
     if dtype == "datetime":
-        parsed = pd.to_datetime(series, errors="coerce", format="mixed")
+        parsed = read_dates(series)
         info["min"], info["max"] = _clean(parsed.min()), _clean(parsed.max())
     return info
 
@@ -249,7 +250,7 @@ def _add_target_relations(columns: list[dict[str, Any]], frame: pd.DataFrame, ta
         if info["dtype"] in ("int", "float"):
             info["targetCorr"] = _correlation(frame[name].astype(float), numbers)
         elif info["dtype"] == "datetime":
-            parsed = pd.to_datetime(frame[name], errors="coerce", format="mixed")
+            parsed = read_dates(frame[name])
             ticks = pd.Series(parsed.astype("int64").where(parsed.notna()), index=frame.index).astype(float)
             info["targetTrend"] = _correlation(ticks, numbers)
 

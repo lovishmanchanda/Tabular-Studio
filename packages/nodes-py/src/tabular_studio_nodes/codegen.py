@@ -8,11 +8,13 @@ Each step becomes one section: a title, one sentence on what it does, and its co
 
 from __future__ import annotations
 
+import inspect
 import json
 import re
 from dataclasses import dataclass
 from typing import Any
 
+from . import dates
 from .cutoff import SCRIPT_HELPER, SCRIPT_SCORES
 from .registry import resolve_params
 
@@ -63,6 +65,12 @@ def take_parts(frame, order, ratios):
     return {name: frame.iloc[idx].reset_index(drop=True) for name, idx in cuts.items()}
 '''
 
+DATE_HELPERS = "\n\n" + "\n\n".join(inspect.getsource(f) for f in (dates.as_text, dates.day_comes_first, dates.read_dates, dates.time_order))
+
+SCORE_HELPER = '''def without_nan(scores):
+    """The scores, with None for one these rows cannot give, such as R2 on a single row."""
+    return {name: float(s) if s is not None and np.isfinite(s) else None for name, s in scores.items()}'''
+
 MODEL_IMPORTS = {
     "dummy": "from sklearn.dummy import DummyClassifier, DummyRegressor",
     "linear_regression": "from sklearn.linear_model import LinearRegression",
@@ -103,6 +111,10 @@ class Writer:
         self.sections: list[Section] = []
         self.imports: set[str] = {"import json", "import sys", "import numpy as np", "import pandas as pd"}
         self.split_done = False
+        #: the columns some step reads as dates
+        self.dates = [p["timeColumn"] if node["type"] == "split" else p["sourceColumns"][0]
+                      for node in pipeline["nodes"] for p in [resolve_params(node, self.task)]
+                      if p.get("strategy") == "time" or p.get("kind") == "date_part"]
         self.model_algorithm: str | None = None
         self.cutoff = self.run.get("cutoff")
         self.metrics = ["rmse", "mae", "r2"] if self.task == "regression" else ["accuracy", "f1", "roc_auc"]
@@ -140,7 +152,8 @@ class Writer:
                 "nrows": p["sampleRows"], "parse_dates": p["dateColumns"] or False}
         settings = "".join(f"    {name}={lit(value)},\n" for name, value in how.items())
         read = f'df = pd.read_csv(\n    {source},\n{settings})\nprint(f"Read {{len(df)}} rows and {{df.shape[1]}} columns")'
-        self.add("Read the file", note, "\n".join(filter(None, [before, read])))
+        first = self.dates and f"# whether the file writes the day before the month\nDAY_FIRST = {{c: day_comes_first(df[c]) for c in {lit(sorted(set(self.dates)))} if c in df}}"
+        self.add("Read the file", note, "\n".join(filter(None, [before, read, first])))
 
     def drop_columns(self, node: dict, p: dict) -> None:
         fn = f"drop_{_safe(node['id'])}"
@@ -171,7 +184,7 @@ class Writer:
         if strategy == "none":
             body = 'parts = {"train": df.reset_index(drop=True), "validation": df.iloc[0:0], "test": df.iloc[0:0]}'
         elif strategy in ("random", "time"):
-            order = (f"np.argsort(df[{lit(p['timeColumn'])}].to_numpy(), kind=\"stable\")" if strategy == "time"
+            order = (f"np.argsort(time_order(df[{lit(p['timeColumn'])}], DAY_FIRST.get({lit(p['timeColumn'])})).to_numpy(), kind=\"stable\")" if strategy == "time"
                      else "rng.permutation(len(df))" if p["shuffle"] else "np.arange(len(df))")
             body = f"rng = np.random.default_rng(SEED)\norder = {order}\nparts = take_parts(df, order, RATIOS)"
         elif strategy == "stratified":
@@ -195,10 +208,11 @@ class Writer:
                 col=lit(p["groupColumn"]),
             )
         check = "" if strategy == "none" else 'assert len(parts["train"]) > 0 and len(parts["test"]) > 0, "The split left the training or the test part empty"\n'
+        target = "df[TARGET] = df[TARGET].infer_objects()  # True and False stay a yes/no column once empty rows are gone\n" if self.target else ""
         self.add(
             "Split the rows",
             "Divides the rows into training, validation and test parts. Everything that learns from data learns from training rows only.",
-            f"RATIOS = {lit(ratios)}\n{body}\n{check}print({{name: len(frame) for name, frame in parts.items()}})",
+            f"RATIOS = {lit(ratios)}\n{target}{body}\n{check}print({{name: len(frame) for name, frame in parts.items()}})",
         )
         self.split_done = True
 
@@ -406,7 +420,7 @@ class Writer:
         learn = ""
         if kind == "date_part":
             part = {"year": "year", "month": "month", "day": "day", "weekday": "dayofweek", "hour": "hour"}[p["datePart"]]
-            value = f"pd.to_datetime({a}).dt.{part}"
+            value = f"read_dates({a}, DAY_FIRST.get({lit(sources[0])})).dt.{part}"
         elif kind == "ratio":
             value = f"{a} / {b}.where({b} != 0)"
         elif kind == "difference":
@@ -586,27 +600,27 @@ class Writer:
         if self.task == "regression":
             self.imports.add("from sklearn import metrics as skm")
             return fill(
-                'METRICS = @names@\n\n\ndef evaluate(model, frame, names=METRICS):\n    """Scores of a model on the rows of a frame."""\n    y_true, y_pred = frame[TARGET], model.predict(frame[FEATURES])\n'
-                '    table = {\n        "rmse": lambda: float(np.sqrt(skm.mean_squared_error(y_true, y_pred))),\n        "mae": lambda: float(skm.mean_absolute_error(y_true, y_pred)),\n'
-                '        "r2": lambda: float(skm.r2_score(y_true, y_pred)),\n        "mape": lambda: float(skm.mean_absolute_percentage_error(y_true, y_pred)),\n    }\n'
-                '    return {name: table[name]() for name in names}', names=names)
+                SCORE_HELPER + '\n\n\nMETRICS = @names@\n\n\ndef evaluate(model, frame, names=METRICS):\n    """Scores of a model on the rows of a frame."""\n    y_true, y_pred = frame[TARGET], model.predict(frame[FEATURES])\n'
+                '    table = {\n        "rmse": lambda: np.sqrt(skm.mean_squared_error(y_true, y_pred)),\n        "mae": lambda: skm.mean_absolute_error(y_true, y_pred),\n'
+                '        "r2": lambda: skm.r2_score(y_true, y_pred),\n        "mape": lambda: skm.mean_absolute_percentage_error(y_true, y_pred),\n    }\n'
+                '    return without_nan({name: table[name]() for name in names})', names=names)
         self.imports.add("from sklearn import metrics as skm")
         answers = "encoder.inverse_transform(np.asarray(model.predict(frame[FEATURES])).astype(int))"
         if self.cutoff:
             answers += " if cutoff is None else answers_at(model, frame, cutoff)"
         return fill(
-            'METRICS = @names@\n\n\ndef evaluate(model, frame, names=METRICS@option@):\n    """Scores of a model on the rows of a frame."""\n    y_true = frame[TARGET]\n'
+            SCORE_HELPER + '\n\n\nMETRICS = @names@\n\n\ndef evaluate(model, frame, names=METRICS@option@):\n    """Scores of a model on the rows of a frame."""\n    y_true = frame[TARGET]\n'
             '    y_pred = @answers@\n    classes = encoder.classes_\n    binary = len(classes) == 2\n'
             '    average = "binary" if binary else "macro"\n    extra = {"pos_label": classes[1]} if binary else {}\n'
             '    if hasattr(model, "predict_proba"):\n        scores = model.predict_proba(frame[FEATURES])\n    elif hasattr(model, "decision_function"):\n        scores = model.decision_function(frame[FEATURES])\n    else:\n        scores = None\n'
-            '    out = {}\n    for name in names:\n        try:\n            if name == "accuracy":\n                out[name] = float(skm.accuracy_score(y_true, y_pred))\n'
+            '    out = {}\n    for name in names:\n        try:\n            if name == "accuracy":\n                out[name] = skm.accuracy_score(y_true, y_pred)\n'
             '            elif name in ("f1", "precision", "recall"):\n                fn = {"f1": skm.f1_score, "precision": skm.precision_score, "recall": skm.recall_score}[name]\n'
-            '                out[name] = float(fn(y_true, y_pred, average=average, zero_division=0, **extra))\n'
+            '                out[name] = fn(y_true, y_pred, average=average, zero_division=0, **extra)\n'
             '            elif name == "roc_auc" and scores is not None:\n                if binary:\n                    s = scores[:, 1] if scores.ndim == 2 else scores\n'
-            '                    out[name] = float(skm.roc_auc_score(y_true == classes[1], s))\n                else:\n'
-            '                    out[name] = float(skm.roc_auc_score(y_true, scores, multi_class="ovr", labels=classes))\n'
-            '            elif name == "log_loss" and scores is not None:\n                out[name] = float(skm.log_loss(y_true, scores, labels=classes))\n'
-            '            else:\n                out[name] = None\n        except ValueError:\n            out[name] = None\n    return out',
+            '                    out[name] = skm.roc_auc_score(y_true == classes[1], s)\n                else:\n'
+            '                    out[name] = skm.roc_auc_score(y_true, scores, multi_class="ovr", labels=classes)\n'
+            '            elif name == "log_loss" and scores is not None:\n                out[name] = skm.log_loss(y_true, scores, labels=classes)\n'
+            '            else:\n                out[name] = None\n        except (ValueError, IndexError):\n            out[name] = None\n    return without_nan(out)',
             names=names, answers=answers, option=", cutoff=None" if self.cutoff else "")
 
     def validate(self, node: dict, p: dict) -> None:
@@ -633,7 +647,8 @@ class Writer:
             target = 'pd.Series(encoder.transform(parts["train"][TARGET]), index=parts["train"].index)' if self.task == "classification" else 'parts["train"][TARGET]'
             code = (helpers + f"\n\n\ntarget = {target}\nrows = []\nfor fit_idx, test_idx in {folds}.split(x_train, target):\n    est = {make}\n"
                     "    est.fit(x_train.iloc[fit_idx], target.iloc[fit_idx])\n    rows.append(evaluate(est, parts[\"train\"].iloc[test_idx]))\n"
-                    "validation_scores = {name: float(np.mean([r[name] for r in rows if r[name] is not None])) for name in METRICS}\n"
+                    "found = {name: [r[name] for r in rows if r[name] is not None] for name in METRICS}\n"
+                    "validation_scores = {name: float(np.mean(scores)) if scores else None for name, scores in found.items()}\n"
                     "print(\"Validation scores (average over folds)\", json.dumps(validation_scores))")
         self.add("Check the model on rows it did not learn from", "The validation score is the one to compare models by. The test rows stay untouched here.", code)
 
@@ -678,6 +693,7 @@ class Writer:
             f"{header}\n\nDATA_FILE = sys.argv[1] if len(sys.argv) > 1 else {lit(self.pipeline['dataset']['source'].get('name', 'data.csv'))}\n"
             f"SEED = {self.seed}\nTARGET = {lit(self.target)}\nSPECIAL = set({lit(special)})  # the target and columns that are not features\n{HELPERS}"
             + (SPLIT_HELPERS if any(n["type"] == "split" for n in self.pipeline["nodes"]) else "")
+            + (DATE_HELPERS if self.dates else "")
         )
         return Section("Setup", "Libraries, the file to read, the seed and small helpers. Pass a path as the first argument to use another copy of the file.", code.strip("\n"))
 

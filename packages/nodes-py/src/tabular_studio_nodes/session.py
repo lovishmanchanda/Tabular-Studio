@@ -380,7 +380,8 @@ def predict_row(run_id: str, values_json: str, cutoff_json: str = "null") -> str
     row = answers.iloc[0]
     detail = {c: float(row[c]) for c in answers.columns if c != "prediction"}
     value = row["prediction"]
-    return _dump({"prediction": value.item() if hasattr(value, "item") else value, "scores": detail})
+    value = value.item() if hasattr(value, "item") else value
+    return _dump({"prediction": str(value) if isinstance(value, bool) else value, "scores": detail})  # True, as in the file, not true
 
 
 def _quality(pipeline: dict) -> dict[str, Any] | None:

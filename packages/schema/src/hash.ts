@@ -9,7 +9,7 @@ import type { TabularStudioPipeline, Node as PipelineNode } from './generated/pi
  */
 
 /** Bumped only when a library or engine change can change numeric results. */
-export const ENGINE_EPOCH = '1';
+export const ENGINE_EPOCH = '2';
 
 /** Steps whose output depends on the random seed. */
 const USES_SEED: ReadonlySet<NodeType> = new Set([

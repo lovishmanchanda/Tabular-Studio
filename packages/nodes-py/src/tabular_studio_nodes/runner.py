@@ -126,7 +126,7 @@ def run_pipeline(
         kwargs["emit"] = emit
     if cancelled:
         kwargs["cancelled"] = cancelled
-    ctx = Ctx.from_pipeline(pipeline, **kwargs)
+    ctx = Ctx.from_pipeline(pipeline, file=source if isinstance(source, pd.DataFrame) else None, **kwargs)
     nodes = {n["id"]: n for n in pipeline["nodes"]}
     order = topological_order(pipeline["nodes"])
     hashes = hashes or {}
@@ -171,8 +171,9 @@ def run_pipeline(
         if node["type"] == "load_csv":
             if source is None:
                 raise ValueError("load_csv needs a data source")
-            frame = source if isinstance(source, pd.DataFrame) else steps_data.load_csv(source, params)
-            outputs[node_id] = Data.single(frame)
+            if ctx.file is None:
+                ctx.file = steps_data.load_csv(source, params)
+            outputs[node_id] = Data.single(ctx.file)
         else:
             function = step_function(node["type"])
             if function is None:

@@ -11,7 +11,7 @@ from typing import Any, Callable
 import numpy as np
 import pandas as pd
 
-from .context import Ctx, Data
+from .context import Ctx, Data, finite
 from .custom import ROW_MARK
 from .cutoff import positive_scores, rows_to_count
 from .registry import resolve_params
@@ -34,7 +34,8 @@ def _primary(task: str) -> str:
     return "accuracy" if task == "classification" else "r2"
 
 
-def _score(task: str, name: str, y_true: Any, y_pred: Any, classes: Any = None) -> float:
+def score_predictions(task: str, name: str, y_true: Any, y_pred: Any, classes: Any = None) -> float | None:
+    """One score of the PREDICTION_METRICS. None when these rows cannot give it, as with R² on a single row."""
     from sklearn import metrics as skm  # loaded on first use: the engine starts without scikit-learn
 
     if task == "classification":
@@ -42,10 +43,10 @@ def _score(task: str, name: str, y_true: Any, y_pred: Any, classes: Any = None) 
         extra = {"pos_label": classes[1]} if binary else {}
         average = "binary" if binary else "macro"
         if name == "accuracy":
-            return float(skm.accuracy_score(y_true, y_pred))
+            return finite(skm.accuracy_score(y_true, y_pred))
         fn = {"f1": skm.f1_score, "precision": skm.precision_score, "recall": skm.recall_score}[name]
-        return float(fn(y_true, y_pred, average=average, zero_division=0, **extra))
-    return float(
+        return finite(fn(y_true, y_pred, average=average, zero_division=0, **extra))
+    return finite(
         {"rmse": lambda: np.sqrt(skm.mean_squared_error(y_true, y_pred)), "mae": lambda: skm.mean_absolute_error(y_true, y_pred),
          "r2": lambda: skm.r2_score(y_true, y_pred), "mape": lambda: skm.mean_absolute_percentage_error(y_true, y_pred)}[name]()
     )
@@ -67,18 +68,19 @@ def importance(model: Any, frame: pd.DataFrame, ctx: Ctx, cancelled: Callable[[]
     name = _primary(model.task)
     classes = model.classes
     truth = sample[ctx.target]
-    base = _score(model.task, name, truth, model.predict(sample), classes)
+    base = score_predictions(model.task, name, truth, model.predict(sample), classes)
     out = []
+    # A single row has no score to drop, and shuffling leaves it as it is: nothing matters there.
     for group, columns in feature_groups(model.columns).items():
         if cancelled():
             break
         drops = []
-        for _ in range(REPEATS):
+        for _ in range(REPEATS if base is not None else 0):
             shuffled = sample.copy()
             order = rng.permutation(len(sample))
             shuffled[columns] = sample[columns].to_numpy()[order]
-            drops.append(base - _score(model.task, name, truth, model.predict(shuffled), classes))
-        out.append({"feature": group, "importance": float(np.mean(drops)), "spread": float(np.std(drops))})
+            drops.append(base - score_predictions(model.task, name, truth, model.predict(shuffled), classes))
+        out.append({"feature": group, "importance": float(np.mean(drops or 0)), "spread": float(np.std(drops or 0))})
     out.sort(key=lambda r: r["importance"], reverse=True)
     return out
 
@@ -87,7 +89,9 @@ def _confusion(model: Any, truth: pd.Series, predicted: np.ndarray) -> dict[str,
     from sklearn import metrics as skm
 
     classes = [c.item() if hasattr(c, "item") else c for c in model.classes]
-    matrix = skm.confusion_matrix(truth, predicted, labels=model.classes)
+    # scikit-learn refuses rows that hold none of the classes the model learned, which a small part can do.
+    known = truth.isin(model.classes).any()
+    matrix = skm.confusion_matrix(truth, predicted, labels=model.classes) if known else np.zeros((len(classes), len(classes)), dtype=int)
     precision, recall, f1, support = skm.precision_recall_fscore_support(truth, predicted, labels=model.classes, zero_division=0)
     return {
         "classes": [str(c) for c in classes],
@@ -240,7 +244,7 @@ def _curves(model: Any, truth: pd.Series, scores: np.ndarray | None) -> dict[str
 
 def _plain(value: Any) -> Any:
     if isinstance(value, (np.floating, float)):
-        return None if not np.isfinite(value) else round(float(value), 4)
+        return finite(value, 4)
     if isinstance(value, np.integer):
         return int(value)
     return value if isinstance(value, (int, str, bool)) or value is None else str(value)
@@ -258,9 +262,11 @@ def interval(model: Any, frame: pd.DataFrame, ctx: Ctx, metric: str, resamples: 
     for _ in range(resamples):
         pick = rng.integers(0, len(frame), len(frame))
         try:
-            scores.append(_score(model.task, metric, truth[pick], predicted[pick], model.classes))
+            score = score_predictions(model.task, metric, truth[pick], predicted[pick], model.classes)
         except ValueError:
             continue
+        if score is not None:
+            scores.append(score)
     if len(scores) < resamples // 2:
         return None
     return [float(np.percentile(scores, 2.5)), float(np.percentile(scores, 97.5))]

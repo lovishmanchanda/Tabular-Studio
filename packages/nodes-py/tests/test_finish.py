@@ -34,12 +34,6 @@ def train(housing, algorithm="random_forest", task="regression", extra=None, run
     return pipeline, outcome
 
 
-@pytest.fixture(autouse=True)
-def clean():
-    yield
-    session.reset()
-
-
 def test_explain_ranks_features_and_lists_the_worst_rows(housing):
     train(housing, extra={"n_estimators": 20})
     out = json.loads(session.explain_run("r1"))
