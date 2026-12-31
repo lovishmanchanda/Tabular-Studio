@@ -1,5 +1,6 @@
 import type {
   CutoffRows,
+  RowCounts,
   RunError,
   Scores,
   TrainOutcome,
@@ -35,6 +36,8 @@ export interface RunRecord {
   modelNode: string;
   modelHash: string;
   dataset: { name: string; fingerprint: string; rows: number };
+  /** Rows in each part of the split it was trained with. Missing on older records. */
+  rows?: RowCounts;
   seed: number;
   engine: { backend: 'browser'; engineEpoch: string; device: 'cpu'; deterministic: 'exact' };
   primaryMetric: string;
@@ -134,6 +137,7 @@ export function finishedRecord(
     fit: outcome.fit ?? null,
     error: outcome.error ?? null,
     classRecall: outcome.classRecall ?? null,
+    ...(outcome.rows ? { rows: outcome.rows } : {}),
     eventCount,
   };
 }
@@ -147,22 +151,22 @@ export function inputHash(
   return hashes[model?.inputs?.[0] ?? ''];
 }
 
-export const validationScore = (r: RunRecord): number | null =>
-  r.metrics.validation?.[r.primaryMetric] ?? null;
+export const validationScore = (r: RunRecord, metric = r.primaryMetric): number | null =>
+  r.metrics.validation?.[metric] ?? null;
 /** The validation scores a test score can be held against: at the chosen cut-off, if there is one. */
 export const scoresInUse = (r: RunRecord): Scores => ({
   ...r.metrics.validation,
   ...r.cutoff?.scores,
 });
-export const trainScore = (r: RunRecord): number | null =>
-  r.metrics.train?.[r.primaryMetric] ?? null;
+export const trainScore = (r: RunRecord, metric = r.primaryMetric): number | null =>
+  r.metrics.train?.[metric] ?? null;
 
 /**
  * The leaderboard: succeeded runs ranked by their validation score only. The test score never
  * appears here, and a run that was never validated cannot rank.
  */
 export function rankRuns(runs: readonly RunRecord[], metric: string): RunRecord[] {
-  const score = (r: RunRecord): number | null => r.metrics.validation?.[metric] ?? null;
+  const score = (r: RunRecord): number | null => validationScore(r, metric);
   return runs
     .filter((r) => r.status === 'succeeded' && score(r) !== null)
     .sort((a, b) => {

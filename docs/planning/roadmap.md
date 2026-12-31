@@ -19,7 +19,7 @@ The docs cover 14 screens, about 60 rules, 15 algorithms, clustering, a companio
 | Screens | all supervised screens 1 to 14 | clustering variant, canvas mode |
 | Rules | the 15 to 20 highest-value rules (below) | the rest of the catalogue |
 | Compare | leaderboard, settings diff, kept runs | tuning sweeps, replay of old runs |
-| Export | model bundle, Python script, model card | ONNX, HTML or PDF report |
+| Export | model bundle, Python script, model card | ONNX |
 | Projects | autosave on device, export and import a project file | sharing |
 | Modes | Guided, plus a light Expert mode | full Expert mode |
 | Theme | light and dark | custom themes |
@@ -110,7 +110,7 @@ These come from the review of the docs and would raise the product's value. Item
 | **Guided first project** with a sample dataset and short callouts | Cuts time to first success, serves students | v1 |
 | **Project file** (pipeline, settings, run history; no data) that can be shared | Reproducibility and teamwork without moving data | v1 |
 | **Data quality summary** card at the end of Tidy (rows, gaps, duplicates, suspicious columns) | Gives a quick sense of the file before modelling | v1 |
-| **HTML or PDF report** from the model card | Something to hand to a manager | 1.1 |
+| **HTML or PDF report** from the model card | Something to hand to a manager | built ([next-features.md](next-features.md), section 6) |
 | **Fairness check**: scores by group for a chosen column | Professionals will ask; easy to add once predictions exist | 1.1 |
 | **Time series** task with time-ordered splits | Common real need | 1.2 |
 | **Images and text** through a second engine | The long-term differentiator | 2 |

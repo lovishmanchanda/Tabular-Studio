@@ -44,6 +44,9 @@ Everything that is known to be unfinished, imperfect or untested, in one place, 
 | B26 | **Accessibility:** an axe run found and fixed six problems; every screen is clean in light and dark themes (Expert mode on Data and Model too). Not done: a screen-reader pass on the live training status, and checking text contrast on the live charts. | 6 |
 | B48 | **Dates with the day first** (13/02/2026) can make training fail when they are split into parts. | Common outside the US. | next |
 | B49 | **Opening another file while several models train** can, if both files have the same columns, save a model trained on the new file under the old one. Found by reading the code, not reproduced. | Rare, but the record would be wrong. | next |
+| B50 | **Training fails on very small parts** with a technical message ("Out of range float values are not JSON compliant"), for example a number model with one validation row, or 40 classes with a random split. | A score that cannot be worked out is sent as it is. Seen with test data. | next |
+| B51 | **A yes/no target with empty cells** (True, False and blanks) makes training crash after the empty rows are removed (`_confusion` in `explain.py`). Reproduced in native Python, not in the page. | A common kind of file. | next |
+| B52 | **Explain on small windows:** scrolling over the list of steps can move the whole page into blank space, because of hidden text in the "Where it fails" table, and at phone width the "More graphs" picker is wider than its card. | Seen by looking, not measured. | next |
 
 ## 3. Later phases, already in the roadmap
 
@@ -56,7 +59,7 @@ Listed so nothing is lost; the detail is in [wizard-screens.md](../design/wizard
 
 ## 4. After v1
 
-Local companion (speed, GPU, big files; CUDA gave XGBoost a 2.2× speed-up on the RTX 4060 laptop), clustering screens, tuning sweeps and replay of old runs, HTML or PDF report, fairness check, time series, images and text through a second engine, canvas mode, sharing, ONNX export.
+Local companion (speed, GPU, big files; CUDA gave XGBoost a 2.2× speed-up on the RTX 4060 laptop), clustering screens, tuning sweeps and replay of old runs, fairness check, time series, images and text through a second engine, canvas mode, sharing, ONNX export.
 
 ## 5. Housekeeping the maintainer should decide on
 

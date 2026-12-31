@@ -7,9 +7,9 @@ import {
   costOf,
   counter,
   cutoffRule,
-  explanationAt,
   scoresAt,
   sliderRange,
+  viewAt,
 } from '../../finish/cutoff';
 import { chooseCutoff, testWasUsed } from '../../finish/finalTest';
 import { useFinish } from '../../finish/model';
@@ -28,10 +28,7 @@ interface Tried {
   count: (cutoff: number) => Calls;
 }
 
-/**
- * The cut-off being tried for a run, and the explanation as it looks there. At the model's own
- * cut-off that is the engine's explanation itself.
- */
+/** The cut-off being tried for a run, and the explanation as it looks there. */
 export function useCutoff(
   run: RunRecord | undefined,
   explanation: Explanation | null,
@@ -45,7 +42,7 @@ export function useCutoff(
   const move = (to: number): void => setMoved({ runId: run.runId, value: to });
   return {
     tried: { rows, inUse, value, move, count },
-    view: value === rows.own ? explanation : explanationAt(explanation, count(value)),
+    view: viewAt(explanation, value, count),
   };
 }
 

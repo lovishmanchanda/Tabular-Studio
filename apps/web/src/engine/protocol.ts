@@ -48,6 +48,7 @@ export type CallName =
   | 'predict_file'
   | 'predict_row'
   | 'export_text'
+  | 'run_facts'
   | 'export_bundle'
   | 'cache_keys'
   | 'cache_export'

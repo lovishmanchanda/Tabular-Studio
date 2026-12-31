@@ -1,0 +1,156 @@
+/* The page of the report. Its graphs and tables come from charts.css, its colours from tokens.css.
+   It is always light, and only system fonts are used: the file loads nothing. */
+:root {
+  color-scheme: light;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text-primary);
+  background: var(--surface-0);
+}
+main {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4);
+  overflow-wrap: break-word;
+}
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  line-height: 1.25;
+  break-after: avoid;
+}
+h1 {
+  font-size: 28px;
+  margin: 0 0 var(--space-2);
+}
+h2 {
+  font-size: 19px;
+  margin: 0 0 var(--space-3);
+}
+h3 {
+  font-size: 15px;
+  margin: var(--space-5) 0 var(--space-1);
+}
+p,
+ul,
+ol {
+  margin: 0 0 var(--space-3);
+}
+ul,
+ol {
+  padding-left: var(--space-5);
+}
+section {
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border);
+}
+.result {
+  margin: var(--space-5) 0;
+  padding: var(--space-4);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  break-inside: avoid;
+}
+.result p {
+  margin: 0 0 var(--space-1);
+}
+.headline {
+  font-size: 19px;
+}
+.headline strong {
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+}
+.privacy {
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--border-strong);
+}
+.figures,
+.table-wrap,
+.chart {
+  margin: 0 0 var(--space-4);
+}
+/* The square graph would fill a whole page at full width. */
+.chart:has(.ideal) {
+  max-width: 480px;
+}
+.data-table th {
+  white-space: normal;
+}
+footer {
+  margin-top: var(--space-5);
+  break-before: avoid;
+}
+/* The matrix is as wide as its classes need. */
+.table-wrap:has(.confusion) {
+  width: fit-content;
+  max-width: 100%;
+}
+td p {
+  margin: 0;
+}
+.keep,
+.chart,
+.figures,
+.table-wrap,
+.bars,
+tr,
+li {
+  break-inside: avoid;
+}
+
+@page {
+  margin: 18mm 16mm;
+}
+@media print {
+  body {
+    font-size: 11pt;
+    background: none;
+  }
+  main {
+    max-width: none;
+    padding: 0;
+  }
+  /* Paper cannot be scrolled sideways, so wide tables wrap their words instead. */
+  .table-wrap {
+    overflow: visible;
+    background-image: none;
+  }
+}
+@media screen and (max-width: 600px) {
+  /* Shrunk to a phone, the words in a graph could not be read, so it scrolls sideways instead. */
+  .chart:not(:has(.ideal)) {
+    overflow-x: auto;
+  }
+  .chart:not(:has(.ideal)) svg {
+    min-width: 520px;
+  }
+  .chart figcaption,
+  .chart::after {
+    position: sticky;
+    left: 0;
+  }
+  .chart:not(:has(.ideal))::after {
+    content: 'Swipe sideways to see the whole graph.';
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .why .bars li {
+    grid-template-columns: 1fr 90px;
+  }
+  .why .bar-name {
+    grid-column: 1 / -1;
+  }
+}

@@ -8,21 +8,25 @@ import { Fragment, useEffect, useState } from 'react';
 import { ExplainGraphs } from '../components/ExplainGraphs';
 import { ConfusionMatrix } from '../components/finish/ConfusionMatrix';
 import { CutOff, useCutoff } from '../components/finish/CutOff';
+import {
+  CallsInWords,
+  ImportanceBars,
+  MeasuredOn,
+  TypicalError,
+  howWrong,
+} from '../components/finish/Explained';
 import { Scatter } from '../components/finish/Scatter';
 import { WhyThisAnswer } from '../components/finish/WhyThisAnswer';
-import { Bars } from '../components/train/Bars';
-import { Notice, count, percent, readable } from '../components/ui';
+import { Notice, cellText, count, readable } from '../components/ui';
 import { useCandidate } from '../finish/candidate';
 import { cutoffRule } from '../finish/cutoff';
-import { ensureModel, requireRunFile, useFinish } from '../finish/model';
+import { explanationOf } from '../finish/explanation';
+import { ensureModel, useFinish } from '../finish/model';
 import { formatScore } from '../runs/metrics';
 import type { RunRecord } from '../runs/records';
 import { findRun } from '../runs/store';
 import { getEngine } from '../state/engine';
 import { useProject } from '../state/project';
-
-/** Explanations are kept for this visit, so coming back to the screen is instant. */
-const explanations = new Map<string, Explanation>();
 
 /** An ordinary value to start from. For a date, the latest one, without a time of midnight. */
 export function startValue(c: ColumnProfile): string {
@@ -177,20 +181,12 @@ export function ExplainScreen() {
     setAsked(null);
     setExplanation(null);
     setProblem(null);
-    void (async () => {
-      try {
-        await requireRunFile(asking);
-        let result = explanations.get(asking.runId);
-        if (!result) {
-          await ensureModel(asking);
-          result = await getEngine().explain(asking.runId);
-          explanations.set(asking.runId, result);
-        }
-        if (live) setExplanation(result);
-      } catch (e) {
-        if (live) setProblem(e instanceof Error ? e.message : 'The explanation could not be made.');
-      }
-    })();
+    explanationOf(asking)
+      .then((result) => live && setExplanation(result))
+      .catch(
+        (e: unknown) =>
+          live && setProblem(e instanceof Error ? e.message : 'The explanation could not be made.'),
+      );
     return () => {
       live = false;
     };
@@ -209,10 +205,6 @@ export function ExplainScreen() {
 
   // The engine gives a row its place in the file only when it is sure of it
   const inFile = explanation.worst.every((w) => w.row !== undefined);
-  const where =
-    explanation.partition === 'validation'
-      ? `${count(explanation.rows)} validation rows`
-      : `${count(explanation.rows)} training rows (the split kept no validation rows)`;
 
   const matrix = view.confusion && (
     <ConfusionMatrix classes={view.confusion.classes} matrix={view.confusion.matrix} />
@@ -221,8 +213,8 @@ export function ExplainScreen() {
   return (
     <div className="stack">
       <Notice kind="info">
-        Everything here is measured on <strong>{where}</strong>: rows the model did not learn from.
-        The final test rows stay sealed.
+        Everything here is measured on <MeasuredOn explanation={explanation} /> The final test rows
+        stay sealed.
       </Notice>
 
       <div className="explain-grid">
@@ -233,25 +225,13 @@ export function ExplainScreen() {
             shuffled. A column near the top matters most, and one at zero makes no difference. If
             one column dominates, ask whether it could be giving the answer away.
           </p>
-          <Bars
-            label="Importance of each column"
-            signed={false}
-            limit={12}
-            items={explanation.importance.map((i) => ({
-              feature: i.feature,
-              value: Math.max(0, i.importance),
-            }))}
-          />
+          <ImportanceBars explanation={explanation} />
         </section>
 
         {view.confusion && (
           <section className="card stack" aria-label="Right and wrong calls">
             <h2>Right and wrong calls</h2>
-            <p className="muted">
-              Each row is the true class. The shaded green cell is the share called right; the other
-              cells show what it was mistaken for. {percent(1 - (view.errorRate ?? 0))} of rows were
-              called correctly.
-            </p>
+            <CallsInWords errorRate={view.errorRate} />
             {tried ? (
               <CutOff key={run.runId} run={run} tried={tried}>
                 {matrix}
@@ -297,13 +277,8 @@ export function ExplainScreen() {
           <section className="card stack" aria-label="Predicted against actual">
             <h2>Predicted against actual</h2>
             <p className="muted">
-              Points near the line are close calls. On average the answer is off by{' '}
-              <strong>{readable(explanation.residuals.meanAbsoluteError)}</strong>, and for 9 rows
-              in 10 by less than <strong>{readable(explanation.residuals.p90AbsoluteError)}</strong>
-              .
-              {Math.abs(explanation.residuals.meanError) >
-                explanation.residuals.meanAbsoluteError * 0.3 &&
-                ` It tends to ${explanation.residuals.meanError > 0 ? 'guess too high' : 'guess too low'} (by ${readable(Math.abs(explanation.residuals.meanError))} on average).`}
+              Points near the line are close calls.{' '}
+              <TypicalError residuals={explanation.residuals} />
             </p>
             <Scatter
               actual={explanation.residuals.actual}
@@ -356,13 +331,7 @@ export function ExplainScreen() {
                       <td>{inFile && w.fileRow}</td>
                       <td>{readable(w.actual)}</td>
                       <td>{readable(w.predicted)}</td>
-                      <td>
-                        {w.error !== undefined
-                          ? readable(w.error)
-                          : w.confidence !== undefined
-                            ? `${Math.round(w.confidence * 100)}%`
-                            : ''}
-                      </td>
+                      <td>{howWrong(w)}</td>
                       <td>
                         {inFile && (
                           <button
@@ -382,7 +351,7 @@ export function ExplainScreen() {
                           <span className="chips" aria-label="As in your file">
                             {Object.entries(w.original).map(([k, v]) => (
                               <span className="chip mono" key={k}>
-                                {k} {readable(v)}
+                                {k} {cellText(v)}
                               </span>
                             ))}
                           </span>
@@ -390,7 +359,7 @@ export function ExplainScreen() {
                         <span className="chips muted" aria-label="As the model saw it">
                           {Object.entries(w.values).map(([k, v]) => (
                             <span className="chip mono" key={k}>
-                              {k} {readable(v)}
+                              {k} {cellText(v)}
                             </span>
                           ))}
                         </span>

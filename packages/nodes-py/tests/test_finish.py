@@ -352,3 +352,76 @@ def test_the_learned_steps_survive_saving_and_restoring_the_cache(housing):
     outcome = json.loads(session.run_train(json.dumps(full), json.dumps(hashes_of(full)), "r2", "off", lambda _: None))
     assert outcome["ran"]["reused"] == ["n4"]
     assert json.loads(session.predict_row("r2", json.dumps(housing.iloc[0].to_dict())))["prediction"] > 0
+
+
+def facts(run_id="r1", **run):
+    return json.loads(session.run_facts(run_id, json.dumps(run)))
+
+
+def test_the_report_facts_are_the_runs_own_and_match_the_model_card(housing):
+    pipeline, outcome = train(housing, extra={"n_estimators": 5})
+    real = {name: len(part) for name, part in session._runs["r1"]["data"].parts.items()}
+    assert sum(real.values()) == len(housing) and min(real.values()) > 0
+    # what the page holds may belong to a split that was changed since the model was trained
+    run = {"rows": {"train": 7, "validation": 3, "test": 1}, "metrics": {"validation": outcome["validation"]}, "primaryMetric": "rmse"}
+    found = facts(**run)
+    assert found["rows"] == real
+    card = json.loads(session.export_text(json.dumps(pipeline), json.dumps({**run, "rows": real}), '["card"]'))["files"][0]["content"]
+    section = lambda title: card.split(f"## {title}\n\n")[1].split("\n\n")[0].splitlines()
+    assert section("How the data was prepared") == [f"{i}. {step}" for i, step in enumerate(found["steps"], start=1)]
+    assert len(found["steps"]) == len(pipeline["nodes"])
+    assert section("Limits") == [f"- {limit}" for limit in found["limits"]]
+    assert found["libraries"]["python"] and found["libraries"]["scikit-learn"]
+
+
+def test_the_bundles_card_counts_the_rows_the_model_was_trained_with(housing, tmp_path):
+    train(housing, extra={"n_estimators": 5})
+    real = facts()["rows"]
+    blob = json.loads(session.export_bundle("r1", json.dumps({"fileName": "demo", "metrics": {}, "rows": {"train": 7}})))["files"][0]
+    zipfile.ZipFile(io.BytesIO(base64.b64decode(blob["content"]))).extractall(tmp_path)
+    card = (tmp_path / "MODEL_CARD.md").read_text(encoding="utf-8")
+    assert f"- Rows used: train {real['train']}, validation {real['validation']}, test {real['test']}\n" in card
+
+
+def test_the_report_facts_count_an_empty_part_as_zero(housing):
+    train(housing, algorithm="ridge", split=("split", {"ratios": [0.8, 0, 0.2]}), method="kfold")
+    rows = facts()["rows"]
+    assert rows["validation"] == 0 and rows["train"] + rows["test"] == len(housing)
+
+
+def test_the_limits_count_validation_rows_only_when_models_were_compared_on_them(housing):
+    small = {"ratios": [0.9, 0.05, 0.05]}
+    few = lambda outcome: [x for x in facts(metrics={"folds": outcome["folds"]})["limits"] if "used to compare models" in x]
+    assert len(few(train(housing, algorithm="ridge", split=("split", small))[1])) == 1
+    assert few(train(housing, algorithm="ridge", split=("split", small), method="kfold")[1]) == []
+
+
+def test_the_limits_warn_only_about_the_columns_the_model_got(housing):
+    homes = housing.copy()
+    homes["area"] = homes["area"].where(homes.index % 3 > 0)
+    # left out by its role, and by a step before the model
+    homes["moved_in"] = homes["moved_in"].where(homes.index % 2 > 0)
+    homes["income"] = homes["income"].where(homes.index % 2 > 0)
+    train(homes, algorithm="ridge", prep=[("drop_columns", {"columns": ["income"]}), ("impute", {"columns": ["age", "area"]}), *PREP[1:]])
+    warned = [line for line in facts()["limits"] if "is empty in" in line]
+    assert len(warned) == 1 and warned[0].startswith("'area'")
+    # a date read by a step reaches the model in parts, though the column itself is left out
+    part = ("derive_feature", {"kind": "date_part", "sourceColumns": ["moved_in"], "datePart": "year", "newName": "moved_year"})
+    homes["moved_in"] = homes["moved_in"].where(homes.index % 2 > 0)
+    train(homes, algorithm="ridge", prep=[part, ("impute", {"columns": ["age", "area", "income", "moved_year"]}), *PREP[1:]])
+    assert any(line.startswith("'moved_in'") for line in facts()["limits"])
+
+
+def test_a_training_outcome_has_the_rows_of_its_split(housing):
+    _, outcome = train(housing, algorithm="ridge")
+    assert outcome["rows"] == facts()["rows"] and sum(outcome["rows"].values()) == len(housing)
+
+
+def test_the_limits_of_a_number_model_name_no_value_of_a_row(housing):
+    # whole prices with few different values, and one that only a single row has
+    homes = housing.copy()
+    homes["price"] = np.resize([100, 200, 300], len(homes))
+    homes.loc[7, "price"] = 98765
+    train(homes, algorithm="ridge")
+    found = facts()
+    assert not [line for line in found["limits"] + found["steps"] if "98765" in line]

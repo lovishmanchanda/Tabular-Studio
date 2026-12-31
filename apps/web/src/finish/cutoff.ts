@@ -92,6 +92,17 @@ export function explanationAt(explanation: Explanation, calls: Calls): Explanati
   };
 }
 
+/** The explanation as it looks at a cut-off. At the model's own it is the engine's explanation itself. */
+export function viewAt(
+  explanation: Explanation,
+  cutoff: number,
+  count?: (cutoff: number) => Calls,
+): Explanation {
+  const rows = explanation.cutoff;
+  if (!rows || cutoff === rows.own) return explanation;
+  return explanationAt(explanation, (count ?? counter(rows))(cutoff));
+}
+
 export interface SliderRange {
   min: number;
   max: number;

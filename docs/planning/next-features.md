@@ -1,6 +1,6 @@
 # Tabular Studio: the next ten features
 
-The plan for what is built after the first release of the site. Companion to [roadmap.md](roadmap.md) (what has been built) and [backlog.md](backlog.md) (every known limit). Status: **started, features 1 to 5 are built**.
+The plan for what is built after the first release of the site. Companion to [roadmap.md](roadmap.md) (what has been built) and [backlog.md](backlog.md) (every known limit). Status: **started, features 1 to 6 are built**.
 
 ## The order
 
@@ -11,7 +11,7 @@ The plan for what is built after the first release of the site. Companion to [ro
 | 3 | A guided first project, with more samples (**built**) | medium | nothing |
 | 4 | Why this prediction? (**built**) | medium | nothing |
 | 5 | An adjustable cut-off for yes/no models (**built**) | medium | nothing |
-| 6 | A report to share | medium | 4 and 5, so it can include them |
+| 6 | A report to share (**built**) | medium | 4 and 5, so it can include them |
 | 7 | Live training views for more models | medium | nothing |
 | 8 | Finding groups (clustering) | large | nothing |
 | 9 | Companion app (GPU, all cores, big files) | very large | a security review |
@@ -119,13 +119,26 @@ Each feature gets its own branch and pull request (6 and 9 get more than one if 
 
 ## 6. A report to share
 
-**What the user sees.** "Download report" on Export: one HTML file with the data summary, the steps, the models tried, the graphs, one explained prediction, the cut-off, the final score and the limits. Printing it from the browser makes a PDF.
+**Built.** "Download the report" on Export makes one HTML file: the result in a plain sentence, what the model relies on, how well it does with its graphs and cut-off, the final test with its log, the limits, and then how it was made: the data, the steps and the models tried. Printing it from the browser makes a PDF.
 
-**How.**
-- One file with its styles and graphs inside, no scripts, and nothing loaded from the internet, so it can be opened anywhere and emailed.
-- It reuses the model card's text and the app's own graphs.
+- The page is drawn with the app's own graphs and tables, turned into text (`apps/web/src/report/`). The part of React that does this is loaded only when the button is pressed.
+- The styles are inside the file. The rules the graphs need live in `styles/charts.css`, which the app and the report share. There are no scripts, nothing is loaded, and a policy inside the file forbids both.
+- The steps and the limits come from the engine, from the code that writes the model card.
+- The models tried are the runs that predict the same column of the same file. One whose data was prepared, or which was checked, in another way says so.
 
-**Watch for.** Privacy: a report can contain real rows. Row values are left out unless the user ticks a box to include them.
+**Privacy.** Without the tick box, no value from a single row is in the file: no table of the biggest mistakes, no explained answer, no graph with a dot for each row, no smallest or largest value of a column. Checking this found three leaks before the release:
+
+- the "rare class" limit also ran for whole-number targets, and named one person's value. The model card had the same fault;
+- columns made from words or by your own code carry words of the cells in their names, so the report names them after the column they come from;
+- the answer for the row with the biggest mistake, beside the graph of mistakes, gave the real value away. That is why the explained answer needs the box.
+
+**Fixed on the way.** The model card took its row counts from the split that is open now. It now uses the ones the model was trained with.
+
+**Known limits.**
+- With very few validation rows, an average is close to a single row's value.
+- The graph of mistakes shows how big the largest mistake was, though not for which row or value.
+- The names of classes are always in the report. When the classes themselves are private, it should not be shared.
+- The biggest mistakes and the explained answer are at the model's own cut-off, as on Explain.
 
 ## 7. Live training views for more models
 

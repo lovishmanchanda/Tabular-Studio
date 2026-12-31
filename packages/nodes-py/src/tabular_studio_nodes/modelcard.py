@@ -7,6 +7,7 @@ from typing import Any
 
 import pandas as pd
 
+from .apply import required_columns
 from .cutoff import card_lines
 from .registry import load_registry, resolve_params
 
@@ -17,8 +18,8 @@ MISSING_COLUMN = 0.20
 BIG_GAP = 0.10  # a test score this much (relative) worse than the validation score is called out
 
 
-def data_quality(frame: pd.DataFrame, target: str | None) -> dict[str, Any]:
-    """The state of the file as it was read: how complete it is, repeats, constant columns, class balance."""
+def data_quality(frame: pd.DataFrame, classes: str | None) -> dict[str, Any]:
+    """The state of the file as it was read: how complete it is, repeats, constant columns, and the balance of `classes`, the column of classes to predict if there is one."""
     rows, columns = len(frame), frame.shape[1]
     missing = frame.isna().sum()
     out: dict[str, Any] = {
@@ -26,13 +27,13 @@ def data_quality(frame: pd.DataFrame, target: str | None) -> dict[str, Any]:
         "columns": columns,
         "missingCells": int(missing.sum()),
         "missingShare": float(missing.sum() / max(1, rows * columns)),
-        "columnsWithMissing": [{"column": c, "share": float(v / max(1, rows))} for c, v in missing.sort_values(ascending=False).items() if v > 0][:8],
+        "columnsWithMissing": [{"column": c, "share": float(v / max(1, rows))} for c, v in missing.sort_values(ascending=False).items() if v > 0],
         "duplicateRows": int(frame.duplicated().sum()) if rows else 0,
         "constantColumns": [c for c in frame.columns if frame[c].nunique(dropna=False) <= 1],
         "classShares": None,
     }
-    if target and target in frame.columns and not pd.api.types.is_float_dtype(frame[target]) and frame[target].nunique() <= 30:
-        out["classShares"] = {str(k): float(v) for k, v in frame[target].value_counts(normalize=True, dropna=True).items()}
+    if classes and classes in frame.columns and not pd.api.types.is_float_dtype(frame[classes]) and frame[classes].nunique() <= 30:
+        out["classShares"] = {str(k): float(v) for k, v in frame[classes].value_counts(normalize=True, dropna=True).items()}
     return out
 
 
@@ -54,6 +55,9 @@ def _scores(title: str, scores: dict[str, Any] | None) -> list[str]:
     return [f"**{title}**", "", "| Score | Value |", "|---|---|", *[f"| {_label(name)} | {_number(v)} |" for name, v in scores.items()], ""]
 
 
+AS_WRITTEN = {"onehot": "one-hot", "minmax": "min-max", "tfidf": "TF-IDF", "kfold": "k-fold", "stratified_kfold": "stratified k-fold"}
+
+
 def describe_step(node: dict) -> str:
     spec = load_registry()["nodes"][node["type"]]
     p = resolve_params(node)
@@ -61,8 +65,14 @@ def describe_step(node: dict) -> str:
     for name in ("algorithm", "strategy", "method", "kind", "columns", "newName"):
         value = p.get(name)
         if value not in (None, [], ""):
-            detail.append(", ".join(map(str, value)) if isinstance(value, list) else str(value).replace("_", " "))
+            names = name in ("columns", "newName")  # the user's own words, which stay as they are
+            detail.append(", ".join(map(str, value)) if isinstance(value, list) else str(value) if names else AS_WRITTEN.get(value, value.replace("_", " ")))
     return f"{spec['label']}" + (f" ({'; '.join(detail[:3])})" if detail else "")
+
+
+def describe_steps(pipeline: dict) -> list[str]:
+    """How the data was prepared and the model made, one line for each step, in order."""
+    return [describe_step(n) for n in pipeline["nodes"] if n["type"] not in ("test", "export_model")]
 
 
 def limits(pipeline: dict, run: dict, quality: dict | None, counts: dict[str, int] | None) -> list[str]:
@@ -70,13 +80,15 @@ def limits(pipeline: dict, run: dict, quality: dict | None, counts: dict[str, in
     rows = (quality or {}).get("rows") or (run.get("dataset") or {}).get("rows") or 0
     if rows and rows < SMALL_DATA:
         out.append(f"The file has only {rows} rows, so the scores can change by several points with a different split.")
-    if counts and 0 < counts.get("validation", 0) < FEW_VALIDATION:
+    in_rounds = (run.get("metrics") or {}).get("folds")  # then the training rows were used to compare models
+    if counts and not in_rounds and 0 < counts.get("validation", 0) < FEW_VALIDATION:
         out.append(f"Only {counts['validation']} rows were used to compare models, so small differences between models mean little.")
     shares = (quality or {}).get("classShares")
     if shares and min(shares.values()) < RARE_CLASS:
         rare = min(shares, key=shares.get)  # type: ignore[arg-type]
         out.append(f"The class '{rare}' is only {shares[rare]:.0%} of the rows. Check its own scores, not just the overall one.")
-    for item in (quality or {}).get("columnsWithMissing", []):
+    needed = required_columns(pipeline, own_code=False)
+    for item in [i for i in (quality or {}).get("columnsWithMissing", []) if i["column"] in needed][:8]:
         if item["share"] > MISSING_COLUMN:
             out.append(f"'{item['column']}' is empty in {item['share']:.0%} of the rows. Predictions for rows with that gap lean on the fill value.")
     test, metric = (run.get("metrics") or {}).get("test"), run.get("primaryMetric")
@@ -125,8 +137,7 @@ def model_card(pipeline: dict, run: dict, quality: dict | None = None, counts: d
             lines.append("- Share of each value of the target: " + ", ".join(f"{k} {v:.0%}" for k, v in quality["classShares"].items()))
 
     lines += ["", "## How the data was prepared", ""]
-    steps = [n for n in pipeline["nodes"] if n["type"] not in ("test", "export_model")]
-    lines += [f"{i}. {describe_step(n)}" for i, n in enumerate(steps, start=1)]
+    lines += [f"{i}. {step}" for i, step in enumerate(describe_steps(pipeline), start=1)]
     lines += ["", "Everything that learns from data (fill values, categories, scaling) learned from the training rows only.", ""]
 
     lines += ["## How well it did", ""]

@@ -35,7 +35,7 @@ export const METRICS: Record<string, MetricInfo> = {
   f1: {
     label: 'F1',
     higherIsBetter: true,
-    meaning: 'Balance of catching the rare class and not raising false alarms.',
+    meaning: 'How well it finds the rows of a class without raising false alarms. 1 is perfect.',
   },
   precision: {
     label: 'Precision',

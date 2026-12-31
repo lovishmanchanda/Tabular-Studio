@@ -1,10 +1,11 @@
 import { modelName } from '../pipeline/models';
 import { useState } from 'react';
+import { TestLog, TestScores } from '../components/finish/TestResult';
 import { UnlockForm } from '../components/finish/UnlockForm';
-import { Notice, count } from '../components/ui';
+import { Notice } from '../components/ui';
 import { useCandidate } from '../finish/candidate';
 import { cutoffRule } from '../finish/cutoff';
-import { FIRST_REASON, otherTestedRuns, runFinalTest, testWasUsed } from '../finish/finalTest';
+import { otherTestedRuns, runFinalTest, testOpenings, testWasUsed } from '../finish/finalTest';
 import { useFinish } from '../finish/model';
 import { formatScore, isBetter, metricInfo } from '../runs/metrics';
 import { scoresInUse } from '../runs/records';
@@ -46,10 +47,7 @@ export function TestScreen() {
   if (!run) return <Notice kind="info">Choose a run on the Compare screen first.</Notice>;
 
   const used = testWasUsed(run);
-  // Every time the test rows were opened in this project, whichever run it was for
-  const openings = runs
-    .flatMap((r) => r.testAccess.map((a) => ({ ...a, run: r.label })))
-    .sort((x, y) => x.at.localeCompare(y.at));
+  const openings = testOpenings(runs);
   const others = otherTestedRuns(run, runs);
   const info = metricInfo(run.primaryMetric);
   const go = async (why?: string): Promise<void> => {
@@ -128,59 +126,14 @@ export function TestScreen() {
             )}
           </p>
           {atCutoff}
-          <div
-            className="table-wrap"
-            tabIndex={0}
-            role="region"
-            aria-label="Scores on validation and test rows"
-          >
-            <table className="data-table compare-scores">
-              <thead>
-                <tr>
-                  <th>Score</th>
-                  <th>Validation</th>
-                  <th>Test</th>
-                </tr>
-              </thead>
-              <tbody>
-                {Object.keys(validation).map((n) => (
-                  <tr key={n} className={n === run.primaryMetric ? 'chosen' : ''}>
-                    <td>
-                      {metricInfo(n).label}
-                      {n === run.primaryMetric && <span className="tag">main</span>}
-                    </td>
-                    <td>{formatScore(validation[n])}</td>
-                    <td className="strong">{formatScore(run.metrics.test?.[n])}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {run.testInterval && (
-            <p className="muted">
-              With {count(run.testRows ?? 0)} test rows, the {info.label} could plausibly be
-              anywhere from <strong>{formatScore(run.testInterval[0])}</strong> to{' '}
-              <strong>{formatScore(run.testInterval[1])}</strong>.{' '}
-              {(run.testRows ?? 0) < 500
-                ? 'A small test set gives a wide range; that is not a flaw in the model.'
-                : 'That is how far the score could move if the test rows were drawn again.'}
-            </p>
-          )}
+          <TestScores run={run} />
         </section>
       )}
 
       {(used || openings.length > 0) && (
         <section className="card stack" aria-label="Test log">
           <h2>Who opened the test rows</h2>
-          <ul className="log">
-            {openings.map((a) => (
-              <li key={`${a.run}-${a.at}`}>
-                <span className="mono small">{new Date(a.at).toLocaleString('en-GB')}</span>{' '}
-                <strong>{a.run}</strong>:{' '}
-                {a.reason === FIRST_REASON ? 'first final test.' : `unlocked again: “${a.reason}”`}
-              </li>
-            ))}
-          </ul>
+          <TestLog openings={openings} />
           {!used ? null : !unlocking ? (
             <div className="row">
               <button type="button" onClick={() => setUnlocking(true)}>

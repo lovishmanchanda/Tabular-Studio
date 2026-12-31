@@ -1,5 +1,5 @@
 import type { ByClassData, CorrelationData, ScatterData } from '@tabular-studio/engine-client';
-import { useRef } from 'react';
+import { createContext, useContext, useRef } from 'react';
 
 /** The colours of groups in a chart, in a fixed order: the same group is always the same colour. */
 export const SERIES = Array.from({ length: 8 }, (_, i) => `var(--chart-${i + 1})`);
@@ -99,6 +99,9 @@ export function savePicture(svg: SVGSVGElement, name: string): void {
   image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(copy))}`;
 }
 
+/** Whether a graph offers to be saved as a picture. The report turns it off: nothing in it can be pressed. */
+export const SavePictures = createContext(true);
+
 function Frame({
   label,
   height,
@@ -111,21 +114,26 @@ function Frame({
   caption?: React.ReactNode;
 }) {
   const ref = useRef<SVGSVGElement>(null);
+  const canSave = useContext(SavePictures);
   return (
     <figure className="chart">
       <svg ref={ref} viewBox={`0 0 ${W} ${height}`} role="img" aria-label={label}>
         {children}
       </svg>
-      <figcaption>
-        {caption}
-        <button
-          type="button"
-          className="quiet save-picture"
-          onClick={() => ref.current && savePicture(ref.current, label)}
-        >
-          Save as picture
-        </button>
-      </figcaption>
+      {(caption || canSave) && (
+        <figcaption>
+          {caption}
+          {canSave && (
+            <button
+              type="button"
+              className="quiet save-picture"
+              onClick={() => ref.current && savePicture(ref.current, label)}
+            >
+              Save as picture
+            </button>
+          )}
+        </figcaption>
+      )}
     </figure>
   );
 }
@@ -138,6 +146,7 @@ export function BigHistogram({
   mean,
   median,
   label,
+  xLabel = 'values',
 }: {
   counts: number[];
   min: number;
@@ -145,6 +154,8 @@ export function BigHistogram({
   mean?: number | null | undefined;
   median?: number | null | undefined;
   label: string;
+  /** What the bars stand on. */
+  xLabel?: string;
 }) {
   const H = 230;
   const top = Math.max(1, ...counts);
@@ -197,7 +208,7 @@ export function BigHistogram({
         <line x1={sx(mean)} x2={sx(mean)} y1={PAD.t} y2={H - PAD.b} className="mark-mean" />
       )}
       <text x={(PAD.l + W - PAD.r) / 2} y={H - 2} textAnchor="middle" className="axis">
-        values
+        {xLabel}
       </text>
       <text transform={`translate(11 ${H / 2}) rotate(-90)`} textAnchor="middle" className="axis">
         rows
